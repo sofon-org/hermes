@@ -1,0 +1,37 @@
+// Inputs do módulo de tenants. Status não entra na criação (nasce `active`), só na edição.
+// Default só na criação: no Zod 4 um campo com .default() dentro de .partial() volta preenchido, e o PATCH que não o
+// menciona apagaria o valor (era o que zerava o contrato IXC).
+import { z } from 'zod'
+import { tenantStatusEnum } from '../../../db/schema'
+import { sipDomainSchema } from '../../../lib/domain/sip'
+import { idSchema, paginationQuery } from '../../../schemas/responses'
+
+const channels = z.number().int().min(0).max(10000)
+
+const fields = {
+    name: z.string().trim().min(1).max(255),
+    sipDomain: sipDomainSchema,
+    ixcContractId: z.number().int().positive().nullable(),
+    maxInbound: channels,
+    maxOutbound: channels,
+    routePlanId: idSchema,
+}
+
+export const createTenantSchema = z.strictObject({ ...fields, ixcContractId: fields.ixcContractId.default(null) })
+
+export const updateTenantSchema = z
+    .strictObject({ ...fields, status: z.enum(tenantStatusEnum.enumValues) })
+    .partial()
+    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+
+export const tenantIdParamsSchema = z.object({ id: idSchema })
+
+export const listTenantsQuerySchema = z.object({
+    ...paginationQuery,
+    search: z.string().trim().max(100).optional(),
+    status: z.enum(tenantStatusEnum.enumValues).optional(),
+})
+
+export type CreateTenantInput = z.infer<typeof createTenantSchema>
+export type UpdateTenantInput = z.infer<typeof updateTenantSchema>
+export type ListTenantsQuery = z.infer<typeof listTenantsQuerySchema>

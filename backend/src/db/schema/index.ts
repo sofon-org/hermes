@@ -1,0 +1,10 @@
+// Barrel dos schemas Drizzle: cada tabela vive em src/db/schema/<tabela>/<tabela>.schema.ts e é reexportada aqui.
+export * from './blocked-destinations/blocked-destinations.schema'
+export * from './dids/dids.schema'
+export * from './fraud-alerts/fraud-alerts.schema'
+export * from './route-plans/route-plans.schema'
+export * from './sip-accounts/sip-accounts.schema'
+export * from './tenants/tenants.schema'
+export * from './trunk-groups/trunk-groups.schema'
+export * from './trunks/trunks.schema'
+export * from './users/users.schema'

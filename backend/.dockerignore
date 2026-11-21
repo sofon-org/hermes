@@ -1,0 +1,19 @@
+node_modules
+dist
+.git
+.env
+*.log
+
+# drizzle/ (as migrations) VAI na imagem: o serviço migrate do compose de produção aplica a cada deploy.
+# drizzle.config.ts não: é do drizzle-kit (gerar migration), que nem é instalado em produção.
+drizzle.config.ts
+
+# doc/config de dev, sem uso em runtime
+.claude
+.github
+README.md
+CLAUDE.md
+*.md
+.vscode
+coverage
+*.tsbuildinfo

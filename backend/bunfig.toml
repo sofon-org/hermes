@@ -1,0 +1,3 @@
+[test]
+# helpers de teste (fakes de db e redis) não entram no relatório de cobertura.
+coveragePathIgnorePatterns = ["**/__tests__/**"]

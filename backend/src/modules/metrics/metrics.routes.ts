@@ -1,0 +1,40 @@
+// Rotas das métricas (/metrics). super_admin vê tudo ou filtra por tenant; membros de tenant veem o próprio.
+import type { FastifyInstance } from 'fastify'
+import { responses, cookieSecurity as security } from '../../schemas/responses'
+import { authenticate } from '../auth/auth.middleware'
+import * as MetricsController from './metrics.controller'
+import { ChannelsResponse, SummaryResponse } from './schemas/metrics.response'
+import { channelsQuerySchema, summaryQuerySchema } from './schemas/metrics.schema'
+
+const tags = ['Metrics']
+
+export async function metricsRoutes(router: FastifyInstance) {
+    router.get(
+        '/channels',
+        {
+            onRequest: [authenticate],
+            schema: {
+                tags,
+                summary: 'Canais ativos agora (entrada e saída do tenant, ou total do sistema)',
+                security,
+                querystring: channelsQuerySchema,
+                response: responses({ 200: ChannelsResponse }, [400, 401, 404, 502]),
+            },
+        },
+        MetricsController.channels,
+    )
+    router.get(
+        '/summary',
+        {
+            onRequest: [authenticate],
+            schema: {
+                tags,
+                summary: 'Resumo do período: tentativas, ASR, ACD e minutos, por direção, operadora e código SIP',
+                security,
+                querystring: summaryQuerySchema,
+                response: responses({ 200: SummaryResponse }, [400, 401, 404]),
+            },
+        },
+        MetricsController.summary,
+    )
+}

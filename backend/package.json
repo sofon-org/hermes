@@ -1,0 +1,53 @@
+{
+    "name": "hermes-backend",
+    "module": "src/server.ts",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "dev": "bun src/scripts/tools/dev.ts",
+        "dev:api": "bun run --watch src/server.ts",
+        "build": "bun build --target=bun src/server.ts --outdir=dist --minify --sourcemap=external",
+        "start": "bun src/server.ts",
+        "typecheck": "bunx tsc --noEmit",
+        "openapi:export": "bun src/scripts/tools/export-openapi.ts",
+        "test:unit": "LOG_ENABLED=false NODE_ENV=test bun test $(find ./src -name '*.test.ts' ! -name '*routes.test.ts')",
+        "test:coverage": "LOG_ENABLED=false NODE_ENV=test bun test --coverage $(find ./src -name '*.test.ts' ! -name '*routes.test.ts')",
+        "lint": "biome check .",
+        "format": "biome format --write .",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "bun src/db/migrate.ts",
+        "db:studio": "drizzle-kit studio",
+        "user:create": "bun src/scripts/tools/create-user.ts",
+        "worker": "bun run --watch src/worker.ts",
+        "worker:start": "bun src/worker.ts"
+    },
+    "dependencies": {
+        "@fastify/compress": "^9.3.0",
+        "@fastify/cookie": "^11.1.5",
+        "@fastify/cors": "^11.4.3",
+        "@fastify/helmet": "^13.2.0",
+        "@fastify/rate-limit": "^11.2.2",
+        "@fastify/swagger": "^9.9.5",
+        "@paralleldrive/cuid2": "^3.3.0",
+        "@scalar/fastify-api-reference": "^1.81.0",
+        "amqplib": "^2.4.0",
+        "drizzle-orm": "^0.45.4",
+        "fastify": "^5.12.8",
+        "fastify-type-provider-zod": "^7.0.0",
+        "jose": "^6.2.18",
+        "pino": "^10.4.0",
+        "postgres": "^3.4.9",
+        "redis": "^6.3.1",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "^2.6.8",
+        "@types/amqplib": "^0.10.8",
+        "@types/bun": "^1.4.4",
+        "@types/node": "^26.6.6",
+        "dotenv": "^18.0.10",
+        "drizzle-kit": "^0.31.11",
+        "pino-pretty": "^13.2.0",
+        "typescript": "^7.0.2"
+    }
+}

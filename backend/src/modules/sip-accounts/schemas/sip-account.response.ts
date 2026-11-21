@@ -1,0 +1,32 @@
+// Respostas das contas SIP. O HA1 nunca sai.
+import { z } from 'zod'
+import { sipAccountAuthTypeEnum, sipAccountStatusEnum } from '../../../db/schema'
+import { paginatedResponse } from '../../../schemas/responses'
+
+export const SipAccountSchema = z.object({
+    id: z.string(),
+    tenantId: z.string(),
+    username: z.string(),
+    // usuário@domínio do tenant, o que vai no telefone
+    sipUri: z.string(),
+    authType: z.enum(sipAccountAuthTypeEnum.enumValues),
+    status: z.enum(sipAccountStatusEnum.enumValues),
+    areaCode: z.string(),
+    maxInbound: z.number().nullable(),
+    maxOutbound: z.number().nullable(),
+    callerIdDidId: z.string().nullable(),
+    allowExternalCallerId: z.boolean(),
+    routePlanId: z.string().nullable(),
+    addresses: z.array(z.string()),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+})
+
+export const SipAccountResponse = z.object({
+    success: z.literal(true),
+    message: z.string(),
+    sipAccount: SipAccountSchema,
+})
+// digest: a senha gerada sai uma única vez (criação e reset); IP: sem senha
+export const SipAccountWithPasswordResponse = SipAccountResponse.extend({ generatedPassword: z.string().nullable() })
+export const SipAccountListResponse = paginatedResponse(SipAccountSchema)
