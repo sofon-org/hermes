@@ -1,0 +1,190 @@
+# Produção no Dokploy (um nó, ADR-0003). Passo a passo em deploy/README.md. Variáveis em deploy/.env (modelo: .env.example).
+# Kamailio e RTPengine usam a rede do host (milhares de portas RTP); o resto fica na rede do compose. Como os dois enxergam
+# o host e não a rede do compose:
+#   - o Postgres publica só em 127.0.0.1 (o Kamailio lê as views e grava o CDR por ali);
+#   - o heplify (Homer) publica só em 127.0.0.1:9060/udp (o Kamailio manda o HEP por ali);
+#   - o JSON-RPC do Kamailio ouve no docker0 (172.17.0.1) e a API chega por host.docker.internal.
+# Nada disso fica exposto: firewall do host em deploy/firewall.nft.
+name: hermes
+
+x-backend: &backend
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+        KAMAILIO_RPC_URL: http://host.docker.internal:5071/RPC
+    extra_hosts:
+        - 'host.docker.internal:host-gateway'
+
+services:
+    postgres:
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_DB: hermes
+        ports:
+            - '127.0.0.1:5432:5432'
+        volumes:
+            - hermes_postgres_data:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER}']
+            interval: 5s
+            retries: 10
+
+    redis:
+        image: redis:8-alpine
+        restart: unless-stopped
+        command: redis-server --appendonly yes
+        volumes:
+            - hermes_redis_data:/data
+
+    rabbitmq:
+        image: rabbitmq:4.4-management-alpine
+        hostname: hermes-rabbitmq
+        restart: unless-stopped
+        environment:
+            RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+            RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+            RABBITMQ_DEFAULT_VHOST: hermes
+        volumes:
+            - hermes_rabbitmq_data:/var/lib/rabbitmq
+        healthcheck:
+            test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+            interval: 10s
+            retries: 10
+
+    # Migrations a cada deploy, antes de API, worker e Kamailio (que carrega as views kam_* no boot). Sai e não reinicia.
+    migrate:
+        <<: *backend
+        restart: 'no'
+        command: ['bun', 'src/db/migrate.ts']
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    api:
+        <<: *backend
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+            redis:
+                condition: service_started
+            rabbitmq:
+                condition: service_healthy
+
+    worker:
+        <<: *backend
+        command: ['bun', 'src/worker.ts']
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+            rabbitmq:
+                condition: service_healthy
+
+    rtpengine:
+        build: ../rtpengine
+        restart: unless-stopped
+        network_mode: host
+        environment:
+            RTP_ADVERTISE: ${PUBLIC_IP}
+            RTP_PORT_MIN: 10000
+            RTP_PORT_MAX: 30000
+            NG_LISTEN: 127.0.0.1:22222
+
+    kamailio:
+        build: ../kamailio
+        restart: unless-stopped
+        network_mode: host
+        environment:
+            RTPENGINE_SOCK: udp:127.0.0.1:22222
+            RPC_TOKEN: ${KAMAILIO_RPC_TOKEN}
+            RPC_LISTEN_IP: ${RPC_LISTEN_IP:-172.17.0.1}
+            KAMAILIO_DB_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:5432/hermes
+            SIP_CONTACT: sip:hermes@${PUBLIC_IP}:5060
+            SIP_PUBLIC_IP: ${PUBLIC_IP}
+            AUTH_FAIL_LIMIT: ${AUTH_FAIL_LIMIT:-30}
+            MAX_CPS: ${MAX_CPS:-5}
+            PIKE_DENSITY: ${PIKE_DENSITY:-40}
+            HOMER_ON: ${HOMER_ON:-1}
+            HOMER_URI: sip:127.0.0.1:9060
+            KAMAILIO_SHM_MB: ${KAMAILIO_SHM_MB:-512}
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+            rtpengine:
+                condition: service_started
+
+    # Backup diário do Postgres (deploy/backup/backup.sh), BACKUP_KEEP_DAYS dias no volume hermes_backups.
+    # Copie o volume para fora do servidor (backup de volume do Dokploy para S3).
+    backup:
+        image: postgres:18-alpine
+        restart: unless-stopped
+        command: ['sh', '/backup.sh']
+        environment:
+            DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/hermes
+            BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+        volumes:
+            - ./backup/backup.sh:/backup.sh:ro
+            - hermes_backups:/backups
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    # Homer (debug SIP). Painel só em 127.0.0.1:9080: acesse por túnel SSH (ssh -L 9080:127.0.0.1:9080 servidor).
+    homer-db:
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: root
+            POSTGRES_PASSWORD: ${HOMER_DB_PASSWORD}
+            POSTGRES_DB: homer_config
+        volumes:
+            - hermes_homer_data:/var/lib/postgresql
+            - ./homer/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U root -d homer_config']
+            interval: 5s
+            retries: 10
+
+    heplify:
+        image: ghcr.io/sipcapture/heplify-server:latest
+        restart: unless-stopped
+        environment:
+            HEPLIFYSERVER_HEPADDR: 0.0.0.0:9060
+            HEPLIFYSERVER_DBDRIVER: postgres
+            HEPLIFYSERVER_DBSHEMA: homer7
+            HEPLIFYSERVER_DBADDR: homer-db:5432
+            HEPLIFYSERVER_DBUSER: root
+            HEPLIFYSERVER_DBPASS: ${HOMER_DB_PASSWORD}
+            HEPLIFYSERVER_DBDATATABLE: homer_data
+            HEPLIFYSERVER_DBCONFTABLE: homer_config
+            HEPLIFYSERVER_DBROTATE: 'true'
+            HEPLIFYSERVER_DBDROPDAYS: ${HOMER_KEEP_DAYS:-7}
+            HEPLIFYSERVER_LOGLVL: info
+            HEPLIFYSERVER_LOGSTD: 'true'
+        ports:
+            - '127.0.0.1:9060:9060/udp'
+        depends_on:
+            homer-db:
+                condition: service_healthy
+
+    homer:
+        image: ghcr.io/sipcapture/homer-app:latest
+        restart: unless-stopped
+        environment:
+            DB_HOST: homer-db
+            DB_USER: root
+            DB_PASS: ${HOMER_DB_PASSWORD}
+        ports:
+            - '127.0.0.1:9080:80'
+        depends_on:
+            - heplify
+
+volumes:
+    hermes_postgres_data:
+    hermes_redis_data:
+    hermes_rabbitmq_data:
+    hermes_backups:
+    hermes_homer_data:

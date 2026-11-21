@@ -1,0 +1,41 @@
+#!/usr/sbin/nft -f
+# Firewall do host do Hermes (nftables). Modelo revisado, ainda não aplicado em servidor: teste com acesso de console
+# antes (regra errada derruba o SSH). Aplicar: nft -f deploy/firewall.nft. Persistir: copiar para /etc/nftables.conf.
+#
+# Fica numa tabela própria e só filtra o que ENTRA no host (hook input); não mexe nas cadeias que o Docker cria
+# (forward/nat). Postgres, Redis, RabbitMQ, heplify e Homer já publicam só em 127.0.0.1, e o JSON-RPC do Kamailio ouve
+# no docker0: esta tabela é a segunda barreira.
+
+define ADMIN_IPS = { 203.0.113.10 }      # IPs da equipe (SSH e painel do Dokploy). TROCAR.
+define RTP_MIN = 10000                    # mesma faixa do RTPengine (deploy/docker-compose.prod.yml)
+define RTP_MAX = 30000
+
+table inet hermes {
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        iif lo accept
+        ct state established,related accept
+        ct state invalid drop
+
+        # containers falando com o host (API -> JSON-RPC do Kamailio no docker0, redes do compose)
+        iifname { "docker0", "br-*" } accept
+
+        ip protocol icmp accept
+        ip6 nexthdr ipv6-icmp accept
+
+        # SSH e painel do Dokploy (3000) só da equipe
+        ip saddr $ADMIN_IPS tcp dport { 22, 3000 } accept
+
+        # API e painel web atrás do Traefik do Dokploy
+        tcp dport { 80, 443 } accept
+
+        # SIP (clientes e operadoras) e mídia
+        udp dport 5060 accept
+        tcp dport 5060 accept
+        udp dport $RTP_MIN-$RTP_MAX accept
+
+        # JSON-RPC do Kamailio (5071) nunca de fora, mesmo que alguém mude o RPC_LISTEN_IP
+        tcp dport 5071 drop
+    }
+}

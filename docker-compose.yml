@@ -1,0 +1,207 @@
+# Ambiente de dev do Hermes: infra de dados + Kamailio + RTPengine. A API e o worker rodam no host com `bun run dev`.
+# Prefixo hermes_ em container e volume, portas do host fora do padrão (não colidem com crm-callcenter).
+# Toda porta de dado escuta só em 127.0.0.1. SIP e RTP também, porque em dev os testes saem da própria máquina.
+# macOS: o Docker Desktop não tem host network de verdade, então aqui as portas SIP/RTP são mapeadas com uma faixa RTP
+# pequena. Em produção (Dokploy) Kamailio e RTPengine usam `network_mode: host` (ADR-0003), ver deploy/.
+name: hermes
+
+services:
+    postgres:
+        container_name: hermes_postgres
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+            POSTGRES_DB: hermes
+        ports:
+            - '127.0.0.1:5455:5432'
+        volumes:
+            - hermes_postgres_data:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    redis:
+        container_name: hermes_redis
+        image: redis:8-alpine
+        restart: unless-stopped
+        command: redis-server --appendonly yes
+        ports:
+            - '127.0.0.1:6392:6379'
+        volumes:
+            - hermes_redis_data:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    # hostname fixo: o RabbitMQ grava os dados por nome do nó.
+    rabbitmq:
+        container_name: hermes_rabbitmq
+        image: rabbitmq:4.4-management-alpine
+        hostname: hermes-rabbitmq
+        restart: unless-stopped
+        environment:
+            RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-hermes}
+            RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-hermes-dev-only-change-me}
+            RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-hermes}
+        ports:
+            - '127.0.0.1:5693:5672'
+            - '127.0.0.1:15693:15672'
+        volumes:
+            - hermes_rabbitmq_data:/var/lib/rabbitmq
+        healthcheck:
+            test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+            interval: 10s
+            timeout: 10s
+            retries: 10
+
+    rtpengine:
+        container_name: hermes_rtpengine
+        build: ./rtpengine
+        restart: unless-stopped
+        environment:
+            # faixa larga para o teste de carga dentro da rede; só as 100 primeiras portas são publicadas no host
+            RTP_PORT_MIN: 30000
+            RTP_PORT_MAX: 40000
+        ports:
+            - '127.0.0.1:30000-30100:30000-30100/udp'
+        networks:
+            default:
+                ipv4_address: 172.30.0.11
+
+    kamailio:
+        container_name: hermes_kamailio
+        build: ./kamailio
+        # imagem oficial só existe em amd64; no Mac (arm64) roda emulada, no servidor é nativa.
+        platform: linux/amd64
+        restart: unless-stopped
+        environment:
+            RTPENGINE_SOCK: udp:hermes_rtpengine:22222
+            RPC_TOKEN: ${KAMAILIO_RPC_TOKEN:-hermes-dev-rpc-token}
+            # dev usa o superusuário; para testar o usuário restrito (deploy/kamailio-role.sql), sobrescreva esta variável
+            KAMAILIO_DB_URL: ${KAMAILIO_DB_URL:-postgres://postgres:postgres@hermes_postgres:5432/hermes}
+            SIP_CONTACT: sip:hermes@172.30.0.10:5060
+            SIP_PUBLIC_IP: 172.30.0.10
+            AUTH_FAIL_LIMIT: 30
+            # o teste de carga sobe com KAMAILIO_MAX_CPS e KAMAILIO_PIKE_DENSITY altos (tudo parte de um IP e uma conta)
+            MAX_CPS: ${KAMAILIO_MAX_CPS:-5}
+            PIKE_DENSITY: ${KAMAILIO_PIKE_DENSITY:-40}
+            RPC_LISTEN_IP: 0.0.0.0
+            HOMER_ON: ${KAMAILIO_HOMER_ON:-1}
+            HOMER_URI: sip:172.30.0.20:9060
+        ports:
+            - '127.0.0.1:5060:5060/udp'
+            - '127.0.0.1:5060:5060/tcp'
+            - '127.0.0.1:5071:5071/tcp'
+        networks:
+            default:
+                ipv4_address: 172.30.0.10
+        # Kamailio carrega as views no boot: o banco precisa estar de pé e migrado (bun run db:migrate) antes.
+        depends_on:
+            rtpengine:
+                condition: service_started
+            postgres:
+                condition: service_healthy
+
+    # Operadora falsa para teste (sipp atendendo tudo). Só sobe com `docker compose --profile test up -d`.
+    # No cadastro, o tronco de teste aponta para 172.30.0.50:5060.
+    carrier:
+        container_name: hermes_test_carrier
+        profiles: ['test']
+        build: ./scripts/sipp
+        # -rtp_echo devolve o áudio recebido (teste de mídia pelo RTPengine)
+        command: ['-sn', 'uas', '-i', '172.30.0.50', '-p', '5060', '-rtp_echo', '-trace_msg', '-message_file', '/tmp/carrier.log']
+        networks:
+            default:
+                ipv4_address: 172.30.0.50
+
+    # Operadora falsa que desafia o INVITE com 401 (tronco com REGISTER, usuário authuser, senha authpass, realm carrier.test).
+    carrier-auth:
+        container_name: hermes_test_carrier_auth
+        profiles: ['test']
+        build: ./scripts/sipp
+        command: ['-sf', 'carrier-auth.xml', '-i', '172.30.0.52', '-p', '5060', '-rtp_echo', '-trace_msg', '-message_file', '/tmp/carrier.log']
+        networks:
+            default:
+                ipv4_address: 172.30.0.52
+
+    # Homer (debug SIP): `docker compose --profile homer up -d`, painel em http://localhost:9080 (admin / sipcapture).
+    # O Kamailio manda HEPv3 para 172.30.0.20:9060. Banco próprio, separado do do Hermes.
+    homer-db:
+        container_name: hermes_homer_db
+        profiles: ['homer']
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: root
+            POSTGRES_PASSWORD: homer-dev-only
+            POSTGRES_DB: homer_config
+        volumes:
+            - hermes_homer_data:/var/lib/postgresql
+            - ./deploy/homer/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U root -d homer_config']
+            interval: 5s
+            retries: 10
+
+    heplify:
+        container_name: hermes_heplify
+        profiles: ['homer']
+        image: ghcr.io/sipcapture/heplify-server:latest
+        restart: unless-stopped
+        environment:
+            HEPLIFYSERVER_HEPADDR: 0.0.0.0:9060
+            HEPLIFYSERVER_DBDRIVER: postgres
+            HEPLIFYSERVER_DBSHEMA: homer7
+            HEPLIFYSERVER_DBADDR: homer-db:5432
+            HEPLIFYSERVER_DBUSER: root
+            HEPLIFYSERVER_DBPASS: homer-dev-only
+            HEPLIFYSERVER_DBDATATABLE: homer_data
+            HEPLIFYSERVER_DBCONFTABLE: homer_config
+            HEPLIFYSERVER_DBROTATE: 'true'
+            HEPLIFYSERVER_DBDROPDAYS: 7
+            HEPLIFYSERVER_LOGLVL: info
+            HEPLIFYSERVER_LOGSTD: 'true'
+        depends_on:
+            homer-db:
+                condition: service_healthy
+        networks:
+            default:
+                ipv4_address: 172.30.0.20
+
+    homer:
+        container_name: hermes_homer
+        profiles: ['homer']
+        image: ghcr.io/sipcapture/homer-app:latest
+        restart: unless-stopped
+        environment:
+            DB_HOST: homer-db
+            DB_USER: root
+            DB_PASS: homer-dev-only
+        ports:
+            - '127.0.0.1:9080:80'
+        depends_on:
+            - heplify
+
+# IPs fixos: o tronco de teste e os clientes sipp precisam de endereço conhecido dentro da rede.
+networks:
+    default:
+        name: hermes_net
+        ipam:
+            config:
+                - subnet: 172.30.0.0/24
+
+volumes:
+    hermes_postgres_data:
+        name: hermes_postgres_data
+    hermes_redis_data:
+        name: hermes_redis_data
+    hermes_rabbitmq_data:
+        name: hermes_rabbitmq_data
+    hermes_homer_data:
+        name: hermes_homer_data

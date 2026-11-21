@@ -1,0 +1,22 @@
+node_modules
+dist
+*.log
+logs
+coverage
+*.tsbuildinfo
+.claude/settings*
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# segredo/credencial, nunca commitar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# saída do graphify (gerada, não versionar)
+graphify-out/
