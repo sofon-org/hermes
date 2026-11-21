@@ -1,0 +1,20 @@
+# hermes
+
+Plataforma de SIP trunking para empresas clientes de um provedor (alternativa ao MagnusBilling, sem Asterisk). Glossário em `CONTEXT.md`, decisões em `docs/adr/`, plano por fases em `docs/plano-implementacao.md`.
+
+| Pasta | O que é | Doc |
+|---|---|---|
+| `backend/` | API e worker: Bun, Fastify 5, Drizzle, PostgreSQL, Redis, RabbitMQ, Zod 4, Scalar (arquitetura do crm-callcenter) | `backend/CLAUDE.md` |
+| `kamailio/` | SIP proxy (imagem oficial 6.0), configurado só por env | `kamailio/kamailio.cfg` |
+| `rtpengine/` | Proxy de mídia em userspace (Debian trixie) | `rtpengine/entrypoint.sh` |
+| `deploy/` | Produção no Dokploy: compose, `.env.example`, firewall, backup, usuário restrito do Kamailio e Homer | `deploy/README.md` |
+| `scripts/` | Testes SIP: `bun scripts/sip-options.ts`, `scripts/test-phase2.sh`, `test-phase4.sh`, `test-phase7.sh` (com `fake-ixc.ts`), `test-trunk-auth.sh` (operadora que desafia o INVITE com 401) e `load-test.sh` (regressão e carga, precisa do perfil `test`; helpers em `scripts/lib/sipp.sh`) e a imagem sipp em `scripts/sipp/` | |
+
+- `docker compose up -d` na raiz sobe Postgres (5455), Redis (6392), RabbitMQ (5693, painel 15693), RTPengine e Kamailio (SIP 5060, JSON-RPC 5071). Tudo em `127.0.0.1`, prefixo `hermes_`.
+- Ordem no boot: Postgres, depois `bun run db:migrate` no backend, depois o Kamailio (ele carrega as views `kam_*` no boot).
+- `docker compose --profile test up -d` sobe também a operadora falsa (sipp em 172.30.0.50). Rede `hermes_net` com IPs fixos: Kamailio .10, RTPengine .11.
+- `docker compose --profile homer up -d` sobe o Homer (painel em `localhost:9080`, admin / sipcapture), que recebe todo SIP do Kamailio.
+- No Mac o Kamailio roda emulado (`platform: linux/amd64`, a imagem oficial só tem amd64).
+- Contrato API e Kamailio: views `kam_*` em `backend/drizzle/0002_kamailio_views.sql`. Mudou uma view? Confira o `kamailio.cfg`, e vice-versa.
+- Doc e comentário em pt-BR, código em inglês, sem travessão.
+- Nunca `docker compose down -v` nem migration fora do banco de dev sem pedido explícito.
