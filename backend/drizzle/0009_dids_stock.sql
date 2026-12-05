@@ -1,0 +1,4 @@
+ALTER TABLE "dids" DROP CONSTRAINT "dids_destination";--> statement-breakpoint
+ALTER TABLE "dids" ALTER COLUMN "tenant_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "dids" ALTER COLUMN "destination_type" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "dids" ADD CONSTRAINT "dids_destination" CHECK (("dids"."tenant_id" is null and "dids"."destination_type" is null and "dids"."destination_sip_account_id" is null and "dids"."destination_address" is null and "dids"."destination_port" is null) or ("dids"."tenant_id" is not null and (("dids"."destination_type" = 'sip_account' and "dids"."destination_sip_account_id" is not null and "dids"."destination_address" is null) or ("dids"."destination_type" = 'ip' and "dids"."destination_address" is not null))));

@@ -5,7 +5,7 @@ import { bigint, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 export const cdrDirections = ['outbound', 'inbound', 'internal'] as const
 
 export const cdrs = pgTable('cdrs', {
-    id: bigint('id', { mode: 'number' }).notNull(),
+    id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity(),
     callId: text('call_id').notNull(),
     direction: text('direction', { enum: cdrDirections }).notNull(),
     tenantId: text('tenant_id'),
@@ -20,4 +20,5 @@ export const cdrs = pgTable('cdrs', {
     duration: integer('duration').notNull(),
     sipCode: integer('sip_code').notNull(),
     q850Cause: integer('q850_cause'),
+    rejectIp: text('reject_ip'),
 })

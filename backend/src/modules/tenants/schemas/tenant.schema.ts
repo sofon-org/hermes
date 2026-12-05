@@ -3,7 +3,9 @@
 // menciona apagaria o valor (era o que zerava o contrato IXC).
 import { z } from 'zod'
 import { tenantStatusEnum } from '../../../db/schema'
+import { internalNoteSchema } from '../../../lib/domain/internal-note'
 import { sipDomainSchema } from '../../../lib/domain/sip'
+import { DEFAULT_TIMEZONE, timeZoneSchema } from '../../../lib/domain/timezone'
 import { idSchema, paginationQuery } from '../../../schemas/responses'
 
 const channels = z.number().int().min(0).max(10000)
@@ -15,9 +17,16 @@ const fields = {
     maxInbound: channels,
     maxOutbound: channels,
     routePlanId: idSchema,
+    timezone: timeZoneSchema,
+    internalNote: internalNoteSchema,
 }
 
-export const createTenantSchema = z.strictObject({ ...fields, ixcContractId: fields.ixcContractId.default(null) })
+export const createTenantSchema = z.strictObject({
+    ...fields,
+    ixcContractId: fields.ixcContractId.default(null),
+    timezone: fields.timezone.default(DEFAULT_TIMEZONE),
+    internalNote: fields.internalNote.default(null),
+})
 
 export const updateTenantSchema = z
     .strictObject({ ...fields, status: z.enum(tenantStatusEnum.enumValues) })

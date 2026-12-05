@@ -15,7 +15,7 @@ type TrunkRow = typeof trunks.$inferSelect
 
 const NOT_FOUND = 'Tronco não encontrado'
 const NAME_CONFLICT = 'Já existe um tronco com esse nome'
-const TARGETS = ['drouting', 'permissions', 'dialplan', 'uac'] as const
+const TARGETS = ['drouting', 'dispatcher', 'permissions', 'dialplan', 'uac'] as const
 
 const toPublicTrunk = (row: TrunkRow) => ({
     id: row.id,

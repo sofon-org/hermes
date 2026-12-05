@@ -15,7 +15,7 @@ export async function didsRoutes(router: FastifyInstance) {
             onRequest: [authenticate],
             schema: {
                 tags,
-                summary: 'Lista DIDs (super_admin filtra por tenant; os demais veem só os do tenant)',
+                summary: 'Lista DIDs (super_admin filtra por tenant e por estoque; os demais veem só os do tenant)',
                 security,
                 querystring: listDidsQuerySchema,
                 response: responses({ 200: DidListResponse }, [400, 401]),
@@ -43,7 +43,7 @@ export async function didsRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Cadastra DID num tenant, com o destino',
+                summary: 'Cadastra DID: num tenant com o destino, ou em estoque (sem tenant e sem destino)',
                 security,
                 body: createDidSchema,
                 response: responses({ 201: DidResponse }, [400, 401, 403, 404, 409]),
@@ -57,11 +57,12 @@ export async function didsRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Troca o destino do DID',
+                summary:
+                    'Troca o destino, atribui um DID em estoque a um tenant (tenantId + destino) ou o devolve ao estoque (tenantId nulo)',
                 security,
                 params: didIdParamsSchema,
                 body: updateDidSchema,
-                response: responses({ 200: DidResponse }, [400, 401, 403, 404]),
+                response: responses({ 200: DidResponse }, [400, 401, 403, 404, 409]),
             },
         },
         DidsController.update,

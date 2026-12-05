@@ -14,6 +14,10 @@ export const TenantSchema = z.object({
     maxInbound: z.number(),
     maxOutbound: z.number(),
     routePlanId: z.string(),
+    // nome IANA, ex: America/Sao_Paulo
+    timezone: z.string(),
+    // só super_admin vê; para o tenant é sempre null
+    internalNote: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
 })

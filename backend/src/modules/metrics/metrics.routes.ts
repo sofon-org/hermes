@@ -1,7 +1,7 @@
-// Rotas das métricas (/metrics). super_admin vê tudo ou filtra por tenant; membros de tenant veem o próprio.
+// Rotas das métricas (/metrics). super_admin vê tudo ou filtra por tenant; admin de tenant vê o próprio (usuário restrito não acessa: o total é do tenant todo).
 import type { FastifyInstance } from 'fastify'
 import { responses, cookieSecurity as security } from '../../schemas/responses'
-import { authenticate } from '../auth/auth.middleware'
+import { tenantAdminOnly } from '../auth/auth.middleware'
 import * as MetricsController from './metrics.controller'
 import { ChannelsResponse, SummaryResponse } from './schemas/metrics.response'
 import { channelsQuerySchema, summaryQuerySchema } from './schemas/metrics.schema'
@@ -12,7 +12,7 @@ export async function metricsRoutes(router: FastifyInstance) {
     router.get(
         '/channels',
         {
-            onRequest: [authenticate],
+            onRequest: tenantAdminOnly,
             schema: {
                 tags,
                 summary: 'Canais ativos agora (entrada e saída do tenant, ou total do sistema)',
@@ -26,7 +26,7 @@ export async function metricsRoutes(router: FastifyInstance) {
     router.get(
         '/summary',
         {
-            onRequest: [authenticate],
+            onRequest: tenantAdminOnly,
             schema: {
                 tags,
                 summary: 'Resumo do período: tentativas, ASR, ACD e minutos, por direção, operadora e código SIP',

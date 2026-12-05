@@ -38,6 +38,7 @@ const loadMembers = async (groupIds: string[]) => {
 const toPublic = (row: GroupRow, members: { id: string; name: string; position: number }[]) => ({
     id: row.id,
     name: row.name,
+    ordering: row.ordering,
     trunks: members,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -80,10 +81,10 @@ export const listTrunkGroups = async (query: ListTrunkGroupsQuery) => {
 
 export const getTrunkGroup = async (id: string) => getPublic(await requireGroup(id))
 
-export const createTrunkGroup = async ({ name, trunkIds }: CreateTrunkGroupInput) => {
+export const createTrunkGroup = async ({ name, trunkIds, ordering }: CreateTrunkGroupInput) => {
     try {
         const row = await db.transaction(async (tx) => {
-            const created = requireReturned(await tx.insert(trunkGroups).values({ name }).returning())
+            const created = requireReturned(await tx.insert(trunkGroups).values({ name, ordering }).returning())
             await replaceMembers(tx, created.id, trunkIds)
             return created
         })
@@ -94,13 +95,20 @@ export const createTrunkGroup = async ({ name, trunkIds }: CreateTrunkGroupInput
     }
 }
 
-export const updateTrunkGroup = async (id: string, { name, trunkIds }: UpdateTrunkGroupInput) => {
+export const updateTrunkGroup = async (id: string, { name, trunkIds, ordering }: UpdateTrunkGroupInput) => {
     await requireGroup(id)
     try {
         const row = await db.transaction(async (tx) => {
-            const updated = name
-                ? requireReturned(await tx.update(trunkGroups).set({ name }).where(eq(trunkGroups.id, id)).returning())
-                : requireReturned(await tx.select().from(trunkGroups).where(eq(trunkGroups.id, id)))
+            const updated =
+                name || ordering
+                    ? requireReturned(
+                          await tx
+                              .update(trunkGroups)
+                              .set({ name, ordering })
+                              .where(eq(trunkGroups.id, id))
+                              .returning(),
+                      )
+                    : requireReturned(await tx.select().from(trunkGroups).where(eq(trunkGroups.id, id)))
             if (trunkIds) await replaceMembers(tx, id, trunkIds)
             return updated
         })

@@ -1,0 +1,1518 @@
+{
+  "id": "121a183d-5494-4eed-bf8b-d3a5c28ce78b",
+  "prevId": "697cef0e-bb98-47f7-825d-b7a29499bd50",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.blocked_destinations": {
+      "name": "blocked_destinations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "prefix": {
+          "name": "prefix",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "blocked_destinations_prefix_unique": {
+          "name": "blocked_destinations_prefix_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "prefix"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "blocked_destinations_prefix_digits": {
+          "name": "blocked_destinations_prefix_digits",
+          "value": "\"blocked_destinations\".\"prefix\" ~ '^[0-9]+$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.dids": {
+      "name": "dids",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "destination_type": {
+          "name": "destination_type",
+          "type": "did_destination_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "destination_sip_account_id": {
+          "name": "destination_sip_account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "destination_address": {
+          "name": "destination_address",
+          "type": "inet",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "destination_port": {
+          "name": "destination_port",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "dids_tenant_id_idx": {
+          "name": "dids_tenant_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "dids_destination_sip_account_id_idx": {
+          "name": "dids_destination_sip_account_id_idx",
+          "columns": [
+            {
+              "expression": "destination_sip_account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "dids_tenant_id_tenants_id_fk": {
+          "name": "dids_tenant_id_tenants_id_fk",
+          "tableFrom": "dids",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "dids_destination_sip_account_id_sip_accounts_id_fk": {
+          "name": "dids_destination_sip_account_id_sip_accounts_id_fk",
+          "tableFrom": "dids",
+          "tableTo": "sip_accounts",
+          "columnsFrom": [
+            "destination_sip_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "dids_number_unique": {
+          "name": "dids_number_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "number"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "dids_number_e164": {
+          "name": "dids_number_e164",
+          "value": "\"dids\".\"number\" ~ '^[1-9][0-9]{7,14}$'"
+        },
+        "dids_destination": {
+          "name": "dids_destination",
+          "value": "(\"dids\".\"tenant_id\" is null and \"dids\".\"destination_type\" is null and \"dids\".\"destination_sip_account_id\" is null and \"dids\".\"destination_address\" is null and \"dids\".\"destination_port\" is null) or (\"dids\".\"tenant_id\" is not null and ((\"dids\".\"destination_type\" = 'sip_account' and \"dids\".\"destination_sip_account_id\" is not null and \"dids\".\"destination_address\" is null) or (\"dids\".\"destination_type\" = 'ip' and \"dids\".\"destination_address\" is not null)))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.fraud_alerts": {
+      "name": "fraud_alerts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sip_account_id": {
+          "name": "sip_account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calls_per_minute": {
+          "name": "calls_per_minute",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "window_start": {
+          "name": "window_start",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "fraud_alerts_account_window_unique": {
+          "name": "fraud_alerts_account_window_unique",
+          "columns": [
+            {
+              "expression": "sip_account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "window_start",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fraud_alerts_tenant_id_idx": {
+          "name": "fraud_alerts_tenant_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fraud_alerts_created_at_idx": {
+          "name": "fraud_alerts_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fraud_alerts_tenant_id_tenants_id_fk": {
+          "name": "fraud_alerts_tenant_id_tenants_id_fk",
+          "tableFrom": "fraud_alerts",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "fraud_alerts_sip_account_id_sip_accounts_id_fk": {
+          "name": "fraud_alerts_sip_account_id_sip_accounts_id_fk",
+          "tableFrom": "fraud_alerts",
+          "tableTo": "sip_accounts",
+          "columnsFrom": [
+            "sip_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.outbound_routes": {
+      "name": "outbound_routes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "route_plan_id": {
+          "name": "route_plan_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prefix": {
+          "name": "prefix",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trunk_group_id": {
+          "name": "trunk_group_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "priority": {
+          "name": "priority",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "outbound_routes_route_plan_id_idx": {
+          "name": "outbound_routes_route_plan_id_idx",
+          "columns": [
+            {
+              "expression": "route_plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "outbound_routes_trunk_group_id_idx": {
+          "name": "outbound_routes_trunk_group_id_idx",
+          "columns": [
+            {
+              "expression": "trunk_group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "outbound_routes_plan_prefix_priority_unique": {
+          "name": "outbound_routes_plan_prefix_priority_unique",
+          "columns": [
+            {
+              "expression": "route_plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "prefix",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "priority",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "outbound_routes_route_plan_id_route_plans_id_fk": {
+          "name": "outbound_routes_route_plan_id_route_plans_id_fk",
+          "tableFrom": "outbound_routes",
+          "tableTo": "route_plans",
+          "columnsFrom": [
+            "route_plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "outbound_routes_trunk_group_id_trunk_groups_id_fk": {
+          "name": "outbound_routes_trunk_group_id_trunk_groups_id_fk",
+          "tableFrom": "outbound_routes",
+          "tableTo": "trunk_groups",
+          "columnsFrom": [
+            "trunk_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "outbound_routes_prefix_digits": {
+          "name": "outbound_routes_prefix_digits",
+          "value": "\"outbound_routes\".\"prefix\" ~ '^[0-9]*$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.route_plans": {
+      "name": "route_plans",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "dr_group_id": {
+          "name": "dr_group_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "route_plans_dr_group_id_unique": {
+          "name": "route_plans_dr_group_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "dr_group_id"
+          ]
+        },
+        "route_plans_name_unique": {
+          "name": "route_plans_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sip_account_addresses": {
+      "name": "sip_account_addresses",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "sip_account_id": {
+          "name": "sip_account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "inet",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "sip_account_addresses_sip_account_id_idx": {
+          "name": "sip_account_addresses_sip_account_id_idx",
+          "columns": [
+            {
+              "expression": "sip_account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sip_account_addresses_sip_account_id_sip_accounts_id_fk": {
+          "name": "sip_account_addresses_sip_account_id_sip_accounts_id_fk",
+          "tableFrom": "sip_account_addresses",
+          "tableTo": "sip_accounts",
+          "columnsFrom": [
+            "sip_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sip_account_addresses_address_unique": {
+          "name": "sip_account_addresses_address_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "address"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sip_accounts": {
+      "name": "sip_accounts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "auth_type": {
+          "name": "auth_type",
+          "type": "sip_account_auth_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'digest'"
+        },
+        "ha1": {
+          "name": "ha1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "sip_account_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "max_inbound": {
+          "name": "max_inbound",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max_outbound": {
+          "name": "max_outbound",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "area_code": {
+          "name": "area_code",
+          "type": "varchar(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "caller_id_did_id": {
+          "name": "caller_id_did_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "allow_external_caller_id": {
+          "name": "allow_external_caller_id",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "route_plan_id": {
+          "name": "route_plan_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "sip_accounts_tenant_username_unique": {
+          "name": "sip_accounts_tenant_username_unique",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "username",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sip_accounts_caller_id_did_id_idx": {
+          "name": "sip_accounts_caller_id_did_id_idx",
+          "columns": [
+            {
+              "expression": "caller_id_did_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sip_accounts_route_plan_id_idx": {
+          "name": "sip_accounts_route_plan_id_idx",
+          "columns": [
+            {
+              "expression": "route_plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sip_accounts_tenant_id_tenants_id_fk": {
+          "name": "sip_accounts_tenant_id_tenants_id_fk",
+          "tableFrom": "sip_accounts",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sip_accounts_caller_id_did_id_dids_id_fk": {
+          "name": "sip_accounts_caller_id_did_id_dids_id_fk",
+          "tableFrom": "sip_accounts",
+          "tableTo": "dids",
+          "columnsFrom": [
+            "caller_id_did_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "sip_accounts_route_plan_id_route_plans_id_fk": {
+          "name": "sip_accounts_route_plan_id_route_plans_id_fk",
+          "tableFrom": "sip_accounts",
+          "tableTo": "route_plans",
+          "columnsFrom": [
+            "route_plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "sip_accounts_area_code": {
+          "name": "sip_accounts_area_code",
+          "value": "\"sip_accounts\".\"area_code\" ~ '^[1-9][0-9]$'"
+        },
+        "sip_accounts_digest_ha1": {
+          "name": "sip_accounts_digest_ha1",
+          "value": "\"sip_accounts\".\"auth_type\" = 'ip' or \"sip_accounts\".\"ha1\" is not null"
+        },
+        "sip_accounts_channels_positive": {
+          "name": "sip_accounts_channels_positive",
+          "value": "coalesce(\"sip_accounts\".\"max_inbound\", 0) >= 0 and coalesce(\"sip_accounts\".\"max_outbound\", 0) >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.tenants": {
+      "name": "tenants",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ixc_contract_id": {
+          "name": "ixc_contract_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sip_domain": {
+          "name": "sip_domain",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "tenant_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "blocked_by": {
+          "name": "blocked_by",
+          "type": "tenant_block_source",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max_inbound": {
+          "name": "max_inbound",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 10
+        },
+        "max_outbound": {
+          "name": "max_outbound",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 10
+        },
+        "route_plan_id": {
+          "name": "route_plan_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "tenants_route_plan_id_idx": {
+          "name": "tenants_route_plan_id_idx",
+          "columns": [
+            {
+              "expression": "route_plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tenants_route_plan_id_route_plans_id_fk": {
+          "name": "tenants_route_plan_id_route_plans_id_fk",
+          "tableFrom": "tenants",
+          "tableTo": "route_plans",
+          "columnsFrom": [
+            "route_plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tenants_ixc_contract_id_unique": {
+          "name": "tenants_ixc_contract_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "ixc_contract_id"
+          ]
+        },
+        "tenants_sip_domain_unique": {
+          "name": "tenants_sip_domain_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "sip_domain"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "tenants_channels_positive": {
+          "name": "tenants_channels_positive",
+          "value": "\"tenants\".\"max_inbound\" >= 0 and \"tenants\".\"max_outbound\" >= 0"
+        },
+        "tenants_blocked_by": {
+          "name": "tenants_blocked_by",
+          "value": "(\"tenants\".\"status\" = 'blocked' and \"tenants\".\"blocked_by\" is not null) or (\"tenants\".\"status\" = 'active' and \"tenants\".\"blocked_by\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.trunk_group_members": {
+      "name": "trunk_group_members",
+      "schema": "",
+      "columns": {
+        "trunk_group_id": {
+          "name": "trunk_group_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trunk_id": {
+          "name": "trunk_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "trunk_group_members_position_unique": {
+          "name": "trunk_group_members_position_unique",
+          "columns": [
+            {
+              "expression": "trunk_group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "trunk_group_members_trunk_id_idx": {
+          "name": "trunk_group_members_trunk_id_idx",
+          "columns": [
+            {
+              "expression": "trunk_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "trunk_group_members_trunk_group_id_trunk_groups_id_fk": {
+          "name": "trunk_group_members_trunk_group_id_trunk_groups_id_fk",
+          "tableFrom": "trunk_group_members",
+          "tableTo": "trunk_groups",
+          "columnsFrom": [
+            "trunk_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "trunk_group_members_trunk_id_trunks_id_fk": {
+          "name": "trunk_group_members_trunk_id_trunks_id_fk",
+          "tableFrom": "trunk_group_members",
+          "tableTo": "trunks",
+          "columnsFrom": [
+            "trunk_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "trunk_group_members_trunk_group_id_trunk_id_pk": {
+          "name": "trunk_group_members_trunk_group_id_trunk_id_pk",
+          "columns": [
+            "trunk_group_id",
+            "trunk_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.trunk_groups": {
+      "name": "trunk_groups",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "list_id": {
+          "name": "list_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "trunk_groups_list_id_unique": {
+          "name": "trunk_groups_list_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "list_id"
+          ]
+        },
+        "trunk_groups_name_unique": {
+          "name": "trunk_groups_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.trunks": {
+      "name": "trunks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "gw_id": {
+          "name": "gw_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "auth_type": {
+          "name": "auth_type",
+          "type": "trunk_auth_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "host": {
+          "name": "host",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "port": {
+          "name": "port",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 5060
+        },
+        "transport": {
+          "name": "transport",
+          "type": "sip_transport",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'udp'"
+        },
+        "inbound_address": {
+          "name": "inbound_address",
+          "type": "inet",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "number_format": {
+          "name": "number_format",
+          "type": "number_format",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'e164'"
+        },
+        "tech_prefix": {
+          "name": "tech_prefix",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "username": {
+          "name": "username",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "auth_realm": {
+          "name": "auth_realm",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ha1": {
+          "name": "ha1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "trunk_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "trunks_gw_id_unique": {
+          "name": "trunks_gw_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "gw_id"
+          ]
+        },
+        "trunks_name_unique": {
+          "name": "trunks_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "trunks_port_range": {
+          "name": "trunks_port_range",
+          "value": "\"trunks\".\"port\" between 1 and 65535"
+        },
+        "trunks_register_credentials": {
+          "name": "trunks_register_credentials",
+          "value": "\"trunks\".\"auth_type\" = 'ip' or (\"trunks\".\"username\" is not null and \"trunks\".\"auth_realm\" is not null and \"trunks\".\"ha1\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "user_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'user'"
+        },
+        "status": {
+          "name": "status",
+          "type": "user_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "last_login_at": {
+          "name": "last_login_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "users_tenant_id_idx": {
+          "name": "users_tenant_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "users_tenant_id_tenants_id_fk": {
+          "name": "users_tenant_id_tenants_id_fk",
+          "tableFrom": "users",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "users_role_tenant": {
+          "name": "users_role_tenant",
+          "value": "(\"users\".\"role\" = 'super_admin' and \"users\".\"tenant_id\" is null) or (\"users\".\"role\" <> 'super_admin' and \"users\".\"tenant_id\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.did_destination_type": {
+      "name": "did_destination_type",
+      "schema": "public",
+      "values": [
+        "sip_account",
+        "ip"
+      ]
+    },
+    "public.sip_account_auth_type": {
+      "name": "sip_account_auth_type",
+      "schema": "public",
+      "values": [
+        "digest",
+        "ip"
+      ]
+    },
+    "public.sip_account_status": {
+      "name": "sip_account_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "blocked"
+      ]
+    },
+    "public.tenant_block_source": {
+      "name": "tenant_block_source",
+      "schema": "public",
+      "values": [
+        "manual",
+        "ixc"
+      ]
+    },
+    "public.tenant_status": {
+      "name": "tenant_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "blocked"
+      ]
+    },
+    "public.number_format": {
+      "name": "number_format",
+      "schema": "public",
+      "values": [
+        "e164",
+        "e164_no_plus",
+        "national"
+      ]
+    },
+    "public.sip_transport": {
+      "name": "sip_transport",
+      "schema": "public",
+      "values": [
+        "udp",
+        "tcp"
+      ]
+    },
+    "public.trunk_auth_type": {
+      "name": "trunk_auth_type",
+      "schema": "public",
+      "values": [
+        "ip",
+        "register"
+      ]
+    },
+    "public.trunk_status": {
+      "name": "trunk_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "inactive"
+      ]
+    },
+    "public.user_role": {
+      "name": "user_role",
+      "schema": "public",
+      "values": [
+        "super_admin",
+        "admin",
+        "user"
+      ]
+    },
+    "public.user_status": {
+      "name": "user_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "blocked",
+        "inactive"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -14,6 +14,8 @@ export const tenants = pgTable(
     'tenants',
     {
         id: id(),
+        // observação da equipe do provedor, nunca exposta ao tenant
+        internalNote: text('internal_note'),
         name: varchar('name', { length: 255 }).notNull(),
         // contrato no IXC; nulo até a integração (fase 7). unique permite vários nulos.
         ixcContractId: bigint('ixc_contract_id', { mode: 'number' }).unique(),
@@ -24,6 +26,8 @@ export const tenants = pgTable(
         // limite de canais do tenant, separado por entrada e saída
         maxInbound: integer('max_inbound').notNull().default(10),
         maxOutbound: integer('max_outbound').notNull().default(10),
+        // fuso horário da empresa (nome IANA): só muda como as telas mostram horário, os instantes são guardados em UTC
+        timezone: text('timezone').notNull().default('America/Sao_Paulo'),
         // plano de rotas padrão das contas SIP que não têm um próprio
         routePlanId: text('route_plan_id')
             .notNull()

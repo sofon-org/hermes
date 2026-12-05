@@ -16,14 +16,15 @@ export type { AuthUser } from './auth.types'
 const INVALID_CREDENTIALS = 'E-mail ou senha inválidos'
 const INVALID_SESSION = 'Sessão inválida ou expirada'
 
-type UserWithTenant = { user: typeof users.$inferSelect; tenantStatus: string | null }
+type UserWithTenant = { user: typeof users.$inferSelect; tenantStatus: string | null; tenantTimezone: string | null }
 
-const toAuthUser = (user: typeof users.$inferSelect): AuthUser => ({
+const toAuthUser = ({ user, tenantTimezone }: UserWithTenant): AuthUser => ({
     id: user.id,
     email: user.email,
     name: user.name,
     role: user.role,
     tenantId: user.tenantId,
+    tenantTimezone,
 })
 
 // Usuário ativo e, se tiver tenant, tenant ativo: tenant bloqueado (inadimplência) também perde o painel.
@@ -32,7 +33,7 @@ const isUsable = ({ user, tenantStatus }: UserWithTenant) =>
 
 const selectWithTenant = () =>
     db
-        .select({ user: users, tenantStatus: tenants.status })
+        .select({ user: users, tenantStatus: tenants.status, tenantTimezone: tenants.timezone })
         .from(users)
         .leftJoin(tenants, eq(tenants.id, users.tenantId))
 
@@ -47,7 +48,7 @@ const issueTokens = async (userId: string, familyId: string) => {
 
 const loadActiveUser = async (userId: string): Promise<AuthUser | null> => {
     const [row] = await selectWithTenant().where(eq(users.id, userId)).limit(1)
-    return row && isUsable(row) ? toAuthUser(row.user) : null
+    return row && isUsable(row) ? toAuthUser(row) : null
 }
 
 // Usuário da requisição, cache-first (users:auth:<id>). Bloqueio vale no máximo depois do TTL, ou na hora com invalidateUser.
@@ -72,7 +73,7 @@ export const login = async (input: LoginInput) => {
     if (!isUsable(row)) throw new AppError('Usuário ou tenant bloqueado', 403)
 
     await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, row.user.id))
-    return { user: toAuthUser(row.user), tokens: await issueTokens(row.user.id, createId()) }
+    return { user: toAuthUser(row), tokens: await issueTokens(row.user.id, createId()) }
 }
 
 // Rotação: o refresh usado é consumido e um par novo sai na mesma família. Refresh já consumido aparecendo de novo é

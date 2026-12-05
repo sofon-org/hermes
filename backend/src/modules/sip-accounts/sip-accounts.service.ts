@@ -7,7 +7,9 @@
 import { and, asc, count, eq, ilike, inArray, type SQL } from 'drizzle-orm'
 import { db } from '../../db/client'
 import { dids, routePlans, sipAccountAddresses, sipAccounts, type tenants } from '../../db/schema'
-import { type Actor, assertTenantAccess, assertTenantManage } from '../../lib/domain/roles'
+import { assertCanWriteNote, noteFor } from '../../lib/domain/internal-note'
+import { type Actor, assertTenantAccess, assertTenantManage, isSuperAdmin } from '../../lib/domain/roles'
+import { inList, loadScope } from '../../lib/domain/scope'
 import { computeHa1 } from '../../lib/domain/sip'
 import { AppError, isReferencedRowError, rethrowUniqueConflict } from '../../lib/errors'
 import { pageWindow, paginate } from '../../lib/pagination'
@@ -25,7 +27,12 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 const NOT_FOUND = 'Conta SIP não encontrada'
 const CONFLICT = 'Usuário SIP já existe neste tenant ou IP já usado por outra conta'
 
-const toPublic = (row: AccountRow, tenant: Pick<TenantRow, 'sipDomain'>, addresses: string[]) => ({
+const toPublic = (
+    row: AccountRow,
+    tenant: Pick<TenantRow, 'sipDomain'>,
+    addresses: string[],
+    actor: Pick<Actor, 'role'>,
+) => ({
     id: row.id,
     tenantId: row.tenantId,
     username: row.username,
@@ -39,6 +46,7 @@ const toPublic = (row: AccountRow, tenant: Pick<TenantRow, 'sipDomain'>, address
     allowExternalCallerId: row.allowExternalCallerId,
     routePlanId: row.routePlanId,
     addresses,
+    internalNote: noteFor(actor, row.internalNote),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
 })
@@ -63,6 +71,16 @@ const requireAccount = async (tenantId: string, id: string) => {
         .limit(1)
     if (!row) throw new AppError(NOT_FOUND, 404)
     return row
+}
+
+// Plano de rotas próprio e CallerID externo mexem em custo e bina: só a equipe interna decide, o admin do tenant não.
+const assertInternalFields = (
+    actor: Actor,
+    input: { routePlanId?: string | null; allowExternalCallerId?: boolean; internalNote?: string | null },
+) => {
+    assertCanWriteNote(actor, input)
+    if (!isSuperAdmin(actor) && (input.routePlanId || input.allowExternalCallerId))
+        throw new AppError('Sem permissão para definir plano de rotas ou CallerID externo', 403)
 }
 
 type Refs = Pick<UpdateSipAccountInput, 'maxInbound' | 'maxOutbound' | 'callerIdDidId' | 'routePlanId'>
@@ -94,13 +112,15 @@ const replaceAddresses = async (tx: Tx, accountId: string, addresses: string[]) 
     }
 }
 
-const withAddresses = async (row: AccountRow, tenant: TenantRow) =>
-    toPublic(row, tenant, (await loadAddresses([row.id])).get(row.id) ?? [])
+const withAddresses = async (row: AccountRow, tenant: TenantRow, actor: Actor) =>
+    toPublic(row, tenant, (await loadAddresses([row.id])).get(row.id) ?? [], actor)
 
 export const listSipAccounts = async (actor: Actor, tenantId: string, query: ListSipAccountsQuery) => {
     assertTenantAccess(actor, tenantId)
     const tenant = await requireTenant(tenantId)
     const filters: SQL[] = [eq(sipAccounts.tenantId, tenantId)]
+    const scope = await loadScope(actor)
+    if (scope) filters.push(inList(sipAccounts.id, scope.sipAccountIds))
     if (query.status) filters.push(eq(sipAccounts.status, query.status))
     if (query.search) filters.push(ilike(sipAccounts.username, `%${escapeLike(query.search)}%`))
     const where = and(...filters)
@@ -117,13 +137,15 @@ export const listSipAccounts = async (actor: Actor, tenantId: string, query: Lis
         window,
     )
     const addresses = await loadAddresses(page.records.map((row) => row.id))
-    return { ...page, records: page.records.map((row) => toPublic(row, tenant, addresses.get(row.id) ?? [])) }
+    return { ...page, records: page.records.map((row) => toPublic(row, tenant, addresses.get(row.id) ?? [], actor)) }
 }
 
 export const getSipAccount = async (actor: Actor, tenantId: string, id: string) => {
     assertTenantAccess(actor, tenantId)
     const tenant = await requireTenant(tenantId)
-    return withAddresses(await requireAccount(tenantId, id), tenant)
+    const scope = await loadScope(actor)
+    if (scope && !scope.sipAccountIds.includes(id)) throw new AppError(NOT_FOUND, 404)
+    return withAddresses(await requireAccount(tenantId, id), tenant, actor)
 }
 
 export const createSipAccount = async (
@@ -132,6 +154,7 @@ export const createSipAccount = async (
     { addresses, ...input }: CreateSipAccountInput,
 ) => {
     assertTenantManage(actor, tenantId)
+    assertInternalFields(actor, input)
     const tenant = await requireTenant(tenantId)
     await assertReferences(tenant, input)
 
@@ -149,7 +172,7 @@ export const createSipAccount = async (
             return created
         })
         await requestReload('htable', 'permissions')
-        return { sipAccount: await withAddresses(row, tenant), generatedPassword }
+        return { sipAccount: await withAddresses(row, tenant, actor), generatedPassword }
     } catch (error) {
         rethrowUniqueConflict(error, CONFLICT)
     }
@@ -157,6 +180,7 @@ export const createSipAccount = async (
 
 export const updateSipAccount = async (actor: Actor, tenantId: string, id: string, input: UpdateSipAccountInput) => {
     assertTenantManage(actor, tenantId)
+    assertInternalFields(actor, input)
     const tenant = await requireTenant(tenantId)
     const current = await requireAccount(tenantId, id)
     await assertReferences(tenant, {
@@ -185,7 +209,7 @@ export const updateSipAccount = async (actor: Actor, tenantId: string, id: strin
             return updated
         })
         await requestReload('htable', 'permissions')
-        return withAddresses(row, tenant)
+        return withAddresses(row, tenant, actor)
     } catch (error) {
         rethrowUniqueConflict(error, CONFLICT)
     }
@@ -203,7 +227,7 @@ export const resetSipPassword = async (actor: Actor, tenantId: string, id: strin
         .where(eq(sipAccounts.id, id))
         .returning()
     await requestReload('htable')
-    return { sipAccount: await withAddresses(requireReturned(rows), tenant), generatedPassword }
+    return { sipAccount: await withAddresses(requireReturned(rows), tenant, actor), generatedPassword }
 }
 
 export const deleteSipAccount = async (actor: Actor, tenantId: string, id: string) => {

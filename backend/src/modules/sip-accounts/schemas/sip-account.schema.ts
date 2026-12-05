@@ -2,6 +2,7 @@
 // Autenticação por IP exige ao menos um endereço; `addresses` substitui a lista inteira.
 import { z } from 'zod'
 import { sipAccountAuthTypeEnum, sipAccountStatusEnum } from '../../../db/schema'
+import { internalNoteSchema } from '../../../lib/domain/internal-note'
 import { ipSchema, sipUsernameSchema } from '../../../lib/domain/sip'
 import { idSchema, paginationQuery } from '../../../schemas/responses'
 
@@ -21,6 +22,8 @@ const fields = {
     allowExternalCallerId: z.boolean(),
     routePlanId: idSchema.nullable(),
     addresses,
+    // só super_admin pode enviar (o service confere)
+    internalNote: internalNoteSchema,
 }
 
 const ipNeedsAddress = (input: { authType?: string; addresses?: string[] }) =>
@@ -36,6 +39,7 @@ export const createSipAccountSchema = z
         allowExternalCallerId: fields.allowExternalCallerId.default(false),
         routePlanId: fields.routePlanId.default(null),
         addresses: addresses.default([]),
+        internalNote: fields.internalNote.optional(),
     })
     .refine(ipNeedsAddress, 'Autenticação por IP exige ao menos um endereço')
 

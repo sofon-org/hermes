@@ -25,10 +25,13 @@ import { fraudAlertsRoutes } from './modules/fraud-alerts/fraud-alerts.routes'
 import { healthRoutes } from './modules/health/health.routes'
 import { ixcRoutes } from './modules/ixc/ixc.routes'
 import { metricsRoutes } from './modules/metrics/metrics.routes'
+import { monitoringRoutes } from './modules/monitoring/monitoring.routes'
 import { outboundRoutesRoutes, routePlansRoutes } from './modules/route-plans/route-plans.routes'
 import { sipAccountsRoutes } from './modules/sip-accounts/sip-accounts.routes'
+import { systemRoutes } from './modules/system/system.routes'
 import { tenantsRoutes } from './modules/tenants/tenants.routes'
 import { trunkGroupsRoutes } from './modules/trunk-groups/trunk-groups.routes'
+import { trunkRatesRoutes } from './modules/trunk-rates/trunk-rates.routes'
 import { trunksRoutes } from './modules/trunks/trunks.routes'
 import { usersRoutes } from './modules/users/users.routes'
 
@@ -112,6 +115,7 @@ export async function buildApp() {
                 await v1.register(sipAccountsRoutes, { prefix: '/tenants/:tenantId/sip-accounts' })
                 await v1.register(didsRoutes, { prefix: '/dids' })
                 await v1.register(trunksRoutes, { prefix: '/trunks' })
+                await v1.register(trunkRatesRoutes, { prefix: '/trunks/:trunkId/rates' })
                 await v1.register(trunkGroupsRoutes, { prefix: '/trunk-groups' })
                 await v1.register(routePlansRoutes, { prefix: '/route-plans' })
                 await v1.register(outboundRoutesRoutes, { prefix: '/route-plans/:routePlanId/routes' })
@@ -119,7 +123,9 @@ export async function buildApp() {
                 await v1.register(fraudAlertsRoutes, { prefix: '/fraud-alerts' })
                 await v1.register(cdrsRoutes, { prefix: '/cdrs' })
                 await v1.register(metricsRoutes, { prefix: '/metrics' })
+                await v1.register(monitoringRoutes, { prefix: '/monitoring' })
                 await v1.register(ixcRoutes, { prefix: '/ixc' })
+                await v1.register(systemRoutes, { prefix: '/system' })
             },
             { prefix: API_PREFIX },
         )

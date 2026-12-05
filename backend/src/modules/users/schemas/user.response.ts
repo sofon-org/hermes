@@ -10,6 +10,10 @@ export const UserSchema = z.object({
     name: z.string(),
     role: z.enum(userRoleEnum.enumValues),
     status: z.enum(userStatusEnum.enumValues),
+    didIds: z.array(z.string()),
+    sipAccountIds: z.array(z.string()),
+    // só super_admin vê; para o tenant é sempre null
+    internalNote: z.string().nullable(),
     lastLoginAt: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),

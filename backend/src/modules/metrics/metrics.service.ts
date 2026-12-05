@@ -1,5 +1,6 @@
 // Métricas para o painel: canais ativos agora (RPC do Kamailio, dialog profiles) e resumo do período (agregado do CDR).
 import { and, count, desc, eq, gte, isNotNull, lt, type SQL, sql } from 'drizzle-orm'
+import { cacheGetSafe, cacheSetSafe } from '../../cache/cache'
 import { db } from '../../db/client'
 import { cdrs } from '../../db/external/cdrs'
 import { trunks } from '../../db/schema'
@@ -53,9 +54,36 @@ const toTotals = ({ attempts, answered, totalSeconds }: TotalsRow) => ({
     minutes: Math.round((totalSeconds / 60) * 10) / 10,
 })
 
+// O resumo agrega o período inteiro do CDR (4 consultas): com milhões de linhas cada abertura do painel custa centenas de ms
+// de banco, e cada painel aberto repete isso a cada minuto. O resultado fica 30 s no Redis, compartilhado entre todos os
+// painéis, e o início e o fim do período são arredondados para a mesma janela (senão cada requisição teria chave própria).
+const SUMMARY_TTL_SECONDS = 30
+const SUMMARY_BUCKET_MS = SUMMARY_TTL_SECONDS * 1000
+const bucket = (date: Date) => Math.floor(date.getTime() / SUMMARY_BUCKET_MS)
+
+type Summary = Awaited<ReturnType<typeof computeSummary>>
+// Várias requisições iguais ao mesmo tempo no mesmo processo esperam uma só consulta (evita corrida na hora que o cache vence).
+const inflight = new Map<string, Promise<Summary>>()
+
 export const getSummary = async (actor: Actor, query: SummaryQuery) => {
     const tenantId = scopeTenant(actor, query.tenantId)
-    const conditions: SQL[] = [gte(cdrs.startedAt, query.from), lt(cdrs.startedAt, query.to)]
+    const key = `hermes:metrics:summary:${tenantId ?? 'all'}:${bucket(query.from)}:${bucket(query.to)}`
+    const cached = await cacheGetSafe<Summary>(key)
+    if (cached) return cached
+    const running = inflight.get(key)
+    if (running) return running
+    const promise = computeSummary(tenantId, query.from, query.to)
+        .then(async (summary) => {
+            await cacheSetSafe(key, summary, SUMMARY_TTL_SECONDS)
+            return summary
+        })
+        .finally(() => inflight.delete(key))
+    inflight.set(key, promise)
+    return promise
+}
+
+const computeSummary = async (tenantId: string | null, from: Date, to: Date) => {
+    const conditions: SQL[] = [gte(cdrs.startedAt, from), lt(cdrs.startedAt, to)]
     if (tenantId) conditions.push(eq(cdrs.tenantId, tenantId))
     const where = and(...conditions)
 

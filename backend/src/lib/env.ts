@@ -52,11 +52,30 @@ export const envSchema = z.object({
     // JSON-RPC do Kamailio (xhttp, porta 5071) e o token exigido no header X-Hermes-Token (ADR-0002).
     KAMAILIO_RPC_URL: z.url().default('http://127.0.0.1:5071/RPC'),
     KAMAILIO_RPC_TOKEN: z.string().min(16),
+    // Pasta dos binários pg_dump e pg_restore (backup do sistema, /system). Vazio = usa o PATH (a imagem de produção instala o postgresql18-client).
+    PG_BIN_DIR: z.string().optional(),
+    // Porta de controle (ng) do RTPengine, lida pela aba Infraestrutura do Monitoramento (estatísticas de mídia). Em produção ele
+    // roda na rede do host e escuta em 127.0.0.1:22222; em dev o compose publica essa porta no loopback.
+    RTPENGINE_NG_ADDR: z.string().default('127.0.0.1:22222'),
     // Janela de agrupamento dos reloads: várias escritas seguidas viram um reload só por alvo.
     KAMAILIO_RELOAD_DEBOUNCE_MS: z.coerce.number().int().min(0).default(1000),
     // Alerta de fraude: chamadas para operadora por conta num minuto que geram alerta, e de quanto em quanto tempo o worker lê.
     FRAUD_CALLS_PER_MINUTE: z.coerce.number().int().positive().default(30),
     FRAUD_POLL_SECONDS: z.coerce.number().int().positive().default(30),
+    // Rede de segurança: de quanto em quanto tempo o worker recarrega TUDO no Kamailio (pedido de reload perdido se corrige sozinho).
+    // Com muitas tarifas e rotas o reload completo pesa: suba este valor (ex: 1800) em vez de recarregar a cada 5 min.
+    KAMAILIO_FULL_RELOAD_SECONDS: z.coerce.number().int().min(60).default(300),
+    // Monitoramento: de quanto em quanto tempo o worker confere troncos (sonda OPTIONS do Kamailio) e ramais registrados.
+    MONITOR_POLL_SECONDS: z.coerce.number().int().min(5).default(15),
+    // Webhook de alerta (formato Discord e Slack: {content, text}). Vazio = só grava o histórico, sem avisar ninguém.
+    MONITOR_WEBHOOK_URL: z.url().optional(),
+    // Ramais que caem juntos numa rodada para disparar um único alerta de queda em massa (provável falha de rede ou do Hermes).
+    MONITOR_MASS_DROP_THRESHOLD: z.coerce.number().int().min(2).default(5),
+    MONITOR_EVENTS_RETENTION_DAYS: z.coerce.number().int().min(1).default(90),
+    // Mesmo valor do AUTH_FAIL_LIMIT do Kamailio (falhas de autenticação por IP até o bloqueio): só serve para o painel marcar quem passou do limite.
+    AUTH_FAIL_LIMIT: z.coerce.number().int().positive().default(30),
+    // Token do endpoint Prometheus (/monitoring/prometheus). Sem token o endpoint fica desligado (404).
+    METRICS_TOKEN: z.string().min(16).optional(),
     // Quantos meses de CDR ficam no banco (partições mais velhas são apagadas pelo worker).
     CDR_RETENTION_MONTHS: z.coerce.number().int().min(1).default(24),
     // Integração IXC (fase 7): sem URL e token a sincronização fica desligada. Token no formato do IXC ("id:token").

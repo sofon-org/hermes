@@ -8,6 +8,7 @@ export const AuthUserSchema = z.object({
     name: z.string(),
     role: z.enum(userRoleEnum.enumValues),
     tenantId: z.string().nullable(),
+    tenantTimezone: z.string().nullable(),
 })
 
 export const AuthUserResponse = z.object({ success: z.literal(true), message: z.string(), user: AuthUserSchema })

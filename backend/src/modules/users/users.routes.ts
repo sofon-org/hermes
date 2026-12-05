@@ -1,7 +1,7 @@
-// Rotas de usuários (/users). Qualquer autenticado lê o que enxerga; super_admin e admin do tenant escrevem.
+// Rotas de usuários (/users). Só super_admin e admin do tenant (usuário comum não lista colegas).
 import type { FastifyInstance } from 'fastify'
 import { messageResponse, responses, cookieSecurity as security } from '../../schemas/responses'
-import { authenticate, tenantAdminOnly } from '../auth/auth.middleware'
+import { tenantAdminOnly } from '../auth/auth.middleware'
 import { UserListResponse, UserResponse, UserWithPasswordResponse } from './schemas/user.response'
 import { createUserSchema, listUsersQuerySchema, updateUserSchema, userIdParamsSchema } from './schemas/user.schema'
 import * as UsersController from './users.controller'
@@ -12,7 +12,7 @@ export async function usersRoutes(router: FastifyInstance) {
     router.get(
         '/',
         {
-            onRequest: [authenticate],
+            onRequest: tenantAdminOnly,
             schema: {
                 tags,
                 summary: 'Lista usuários (super_admin vê todos, os demais só o próprio tenant)',
@@ -26,7 +26,7 @@ export async function usersRoutes(router: FastifyInstance) {
     router.get(
         '/:id',
         {
-            onRequest: [authenticate],
+            onRequest: tenantAdminOnly,
             schema: {
                 tags,
                 summary: 'Busca um usuário',

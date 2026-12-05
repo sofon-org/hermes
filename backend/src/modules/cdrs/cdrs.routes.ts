@@ -5,7 +5,7 @@ import { responses, cookieSecurity as security } from '../../schemas/responses'
 import { authenticate } from '../auth/auth.middleware'
 import * as CdrsController from './cdrs.controller'
 import { CdrListResponse } from './schemas/cdr.response'
-import { cdrFiltersSchema, listCdrsQuerySchema } from './schemas/cdr.schema'
+import { exportCdrsQuerySchema, listCdrsQuerySchema } from './schemas/cdr.schema'
 
 const tags = ['CDRs']
 
@@ -32,12 +32,13 @@ export async function cdrsRoutes(router: FastifyInstance) {
             config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
             schema: {
                 tags,
-                summary: 'Exporta CDRs do período em CSV (até 50 mil linhas, separador ;)',
+                summary:
+                    'Exporta CDRs do período (format=csv|xlsx|pdf; CSV e XLSX em streaming sem teto de linhas (XLSX até o limite do Excel), PDF até 5 mil)',
                 security,
-                querystring: cdrFiltersSchema,
+                querystring: exportCdrsQuerySchema,
                 response: responses({ 200: z.string() }, [400, 401, 404, 429]),
             },
         },
-        CdrsController.exportCsv,
+        CdrsController.exportReport,
     )
 }

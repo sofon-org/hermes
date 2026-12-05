@@ -9,6 +9,8 @@ RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lock
 
 FROM base AS runtime
 ENV NODE_ENV=production
+# pg_dump, pg_restore e psql para o backup do sistema (/system, ADR-0019); a versão acompanha o postgres:18 do compose
+RUN apk add --no-cache postgresql18-client
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 EXPOSE 3333

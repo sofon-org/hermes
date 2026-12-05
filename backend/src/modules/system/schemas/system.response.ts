@@ -1,0 +1,15 @@
+// Respostas do módulo system.
+import { z } from 'zod'
+
+export const StatusResponse = z.object({
+    success: z.literal(true),
+    message: z.string(),
+    status: z.object({ empty: z.boolean(), busy: z.boolean() }),
+})
+
+export const ImportResponse = z.object({
+    success: z.literal(true),
+    message: z.string(),
+    // false = restaurou, mas as migrations pendentes falharam (rode `bun run db:migrate`)
+    migrated: z.boolean(),
+})

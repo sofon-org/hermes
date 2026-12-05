@@ -6,6 +6,9 @@ import { drizzle } from 'drizzle-orm/postgres-js'
 import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import postgres from 'postgres'
 import { env } from '../lib/env'
+import { closeRabbit, createConsumerChannel } from '../lib/infra/rabbitmq'
+import { assertCdrTopology } from '../modules/cdrs/cdrs.queue'
+import { assertReloadTopology } from '../modules/kamailio/kamailio.topology'
 
 const MIGRATIONS_FOLDER = join(import.meta.dir, '../../drizzle')
 
@@ -109,6 +112,22 @@ try {
     exitCode = 1
 } finally {
     await client.end({ timeout: 5 })
+}
+
+// Filas declaradas no deploy, antes de o Kamailio subir: ele publica o CDR sem confirmação, e sem fila ligada ao exchange
+// a mensagem some (ADR-0015). Idempotente. Sem RABBITMQ_URL (dev sem broker) ou com o broker fora, só avisa: o worker
+// declara de novo no boot.
+if (exitCode === 0 && process.env.RABBITMQ_URL) {
+    try {
+        const channel = await createConsumerChannel()
+        await assertReloadTopology(channel)
+        await assertCdrTopology(channel)
+        console.log('✔ Filas do RabbitMQ declaradas (kamailio-reload, cdr-insert).')
+    } catch (error) {
+        console.warn(`! Não consegui declarar as filas do RabbitMQ (o worker declara no boot): ${String(error)}`)
+    } finally {
+        await closeRabbit()
+    }
 }
 
 process.exit(exitCode)

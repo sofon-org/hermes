@@ -16,6 +16,8 @@ const COLUMNS = [
     'duration',
     'sipCode',
     'q850Cause',
+    'rejectIp',
+    'estimatedCost',
 ] as const
 
 type Row = Record<(typeof COLUMNS)[number], string | number | null>
@@ -27,5 +29,6 @@ export const csvCell = (value: string | number | null) => {
     return /[;"\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
-export const toCsv = (rows: Row[]) =>
-    [COLUMNS.join(';'), ...rows.map((row) => COLUMNS.map((column) => csvCell(row[column])).join(';'))].join('\n')
+export const csvHeader = COLUMNS.join(';')
+export const csvLine = (row: Row) => COLUMNS.map((column) => csvCell(row[column])).join(';')
+export const toCsv = (rows: Row[]) => [csvHeader, ...rows.map(csvLine)].join('\n')

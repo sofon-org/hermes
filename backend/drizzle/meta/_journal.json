@@ -64,6 +64,90 @@
       "when": 1795260442333,
       "tag": "0008_dr_gateway_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795656455528,
+      "tag": "0009_dids_stock",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795658816377,
+      "tag": "0010_trunk_rates_lcr",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795658842411,
+      "tag": "0011_lcr_dr_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796420885769,
+      "tag": "0012_lcr_random_connection_fee",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796507285769,
+      "tag": "0013_cdrs_reject_ip",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796593685769,
+      "tag": "0014_monitoring",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796680085769,
+      "tag": "0015_dispatcher_keeps_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796766485769,
+      "tag": "0016_cdrs_search_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796852885769,
+      "tag": "0017_cdrs_dedupe",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796939285769,
+      "tag": "0018_user_scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796939285770,
+      "tag": "0019_tenant_timezone",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797025685770,
+      "tag": "0020_internal_notes",
+      "breakpoints": true
     }
   ]
 }

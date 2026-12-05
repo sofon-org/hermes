@@ -17,6 +17,8 @@ export const SipAccountSchema = z.object({
     callerIdDidId: z.string().nullable(),
     allowExternalCallerId: z.boolean(),
     routePlanId: z.string().nullable(),
+    // só super_admin vê; para o tenant é sempre null
+    internalNote: z.string().nullable(),
     addresses: z.array(z.string()),
     createdAt: z.string(),
     updatedAt: z.string(),

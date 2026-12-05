@@ -35,12 +35,14 @@ describe('toCsv', () => {
                 duration: 0,
                 sipCode: 503,
                 q850Cause: 38,
+                rejectIp: '203.0.113.7',
+                estimatedCost: 0.0125,
             },
         ])
         const [header, line] = csv.split('\n')
-        expect(header?.split(';')).toHaveLength(15)
+        expect(header?.split(';')).toHaveLength(17)
         expect(line).toBe(
-            '1;c1;outbound;t;;;;551130001000;5511987654321;2026-11-21T00:00:00.000Z;;2026-11-21T00:00:05.000Z;0;503;38',
+            '1;c1;outbound;t;;;;551130001000;5511987654321;2026-11-21T00:00:00.000Z;;2026-11-21T00:00:05.000Z;0;503;38;203.0.113.7;0.0125',
         )
     })
 })

@@ -4,7 +4,6 @@ import { cdrDirections } from '../../../db/external/cdrs'
 import { booleanQuery, dateTimeQuery, idSchema, paginationQuery } from '../../../schemas/responses'
 
 export const MAX_RANGE_DAYS = 31
-export const EXPORT_MAX_ROWS = 50_000
 
 export const cdrFiltersSchema = z
     .object({
@@ -29,7 +28,17 @@ export const cdrFiltersSchema = z
         `Período máximo de ${MAX_RANGE_DAYS} dias`,
     )
 
+export const EXPORT_FORMATS = ['csv', 'xlsx', 'pdf'] as const
+// PDF é para ler e imprimir: acima disso são centenas de páginas, então corta nas mais recentes e avisa no rodapé
+export const PDF_MAX_ROWS = 5000
+
+export const exportCdrsQuerySchema = z.intersection(
+    cdrFiltersSchema,
+    z.object({ format: z.enum(EXPORT_FORMATS).default('csv') }),
+)
+
 export const listCdrsQuerySchema = z.intersection(cdrFiltersSchema, z.object(paginationQuery))
 
 export type CdrFilters = z.infer<typeof cdrFiltersSchema>
+export type ExportCdrsQuery = z.infer<typeof exportCdrsQuerySchema>
 export type ListCdrsQuery = z.infer<typeof listCdrsQuerySchema>

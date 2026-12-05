@@ -93,6 +93,7 @@ describe('createReloader', () => {
                 'htable.reload',
                 'dialplan.reload',
                 'drouting.reload',
+                'dispatcher.reload',
                 'uac.reg_reload',
             ]),
         )

@@ -3,6 +3,7 @@
 import { and, asc, count, eq, ilike, or, type SQL } from 'drizzle-orm'
 import { db } from '../../db/client'
 import { routePlans, sipAccounts, tenants } from '../../db/schema'
+import { noteFor } from '../../lib/domain/internal-note'
 import { type Actor, assertTenantAccess } from '../../lib/domain/roles'
 import { AppError, isReferencedRowError, rethrowUniqueConflict } from '../../lib/errors'
 import { pageWindow, paginate } from '../../lib/pagination'
@@ -16,7 +17,10 @@ type TenantRow = typeof tenants.$inferSelect
 const NOT_FOUND = 'Tenant não encontrado'
 const CONFLICT = 'Já existe um tenant com esse domínio SIP ou contrato IXC'
 
-const toPublicTenant = (row: TenantRow) => ({
+// listar, criar, editar e apagar tenant é só da equipe: a observação interna sai inteira
+const STAFF = { role: 'super_admin' } as const
+
+const toPublicTenant = (row: TenantRow, actor: Pick<Actor, 'role'>) => ({
     id: row.id,
     name: row.name,
     sipDomain: row.sipDomain,
@@ -26,6 +30,8 @@ const toPublicTenant = (row: TenantRow) => ({
     maxInbound: row.maxInbound,
     maxOutbound: row.maxOutbound,
     routePlanId: row.routePlanId,
+    timezone: row.timezone,
+    internalNote: noteFor(actor, row.internalNote),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
 })
@@ -62,18 +68,18 @@ export const listTenants = async (query: ListTenantsQuery) => {
         db.select({ total: count() }).from(tenants).where(where),
         window,
     )
-    return { ...page, records: page.records.map(toPublicTenant) }
+    return { ...page, records: page.records.map((row) => toPublicTenant(row, STAFF)) }
 }
 
 export const getTenant = async (actor: Actor, id: string) => {
     assertTenantAccess(actor, id)
-    return toPublicTenant(await requireTenant(id))
+    return toPublicTenant(await requireTenant(id), actor)
 }
 
 export const createTenant = async (input: CreateTenantInput) => {
     await assertRoutePlan(input.routePlanId)
     try {
-        const tenant = toPublicTenant(requireReturned(await db.insert(tenants).values(input).returning()))
+        const tenant = toPublicTenant(requireReturned(await db.insert(tenants).values(input).returning()), STAFF)
         await requestReload('domain', 'htable')
         return tenant
     } catch (error) {
@@ -105,6 +111,7 @@ export const updateTenant = async (id: string, input: UpdateTenantInput) => {
                     .where(eq(tenants.id, id))
                     .returning(),
             ),
+            STAFF,
         )
         await requestReload('domain', 'htable')
         return tenant

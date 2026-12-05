@@ -19,6 +19,21 @@ export const CdrSchema = z.object({
     duration: z.number(),
     sipCode: z.number(),
     q850Cause: z.number().nullable(),
+    // IP de quem recusou a chamada (operadora na saída, telefone na entrada); nulo quando atendida ou sem resposta de rede
+    rejectIp: z.string().nullable(),
+    // custo estimado pela tarifa atual do tronco (só saída); nulo sem tronco ou sem tarifa que cubra o destino
+    estimatedCost: z.number().nullable(),
+    // tarifa usada na estimativa (a de hoje, prefixo mais longo do tronco); nula quando não há custo estimado
+    appliedRate: z
+        .object({
+            prefix: z.string(),
+            costPerMinute: z.number(),
+            connectionFee: z.number(),
+            minSeconds: z.number(),
+            incrementSeconds: z.number(),
+        })
+        .nullable(),
 })
 
-export const CdrListResponse = paginatedResponse(CdrSchema)
+// total para de contar em 10.000 (totalCapped = há mais registros do que isso)
+export const CdrListResponse = paginatedResponse(CdrSchema).extend({ totalCapped: z.boolean() })

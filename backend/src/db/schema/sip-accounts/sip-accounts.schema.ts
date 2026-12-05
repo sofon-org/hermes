@@ -27,6 +27,8 @@ export const sipAccounts = pgTable(
     'sip_accounts',
     {
         id: id(),
+        // observação da equipe do provedor, nunca exposta ao tenant
+        internalNote: text('internal_note'),
         tenantId: text('tenant_id')
             .notNull()
             .references(() => tenants.id, { onDelete: 'cascade' }),

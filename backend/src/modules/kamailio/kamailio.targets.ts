@@ -1,6 +1,6 @@
 // Alvos de reload do Kamailio (ADR-0002): cada alvo é um cache em memória lido de uma view kam_* e os comandos RPC que o
 // recarregam. Quem grava na API diz quais alvos a escrita afeta; o worker agrupa e chama o RPC.
-export const RELOAD_TARGETS = ['domain', 'permissions', 'htable', 'dialplan', 'drouting', 'uac'] as const
+export const RELOAD_TARGETS = ['domain', 'permissions', 'htable', 'dialplan', 'drouting', 'dispatcher', 'uac'] as const
 export type ReloadTarget = (typeof RELOAD_TARGETS)[number]
 
 // Tabelas do htable carregadas do banco (mesmos nomes do kamailio.cfg).
@@ -15,5 +15,6 @@ export const reloadCommands: Record<ReloadTarget, readonly ReloadCommand[]> = {
     htable: HTABLES.map((table) => ({ method: 'htable.reload', params: [table] })),
     dialplan: [{ method: 'dialplan.reload' }],
     drouting: [{ method: 'drouting.reload' }],
+    dispatcher: [{ method: 'dispatcher.reload' }],
     uac: [{ method: 'uac.reg_reload', minIntervalMs: 31_000 }],
 }

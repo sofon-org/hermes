@@ -29,6 +29,9 @@ API e worker do Hermes. Arquitetura copiada do `crm-callcenter/backend` (mesmos 
 - Infra global (troncos, grupos, planos de rota, destinos bloqueados, tenants, escrita de DIDs): `superAdminOnly`.
 - Contas SIP: aninhadas em `/tenants/:tenantId/sip-accounts`, admin do tenant escreve.
 - Tenant bloqueado perde o painel (login e sessão) e as chamadas novas.
+- **Escopo do `user` (ADR-0016):** `lib/domain/scope.ts` (`loadScope`, `inList`) devolve `null` para admin e super_admin e a lista de DIDs e contas SIP atribuídas para `user`. Todo caminho de leitura aberto a `user` aplica o escopo (DIDs, contas SIP, CDR); lista vazia vira `false`, nunca remove a condição. `/metrics/*` e `/users` são `tenantAdminOnly`. Novo recurso do tenant lido por `user`? Aplique o escopo ou feche a rota. DID que sai do tenant apaga `user_dids` à mão. CDR de quem não é super_admin sai sem tronco, IP, tarifa e custo.
+
+- **Observação interna** (`internalNote`, migration 0020) em tenants, users, dids e sip_accounts: `lib/domain/internal-note.ts` (`internalNoteSchema`, `noteFor` devolve null para quem não é super_admin, `assertCanWriteNote` dá 403). Todo `toPublic*` dessas quatro tabelas recebe o ator. Campo novo só da equipe? Siga o mesmo caminho.
 
 ## Segredos
 
@@ -45,19 +48,49 @@ API e worker do Hermes. Arquitetura copiada do `crm-callcenter/backend` (mesmos 
 - **Migration que mexe em coluna lida por view `kam_*`:** o Postgres recusa `ALTER COLUMN ... TYPE` e rename em coluna usada por view. A migration precisa dar `DROP VIEW` nas views afetadas, alterar e recriar as views no mesmo arquivo (o `db:generate` não faz isso sozinho).
 - **drouting descarta a rota inteira se um tronco do grupo tem host que não resolve.** Prefira IP no `host`.
 - Os `attrs` do gateway (`kam_dr_gateways`) levam `trunk`, `fmt` e, nos troncos com REGISTER, `au`, `re` e `ha1`: é de lá que o `uac_auth` tira a credencial para responder o 401/407 da operadora. A coluna tem 255 caracteres e o parse é por `;` e `=`: usuário e realm longos ou com esses caracteres quebram.
-- Alvos e o que dispara cada um: tenants (domain, htable), contas (htable, permissions), DIDs (htable), troncos (drouting, permissions, dialplan, uac), grupos e rotas (drouting), bloqueios (dialplan).
+- **Grupo `lowest_cost` (migration 0011):** `kam_dr_rules` expande cada rota do grupo: a regra base (prefixo da rota) leva `gwlist` inline ordenada pela tarifa que cobre o prefixo, e há uma regra extra por prefixo de tarifa mais longo que o da rota (lista de todos os troncos ativos ordenada por custo, tronco sem tarifa no fim na ordem manual). Grupo `manual` segue `#list_id`. **Migration 0012 (`random`):** o drouting roda com `sort_order 2` (global), então toda lista usa `;` entre grupos: manual e lowest_cost com um tronco por grupo, `random` com N grupos iguais com todos os troncos (sorteio por chamada); `gwlist` da view tem 1024 caracteres. `ADD VALUE` de enum e uso do valor na mesma transação não casam: compare o enum novo por `::text`. Mudou o `kamailio.cfg`? `docker compose up -d --build -V kamailio` (o `-V` renova o volume anônimo de `/etc/kamailio`, senão o cfg antigo segue valendo). Rota mais específica do mesmo plano não é sombreada. Mexeu na view? Rode `scripts/test-lcr.sh`. Tarifa e `ordering` recarregam só o `drouting`.
+- Alvos e o que dispara cada um: tenants (domain, htable), contas (htable, permissions), DIDs (htable), troncos (drouting, permissions, dialplan, uac), grupos, rotas e tarifas (drouting), bloqueios (dialplan).
 
 ## Alerta de fraude (fase 4)
 
 - O Kamailio conta chamadas para operadora por conta por minuto (htable `callrate`). O worker lê via RPC a cada `FRAUD_POLL_SECONDS` e, acima de `FRAUD_CALLS_PER_MINUTE`, grava em `fraud_alerts` (um por conta por minuto, unique) e publica `fraud.alert` no exchange `hermes`. Lista em `GET /fraud-alerts` (super_admin).
-- Só avisa, não bloqueia. Limite de canais, CPS (`MAX_CPS`), pike e banimento por falha de autenticação (`AUTH_FAIL_LIMIT`) ficam no Kamailio, configurados por env no compose.
+- Só avisa, não bloqueia. Limite de canais (teto do tenant + sublimite da conta, ADR-0017), CPS (`MAX_CPS`), pike e banimento por falha de autenticação (`AUTH_FAIL_LIMIT`) ficam no Kamailio, configurados por env no compose.
 
 ## CDR e métricas (fase 5)
 
 - Tabela `cdrs` particionada por mês (`drizzle/0006_cdrs.sql`), fora do schema Drizzle; o tipo para consulta é `src/db/external/cdrs.ts`. Quem grava é o Kamailio (route `CDR_WRITE`). Partição default nunca perde registro.
 - Worker, por dia e no boot: cria as partições do mês atual e dos dois seguintes e apaga as mais velhas que `CDR_RETENTION_MONTHS` (padrão 24).
-- `GET /cdrs` e `/cdrs/export` (CSV com `;`, BOM e proteção contra fórmula, até 50 mil linhas): período obrigatório de até 31 dias. Membro de tenant vê só o próprio; pedir outro tenant é 404.
+- `GET /cdrs` e `/cdrs/export` (com `estimatedCost` e `appliedRate`, calculados na leitura pela tarifa atual do tronco, fórmula `taxa + max(duração, mínimo) subido ao incremento / 60 * custo`: não é coluna, o INSERT é do Kamailio; só saída atendida; `format=csv|xlsx|pdf` (ADR-0020): CSV com `;`, BOM e proteção contra fórmula; CSV e XLSX saem em streaming por lotes keyset de 2000 (`cdrBatches`), sem teto de linhas (XLSX até o limite do Excel, 1.048.571 chamadas); PDF vem do `cdrs.report.ts` em memória, até 5000 linhas; datas no fuso do tenant): período obrigatório de até 31 dias. Membro de tenant vê só o próprio; pedir outro tenant é 404.
 - `GET /metrics/channels` (canais ativos via RPC `dlg.profile_get_size`; sem tenant, `dlg.stats_active`) e `/metrics/summary` (tentativas, ASR, ACD e minutos por direção, operadora e código SIP).
+
+## Fila de CDR (ADR-0015)
+
+- O Kamailio publica cada CDR em `cdr.insert` (exchange `hermes`, fila durável `cdr-insert`); `modules/cdrs/cdrs.consumer.ts` valida (`cdrs.ingest.ts`), junta em lote (`cdrs.batcher.ts`, 200 itens ou 100 ms) e grava com `ON CONFLICT DO NOTHING` (índice único da migration 0017). Ack só depois do INSERT.
+- O Kamailio não usa publisher confirms: a topologia (`cdrs.queue.ts`) é declarada pelo `db:migrate` (quando há `RABBITMQ_URL`) e pelo worker no boot. Sem a fila ligada ao exchange, a mensagem publicada some.
+- No Kamailio o CDR vai para um `mqueue` (`mq_add`) e um `rtimer` de 1 s (`CDR_DRAIN`) publica; o processo SIP não toca no RabbitMQ. `rabbitmq_publish` devolve "true" até na falha: o fallback olha `$rc == 1` e então o timer remonta o INSERT do JSON e grava direto. Mexeu nas colunas? Há dois INSERTs no `kamailio.cfg` (fila cheia no `CDR_WRITE`, reserva no `CDR_DRAIN`), o `cdrMessageSchema` e o `toCdrRow`. Reiniciar o Kamailio perde até ~1 s de CDR que ainda não saiu do `mqueue`.
+- A duração é calculada aqui (`round(fim - atendimento)`), não no Kamailio (`$TV(Sn)` é decimal). Mudou a coluna do `cdrs`? Mude o INSERT direto do `kamailio.cfg`, o `cdrMessageSchema` e o `toCdrRow` juntos.
+- Worker sai quando o canal do RabbitMQ fecha: em produção o orquestrador reinicia; em dev, suba de novo (`bun src/worker.ts`).
+
+## Performance (medições em `docs/performance-medicoes.md`)
+
+- CDR: o total da listagem para de contar em `COUNT_CAP` (10.000, resposta com `totalCapped`); busca por número usa índices trigram (`pg_trgm`, migration 0016); "só falhas" tem índice parcial. Contar o período inteiro a cada página custava centenas de ms com 2 milhões de linhas.
+- `GET /metrics/summary` fica 30 s no Redis (`hermes:metrics:summary:<tenant|all>:<janela from>:<janela to>`, janelas de 30 s para as requisições dividirem a chave) com uma consulta só por janela por processo.
+- Kamailio não precisa de cache: o caminho da chamada é todo em memória. O custo está no reload; `KAMAILIO_FULL_RELOAD_SECONDS` (padrão 300) ajusta o reload completo de segurança.
+
+## Monitoramento (ADR-0014)
+
+- Tronco: sonda OPTIONS do módulo `dispatcher` (view `kam_dispatcher`, só mede, não roteia); ramal: registros do `usrloc` (`ul.dump`). O worker roda `runMonitoringCycle` a cada `MONITOR_POLL_SECONDS`, compara com `monitor_state` e grava `monitor_events` (`monitoring.plan.ts` é puro e testado; `monitoring.parse.ts` lê o JSON dos RPCs).
+- A view `kam_dispatcher` entrega `flags = 1` para tronco caído em `monitor_state`: sem isso o `dispatcher.reload` (a cada edição de tronco e no reload completo) zeraria a queda. Ela precisa de `GRANT SELECT ON monitor_state` para o usuário do Kamailio (`deploy/kamailio-role.sql`).
+- `ds_ping_reply_codes` não inclui o 408 (timeout gerado pelo próprio Kamailio): incluir esconderia a queda. Sipp de dev precisa de `-aa` para responder OPTIONS.
+- Alerta: `MONITOR_WEBHOOK_URL` (Discord/Slack). `GET /monitoring/prometheus` com `Authorization: Bearer $METRICS_TOKEN` (404 sem token). Rotas `/monitoring/overview|extensions|events|tenants` são super_admin. O overview traz por tronco `detail`, `uptime` (48 blocos de 30 min, `monitoring.uptime.ts`, derivado de `monitor_events`), `failedCalls24h` e `recentChanges`; `/monitoring/tenants` agrupa ramais por empresa (`search`, `problems=true`).
+- Saúde da infraestrutura (ADR-0018): `GET /monitoring/infra` e `POST /monitoring/infra/unban` (super_admin) em `monitoring.infra.ts` (leitura na hora, sem tabela) e `monitoring.infra.parse.ts` (parsers puros, testados). `stats.get_statistics` quer o nome sem grupo (`rcv_requests`). `AUTH_FAIL_LIMIT` aqui só marca no painel quem passou do limite: mantenha igual ao do Kamailio.
+- Migration manual no journal: o `when` precisa ser maior que o da anterior, senão o Drizzle ignora a migration sem erro.
+
+## Backup do sistema (ADR-0019)
+
+- `/system/export` (pg_dump custom cifrado em AES-256-GCM com a senha do corpo) e `/system/import` (corpo `application/octet-stream` em stream, senha no header `x-backup-password`) são só `super_admin`. `/system/status` diz se o sistema está vazio.
+- Import: só sem empresas (409), decifra para arquivo temporário e confere a tag antes de tocar no banco, converte o dump em SQL (`pg_restore --file`) e roda no `psql --single-transaction` depois de recriar os schemas `public` e `drizzle`. `pg_restore --clean` não serve: falha em `cdrs` particionada. Depois roda `src/db/migrate.ts`, apaga `auth:*`, `users:auth:*` e `hermes:*` do Redis e pede reload completo ao Kamailio.
+- Precisa de `pg_dump`, `pg_restore` e `psql` (a imagem instala `postgresql18-client`; em dev, `PG_BIN_DIR`). A senha do banco vai por `PG*` no ambiente, nunca em argumento.
 
 ## IXC (fase 7, ADR-0009)
 

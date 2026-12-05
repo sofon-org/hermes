@@ -7,4 +7,6 @@ export interface AuthUser {
     name: string
     role: (typeof users.$inferSelect)['role']
     tenantId: string | null
+    // fuso da empresa do usuário (nome IANA); nulo para a equipe do provedor, que usa o padrão
+    tenantTimezone: string | null
 }
