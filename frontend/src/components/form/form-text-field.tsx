@@ -13,6 +13,8 @@ type FormTextFieldProps<T extends FieldValues> = {
     inputMode?: "text" | "numeric"
     autoComplete?: string
     disabled?: boolean
+    // descarta tudo que não é dígito ao digitar ou colar (ex: números de telefone)
+    digitsOnly?: boolean
 }
 
 export function FormTextField<T extends FieldValues>({
@@ -25,6 +27,7 @@ export function FormTextField<T extends FieldValues>({
     inputMode,
     autoComplete = "off",
     disabled,
+    digitsOnly,
 }: FormTextFieldProps<T>) {
     return (
         <Controller
@@ -38,7 +41,7 @@ export function FormTextField<T extends FieldValues>({
                         name={field.name}
                         ref={field.ref}
                         value={String(field.value ?? "")}
-                        onChange={field.onChange}
+                        onChange={(event) => field.onChange(digitsOnly ? event.target.value.replace(/\D/g, "") : event)}
                         onBlur={field.onBlur}
                         type={type}
                         inputMode={inputMode}

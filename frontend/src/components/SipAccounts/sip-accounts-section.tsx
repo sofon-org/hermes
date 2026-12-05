@@ -101,6 +101,8 @@ export function SipAccountsSection({ tenantId }: { tenantId: string }) {
                 title={secret?.title ?? ""}
                 subject={secret?.account ?? ""}
                 secret={secret?.password ?? ""}
+                username={secret?.account.split("@")[0]}
+                host={secret?.account.split("@")[1]}
             />
         </>
     )

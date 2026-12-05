@@ -241,6 +241,9 @@ export function useStockDids() {
         queryKey: ["dids", "stock-options"],
         queryFn: async () =>
             (await api.get<Paginated<Did>>("/dids", { params: { stock: true, limit: 100 } })).data.records,
+        // o estoque muda por fora (devolver DID, apagar tenant): sempre busca de novo ao abrir
+        staleTime: 0,
+        refetchOnMount: "always",
     })
     const dids = data ?? []
     return {
@@ -263,5 +266,43 @@ export function useDidOptions(tenantId: string | null) {
         ids: dids.map((did) => did.id),
         loading: loading && Boolean(tenantId),
         labels: Object.fromEntries(dids.map((did) => [did.id, did.number])) as Record<string, string>,
+    }
+}
+
+// Busca o DID com exatamente este número (a busca da API é parcial, então confere a igualdade).
+export async function findDidByNumber(number: string): Promise<Did | null> {
+    const { data } = await api.get<Paginated<Did>>("/dids", { params: { search: number, limit: 20 } })
+    return data.records.find((did) => did.number === number) ?? null
+}
+
+// DIDs de um tenant (até 100, teto da API), carregados só quando há tenant escolhido.
+export function useTenantDids(tenantId: string | null) {
+    const { data, isLoading: loading } = useQuery({
+        queryKey: ["dids", "tenant", tenantId],
+        queryFn: async () =>
+            (await api.get<Paginated<Did>>("/dids", { params: { tenantId, limit: 100 } })).data.records,
+        enabled: Boolean(tenantId),
+        staleTime: 0,
+    })
+    return { dids: data ?? [], loading: loading && Boolean(tenantId) }
+}
+
+// Devolve os DIDs ao estoque em sequência; para no primeiro erro e avisa (nada fica pela metade sem o usuário saber).
+export function useReleaseDids() {
+    const qc = useQueryClient()
+    return async (ids: string[]) => {
+        const result = await runWithToast(
+            {
+                loading: "Devolvendo números ao estoque...",
+                success: ids.length === 1 ? "Número devolvido ao estoque" : "Números devolvidos ao estoque",
+                error: "Erro ao devolver os números",
+            },
+            async () => {
+                for (const id of ids) await api.patch(`/dids/${id}`, releasePayload)
+                return true
+            },
+        )
+        await qc.invalidateQueries({ queryKey: ["dids"] })
+        return result !== null
     }
 }

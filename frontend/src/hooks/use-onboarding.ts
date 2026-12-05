@@ -8,6 +8,8 @@ import { sipAreaCodeSchema, sipUsernameSchema } from "@/hooks/use-sip-accounts"
 import { tenantFormSchema } from "@/hooks/use-tenants"
 import { api } from "@/lib/api"
 import { apiError } from "@/lib/api-error"
+import type { ApiBody, ApiRes } from "@/lib/api-schema"
+import { INTERNAL_NOTE_MAX } from "@/lib/internal-note"
 
 export const didModes = ["stock", "new", "skip"] as const
 export const didModeLabels: Record<string, string> = {
@@ -29,6 +31,7 @@ export const onboardingSchema = z
         didMode: z.enum(didModes),
         stockDidId: z.string(),
         newNumber: z.string(),
+        didNote: z.string().trim().max(INTERNAL_NOTE_MAX, `Máximo de ${INTERNAL_NOTE_MAX} caracteres`),
         useAsCallerId: z.boolean(),
     })
     .superRefine((form, ctx) => {
@@ -45,12 +48,13 @@ export const onboardingDefaults: OnboardingForm = {
     maxInbound: "10",
     maxOutbound: "10",
     routePlanId: "",
-    username: "1001",
+    username: "1000",
     areaCode: "",
     allowExternalCallerId: false,
     didMode: "stock",
     stockDidId: "",
     newNumber: "",
+    didNote: "",
     useAsCallerId: true,
 }
 
@@ -58,7 +62,7 @@ export const onboardingDefaults: OnboardingForm = {
 export const stepFields: Record<number, (keyof OnboardingForm)[]> = {
     0: ["name", "sipDomain", "maxInbound", "maxOutbound", "routePlanId"],
     1: ["username", "areaCode"],
-    2: ["didMode", "stockDidId", "newNumber"],
+    2: ["didMode", "stockDidId", "newNumber", "didNote"],
 }
 
 const slugify = (text: string) =>
@@ -70,11 +74,15 @@ const slugify = (text: string) =>
         .slice(0, 40)
 
 // Sugere o domínio SIP: nome sem acento e espaço + o domínio base do servidor (definido no primeiro acesso) ou, sem ele, o
-// sufixo dos domínios já cadastrados (ex: "voip.exemplo.com.br").
+// sufixo dos domínios já cadastrados (ex: "voip.exemplo.com.br"). Se o domínio já é de outra empresa, numera: nome2, nome3...
 export const suggestDomain = (name: string, existingDomains: string[], baseDomain?: string | null) => {
     const slug = slugify(name)
     const suffix = baseDomain || existingDomains.map((domain) => domain.split(".").slice(1).join(".")).find(Boolean)
-    return slug && suffix ? `${slug}.${suffix}` : ""
+    if (!slug || !suffix) return ""
+    const taken = new Set(existingDomains.map((domain) => domain.toLowerCase()))
+    let candidate = `${slug}.${suffix}`
+    for (let n = 2; taken.has(candidate.toLowerCase()); n++) candidate = `${slug}${n}.${suffix}`
+    return candidate
 }
 
 export type OnboardingStep = "tenant" | "account" | "did" | "caller-id"
@@ -118,34 +126,34 @@ export function useOnboarding() {
         let current: OnboardingStep = "tenant"
         try {
             if (!p.tenantId) {
-                const { data } = await api.post<{ tenant: { id: string } }>("/tenants", {
+                const { data } = await api.post<ApiRes<"/api/v1/tenants/", "post", 201>>("/tenants", {
                     name: form.name,
                     sipDomain: form.sipDomain,
                     maxInbound: Number(form.maxInbound),
                     maxOutbound: Number(form.maxOutbound),
                     routePlanId: form.routePlanId,
                     ixcContractId: null,
-                })
+                } satisfies ApiBody<"/api/v1/tenants/", "post">)
                 p.tenantId = data.tenant.id
             }
             finishStep("tenant")
 
             current = "account"
             if (!p.accountId) {
-                const { data } = await api.post<{
-                    sipAccount: { id: string; sipUri: string }
-                    generatedPassword: string | null
-                }>(`/tenants/${p.tenantId}/sip-accounts`, {
-                    username: form.username,
-                    authType: "digest",
-                    areaCode: form.areaCode,
-                    maxInbound: null,
-                    maxOutbound: null,
-                    routePlanId: null,
-                    callerIdDidId: null,
-                    allowExternalCallerId: form.allowExternalCallerId,
-                    addresses: [],
-                })
+                const { data } = await api.post<ApiRes<"/api/v1/tenants/{tenantId}/sip-accounts/", "post", 201>>(
+                    `/tenants/${p.tenantId}/sip-accounts`,
+                    {
+                        username: form.username,
+                        authType: "digest",
+                        areaCode: form.areaCode,
+                        maxInbound: null,
+                        maxOutbound: null,
+                        routePlanId: null,
+                        callerIdDidId: null,
+                        allowExternalCallerId: form.allowExternalCallerId,
+                        addresses: [],
+                    } satisfies ApiBody<"/api/v1/tenants/{tenantId}/sip-accounts/", "post">,
+                )
                 p.accountId = data.sipAccount.id
                 p.sipUri = data.sipAccount.sipUri
                 p.password = data.generatedPassword ?? undefined
@@ -155,23 +163,24 @@ export function useOnboarding() {
             let didNumber: string | null = null
             if (form.didMode !== "skip") {
                 current = "did"
-                const destination = { destinationType: "sip_account", destinationSipAccountId: p.accountId }
+                const destination = { destinationType: "sip_account", destinationSipAccountId: p.accountId } as const
                 if (!p.didId) {
                     if (form.didMode === "stock") {
-                        const { data } = await api.patch<{ did: { id: string; number: string } }>(
+                        const { data } = await api.patch<ApiRes<"/api/v1/dids/{id}", "patch", 200>>(
                             `/dids/${form.stockDidId}`,
-                            { tenantId: p.tenantId, ...destination },
+                            { tenantId: p.tenantId, ...destination } satisfies ApiBody<"/api/v1/dids/{id}", "patch">,
                         )
                         p.didId = data.did.id
                         didNumber = data.did.number
                     } else {
-                        const { data } = await api.post<{ did: { id: string; number: string } }>("/dids", {
+                        const { data } = await api.post<ApiRes<"/api/v1/dids/", "post", 201>>("/dids", {
                             number: didNumberSchema.parse(form.newNumber),
                             tenantId: p.tenantId,
                             ...destination,
                             destinationAddress: null,
                             destinationPort: null,
-                        })
+                            ...(form.didNote ? { internalNote: form.didNote } : {}),
+                        } satisfies ApiBody<"/api/v1/dids/", "post">)
                         p.didId = data.did.id
                         didNumber = data.did.number
                     }
@@ -180,7 +189,9 @@ export function useOnboarding() {
 
                 if (form.useAsCallerId) {
                     current = "caller-id"
-                    await api.patch(`/tenants/${p.tenantId}/sip-accounts/${p.accountId}`, { callerIdDidId: p.didId })
+                    await api.patch(`/tenants/${p.tenantId}/sip-accounts/${p.accountId}`, {
+                        callerIdDidId: p.didId,
+                    } satisfies ApiBody<"/api/v1/tenants/{tenantId}/sip-accounts/{id}", "patch">)
                     finishStep("caller-id")
                 }
             }

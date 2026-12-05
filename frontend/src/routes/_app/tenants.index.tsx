@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { PageHeader } from "@/components/shared/layout/page-header"
 import { PaginationBar } from "@/components/shared/layout/pagination-bar"
+import { DeleteTenantDialog } from "@/components/Tenants/delete-tenant-dialog"
 import { TenantFormDialog } from "@/components/Tenants/tenant-form-dialog"
 import { TenantsFilters } from "@/components/Tenants/tenants-filters"
 import { TenantsTable } from "@/components/Tenants/tenants-table"
@@ -88,12 +89,10 @@ function TenantsPage() {
                     blocking ? tenants.changeTenantStatus(blocking.id, "blocked") : Promise.resolve(false)
                 }
             />
-            <ConfirmDeleteDialog
-                open={deleting !== null}
+            <DeleteTenantDialog
+                tenant={deleting}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar tenant"
-                description={`Apagar ${deleting?.name ?? "o tenant"}? As contas SIP e os usuários vão junto. Tenant com DIDs não pode ser apagado: devolva os números antes.`}
-                onConfirm={() => (deleting ? tenants.deleteTenant(deleting.id) : Promise.resolve(false))}
+                onDelete={tenants.deleteTenant}
             />
         </>
     )

@@ -1,5 +1,5 @@
 // Confirmação de ação destrutiva (apagar, encerrar). Fecha só depois que `onConfirm` resolver com sucesso.
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import {
     AlertDialog,
     AlertDialogCancel,
@@ -18,6 +18,8 @@ type ConfirmDeleteDialogProps = {
     description: string
     confirmLabel?: string
     onConfirm: () => Promise<boolean>
+    // conteúdo extra entre a descrição e os botões (ex: lista do que será afetado)
+    children?: ReactNode
 }
 
 export function ConfirmDeleteDialog({
@@ -27,6 +29,7 @@ export function ConfirmDeleteDialog({
     description,
     confirmLabel = "Apagar",
     onConfirm,
+    children,
 }: ConfirmDeleteDialogProps) {
     const [busy, setBusy] = useState(false)
 
@@ -46,6 +49,7 @@ export function ConfirmDeleteDialog({
                     <AlertDialogTitle>{title}</AlertDialogTitle>
                     <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
+                {children}
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
                     <Button variant="destructive" disabled={busy} onClick={handleConfirm}>

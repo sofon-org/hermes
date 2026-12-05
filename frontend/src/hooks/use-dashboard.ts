@@ -66,14 +66,14 @@ export function useSetupChecklist() {
                     label: "Criar uma rota de saída",
                     hint: "Prefixo apontando para um grupo de tronco",
                     done: (routes?.routes.length ?? 0) > 0,
-                    to: "/route-plans",
+                    to: firstPlan ? `/route-plans/${firstPlan.id}` : "/route-plans",
                 },
                 {
                     id: "tenant",
                     label: "Criar um tenant",
                     hint: "A empresa cliente, com domínio SIP próprio",
                     done: tenants.total > 0,
-                    to: "/tenants",
+                    to: "/tenants/new",
                 },
                 {
                     id: "account",

@@ -23,3 +23,9 @@ type TenantFormDialogBase = { open: boolean; onOpenChange: (open: boolean) => vo
 export type TenantFormDialogProps =
     | (TenantFormDialogBase & { tenant: null; onCreate: (form: TenantForm) => Promise<boolean>; onUpdate?: never })
     | (TenantFormDialogBase & { tenant: Tenant; onCreate?: never; onUpdate: (form: TenantForm) => Promise<boolean> })
+
+export type DeleteTenantDialogProps = {
+    tenant: Tenant | null
+    onOpenChange: (open: boolean) => void
+    onDelete: (id: string) => Promise<boolean>
+}

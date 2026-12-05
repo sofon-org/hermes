@@ -6,7 +6,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import type { Trunk } from "@/hooks/use-trunks"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
-import type { ApiGet } from "@/lib/api-schema"
+import type { ApiBody, ApiGet, ApiRes } from "@/lib/api-schema"
 import { fetchAllPages } from "@/lib/fetch-all-pages"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
@@ -74,6 +74,25 @@ export function useAllTrunkGroups() {
         queryFn: () => fetchAllPages<TrunkGroup>("/trunk-groups"),
     })
     return { groups: data ?? [], loading: isLoading }
+}
+
+// Cria um grupo e devolve o criado (ou null se falhou), para quem precisa selecioná-lo em seguida. A lista já vem atualizada.
+export function useCreateTrunkGroup() {
+    const qc = useQueryClient()
+    const mutation = useMutation({
+        mutationFn: async (form: TrunkGroupForm) =>
+            (
+                await api.post<ApiRes<"/api/v1/trunk-groups/", "post", 201>>(
+                    "/trunk-groups",
+                    toTrunkGroupPayload(form) satisfies ApiBody<"/api/v1/trunk-groups/", "post">,
+                )
+            ).data.trunkGroup,
+        onSuccess: () => qc.invalidateQueries({ queryKey: ["trunk-groups"] }),
+    })
+    return (form: TrunkGroupForm) =>
+        runWithToast({ loading: "Criando grupo...", success: "Grupo criado", error: "Erro ao criar grupo" }, () =>
+            mutation.mutateAsync(form),
+        )
 }
 
 export function useTrunkGroups() {
