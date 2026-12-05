@@ -59,7 +59,35 @@ Este é o pior cenário de hardware para o Kamailio: emulação de CPU, 2 vCPUs 
 | 100 | 6000 | 2000 | 5997 | 5997 | 44% / 181 MiB | 10% / 169 MiB | até 1% |
 | 200 | 8000 | 4003 | 7997 | 7997 | 62% / 197 MiB | 10% / 215 MiB | até 3% |
 
-- Um CDR por chamada aceita em todos os degraus. As 3 falhas dos degraus de 100 e 200 foram no lado do sipp (a chamada não chegou a ser completada).
+- Um CDR por chamada aceita em todos os degraus. As poucas falhas do sipp dessa primeira rodada estão explicadas na suíte completa abaixo.
 - **Bug achado e corrigido:** no primeiro teste a 100 chamadas/s faltaram 60 CDRs e o Kamailio logou 59 `runaway while (more than 100 loops)`. O padrão do Kamailio é 100 iterações por `while`; o `CDR_DRAIN` drena até 500 por segundo e, acima de ~100 CDRs/s, abortava e perdia o CDR que o `mq_fetch` já tinha tirado da fila. Corrigido com `max_while_loops=1000`; refeito o degrau: 0 erros, CDRs iguais às chamadas.
 - **Limite de portas do RTPengine:** no pico de 4000 canais (degrau de 200/s) o RTPengine logou `Ran out of ports` com a faixa do dev (`30000-40000`, 10 mil portas) e o Kamailio `no available proxies`. A faixa de produção (`10000-30000`) dá o dobro, mas cada chamada gasta 2 portas por perna e por fluxo: com ~4 portas por chamada, 20 mil portas seguram cerca de 5000 chamadas ao mesmo tempo. Para mais que isso, alargue `RTP_PORT_MIN/MAX` (e `RTP_MIN/RTP_MAX` do `firewall.nft`). O teste não envia áudio, então a CPU de mídia real de G.711 em volume ainda não foi medida.
-- Não foi testado acima de 200 chamadas/s nem com o failover ligado (o tronco morto custa 5 s por chamada).
+
+### Suíte completa (`scripts/load-suite.sh`)
+
+Mesmo ambiente acima, 18 minutos no total, um CDR conferido por chamada completa. A suíte guarda a saída do sipp, a série de CPU e memória (a cada 4 s) e o resumo. A operadora falsa tinha o log de mensagens zerado antes de cada cenário (ele chegou a 139 MB e pesava no teste anterior).
+
+| Cenário | Chamadas/s | Chamadas | Pico de canais | Completas | Falhas sipp | CDRs | Kamailio CPU pico | Kamailio mem | RTPengine CPU pico | Postgres CPU pico |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ramp-50 | 50 | 2000 | 1002 | 2000 | 0 | 2000 | 36% | 180 para 181 MiB | 6% | 2% |
+| ramp-100 | 100 | 4000 | 2002 | 4000 | 0 | 4000 | 45% | 180 para 182 MiB | 7% | 2% |
+| ramp-200 | 200 | 8000 | 4003 | 8000 | 0 | 8000 | 46% | 182 para 196 MiB | 8% | 2% |
+| ramp-300 | 300 | 12000 | 4503 | 11995 | 5 | 11995 | 50% | 196 para 224 MiB | 11% | 3% |
+| failover-20 (tronco morto ligado) | 20 | 600 | 208 | 600 | 0 | 600 | 17% | 219 para 220 MiB | 5% | 4% |
+| media-20 (G.711a real) | 20 | 400 | 246 | 400 | 0 | 400 | 14% | 220 MiB | 32% | 2% |
+| rabbit-pausado (25 s no meio) | 50 | 3000 | 1007 | 3000 | 0 | 3000 | 37% | 221 para 223 MiB | 8% | 3% |
+| rabbit-parado (25 s no meio) | 50 | 3000 | 1007 | 3000 | 0 | 3000 | 39% | 224 para 227 MiB | 8% | 5% |
+| soak-25 (5 min) | 25 | 7500 | 507 | 7500 | 0 | 7500 | 23% | 227 para 228 MiB | 6% | 4% |
+
+O que a suíte mostrou:
+
+- **Sinalização escala bem:** de 50 para 300 chamadas/s (1000 para 4500 canais) o Kamailio passou de 36% para 50% de um núcleo, mesmo emulado. CPU não é o limite aqui.
+- **Failover funciona sob carga:** com o tronco morto primeiro no grupo, as 600 chamadas completaram pela operadora viva (cada uma espera ~5 s no tronco morto, por isso 208 canais para 20 chamadas/s).
+- **Áudio custa muito mais que sinalização:** com áudio real o RTPengine usou 32% de CPU com só 246 canais, contra 8% com 4000 canais sem áudio. Extrapolando de forma linear (só uma estimativa), uns 0,13% de um núcleo por canal, ou ~1,3 núcleo para mil canais com áudio. É a mídia, não o SIP, que define o tamanho da VPS.
+- **RabbitMQ pausado ou parado no meio da carga não perde CDR:** 3000 chamadas, 3000 CDRs nos dois casos. Na parada o Kamailio logou ~1100 erros de reconexão por tipo, a reserva (INSERT direto) e a fila durável seguraram tudo, e depois da parada o worker reconectou sozinho (`cdr-insert` com 0 mensagens e 1 consumidor).
+- **Sem vazamento de memória visível:** no soak de 5 minutos o Kamailio ficou em 227 para 228 MiB e o RTPengine estável. A diferença de 180 para 228 MiB ao longo da suíte inteira é o cache e as estruturas enchendo no começo.
+- **Falhas do sipp:** só 5 chamadas, no degrau de 300/s, todas `Dead call` com `404 Not here` no BYE final (a chamada já tinha sido atendida e gravada). Coincidem com o esgotamento de portas descrito abaixo, mas não provei a ligação. As 3 falhas da rodada anterior (100 e 200/s) não se repetiram: nesta suíte os dois degraus deram 0. A diferença é o log de 139 MB da operadora falsa, que agora é zerado, mas isso é hipótese.
+
+**Risco achado: sem portas, a chamada segue sem mídia.** A partir de ~3000 canais a faixa de portas do dev (10 mil) esgotou: o RTPengine logou `Ran out of ports` 3050 vezes a 200/s e 4988 vezes a 300/s, e o Kamailio `no available proxies`. As chamadas completaram mesmo assim (200 OK). O `kamailio.cfg` ignora o retorno do `rtpengine_manage`, então quando o RTPengine falha o INSERT segue com o SDP original do cliente, e o resultado em produção seria áudio mudo ou de uma via sem nenhum erro visível. Recomendação: tratar a falha do `rtpengine_manage` no INVITE inicial com 503 e Q.850 34 (como o limite de canais) para o failover e o CDR mostrarem o problema, e alargar a faixa de portas conforme a conta de ~4 portas por chamada.
+
+Reprodução: `P1=... P2=... RESULTS=/caminho scripts/load-suite.sh [ramp failover media rabbit soak]`, com os mesmos pré-requisitos do `load-test.sh`.
