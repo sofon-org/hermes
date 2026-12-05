@@ -3,7 +3,6 @@
 import { sql } from 'drizzle-orm'
 import { redis } from '../../cache/redis-client'
 import { db } from '../../db/client'
-import { monitorState } from '../../db/schema'
 import { env } from '../../lib/env'
 import { getQueueInfo } from '../../lib/infra/rabbitmq'
 import { getRequestMetrics } from '../../lib/monitoring/metrics'
@@ -19,6 +18,7 @@ import {
     parseShm,
     parseStats,
 } from './monitoring.infra.parse'
+import { HEARTBEAT_KEY } from './monitoring.service'
 
 const TIMEOUT_MS = 3000
 // Fila de CDR com mais que isso esperando é sinal de worker parado ou Postgres lento.
@@ -81,7 +81,7 @@ export const getInfraHealth = async () => {
         probed('redis', 'Redis', () => redis.ping(), 'Não responde ao ping'),
         queueProbe(),
         probed('kamailio', 'Kamailio', () => callRpc('core.uptime'), 'RPC não responde'),
-        db.select({ at: sql<Date | null>`max(${monitorState.checkedAt})` }).from(monitorState),
+        redis.get(HEARTBEAT_KEY).catch(() => null),
         getQueueInfo(CDR_QUEUE),
         readKamailio(),
         safeRead('rtpengine.stats', () => queryRtpengineStats(), TIMEOUT_MS),
@@ -99,7 +99,7 @@ export const getInfraHealth = async () => {
                 ? 'degraded'
                 : 'up'
 
-    const lastCheckAt = lastCheck[0]?.at ? new Date(lastCheck[0].at) : null
+    const lastCheckAt = lastCheck ? new Date(Number(lastCheck)) : null
     const workerStale = !lastCheckAt || Date.now() - lastCheckAt.getTime() > env.MONITOR_POLL_SECONDS * 4000
     const worker = service(
         'worker',

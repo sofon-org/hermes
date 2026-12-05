@@ -1,4 +1,4 @@
-// Faixa de números do painel numa linha compacta por célula (rótulo à esquerda, valor à direita): canais ao vivo e o
+// Cartões de números do painel (rótulo, valor grande e dica embaixo): canais ao vivo e o
 // resumo do período. O ASR ganha cor de estado quando há chamadas suficientes; a quebra de canais fica no tooltip.
 import { Skeleton } from "@/components/ui/skeleton"
 import { asrTone, formatDuration, formatMinutes, formatPercent, type MetricTone } from "@/hooks/use-metrics"
@@ -20,7 +20,12 @@ export function MetricsStrip({ channels, summary, loading }: MetricsStripProps) 
             ? `${channels.inbound} entrada, ${channels.outbound} saída`
             : undefined
     const cells: Cell[] = [
-        { label: "Canais agora", value: channels ? String(channels.total) : "-", hint: split, live: true },
+        {
+            label: "Canais agora",
+            value: channels ? String(channels.total) : "-",
+            hint: split ?? "Chamadas em andamento",
+            live: true,
+        },
         { label: "Tentativas", value: String(totals?.attempts ?? 0), hint: `${totals?.answered ?? 0} atendidas` },
         {
             label: "ASR",
@@ -33,27 +38,32 @@ export function MetricsStrip({ channels, summary, loading }: MetricsStripProps) 
     ]
 
     return (
-        <dl className="bg-card/40 [&>div]:bg-background grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-3 lg:grid-cols-5 [&>div:last-child]:col-span-2 lg:[&>div:last-child]:col-span-1">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&>div:last-child]:col-span-2 sm:[&>div:last-child]:col-span-1">
             {cells.map((cell) => (
-                <div key={cell.label} title={cell.hint} className="flex items-baseline justify-between gap-3 px-4 py-3">
-                    <dt className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                <div
+                    key={cell.label}
+                    title={cell.hint}
+                    className="bg-card/40 flex flex-col gap-1 rounded-xl border p-4"
+                >
+                    <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                         {cell.live ? (
                             <span className="bg-primary size-1.5 animate-pulse rounded-full motion-reduce:animate-none" />
                         ) : null}
                         {cell.label}
                     </dt>
                     {loading ? (
-                        <Skeleton className="h-5 w-12" />
+                        <Skeleton className="h-8 w-16" />
                     ) : (
                         <dd
                             className={cn(
-                                "text-lg font-semibold tracking-tight tabular-nums",
+                                "text-2xl font-semibold tracking-tight tabular-nums",
                                 cell.tone && toneClass[cell.tone],
                             )}
                         >
                             {cell.value}
                         </dd>
                     )}
+                    <p className="text-muted-foreground/70 truncate text-xs">{cell.hint ?? "\u00a0"}</p>
                 </div>
             ))}
         </dl>

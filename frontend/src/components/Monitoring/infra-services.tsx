@@ -3,7 +3,7 @@
 import { ActivityIcon, HardDriveIcon } from "lucide-react"
 import type { ComponentType, ReactNode } from "react"
 import { SiBun, SiKamailio, SiPostgresql, SiRabbitmq, SiRedis } from "react-icons/si"
-import { type Tone, ToneBadge } from "@/components/shared/badges/tone-badge"
+import { type Tone, ToneBadge, toneClasses } from "@/components/shared/badges/tone-badge"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -55,8 +55,14 @@ export function ServiceCards({ services, loading }: { services: InfraService[]; 
                         key={service.key}
                         className={cn("flex-row items-center gap-3 px-4", service.status === "down" && cardDanger)}
                     >
-                        <span className="bg-muted grid size-9 shrink-0 place-items-center rounded-full">
-                            <Icon className="text-muted-foreground size-[18px]" />
+                        {/* fora do ar: círculo e logo ficam vermelhos, como no resumo do monitoramento */}
+                        <span
+                            className={cn(
+                                "bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-full",
+                                service.status === "down" && toneClasses.danger,
+                            )}
+                        >
+                            <Icon className="size-[18px]" />
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="text-[13px] font-medium">{service.name}</p>

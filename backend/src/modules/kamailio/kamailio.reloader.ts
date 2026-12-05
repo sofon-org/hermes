@@ -30,13 +30,18 @@ export const createReloader = (
         // ordem fixa: domínio e IPs antes das tabelas que dependem deles
         for (const target of RELOAD_TARGETS) {
             if (!targets.has(target)) continue
-            for (const { method, params, minIntervalMs = 0 } of reloadCommands[target]) {
+            for (const { method, params, minIntervalMs = 0, emptyError } of reloadCommands[target]) {
                 const wait = (lastRun.get(method) ?? -Infinity) + minIntervalMs - now()
                 if (wait > 0) {
                     defer(target, wait)
                     continue
                 }
-                await rpc(method, params)
+                try {
+                    await rpc(method, params)
+                } catch (error) {
+                    // nada para carregar (servidor novo, sem tronco com REGISTER) não é falha
+                    if (!(emptyError && error instanceof Error && emptyError.test(error.message))) throw error
+                }
                 lastRun.set(method, now())
             }
         }

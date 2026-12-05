@@ -7,7 +7,8 @@ export type ReloadTarget = (typeof RELOAD_TARGETS)[number]
 export const HTABLES = ['tenant', 'acct', 'did'] as const
 
 // minIntervalMs: o uac recusa reload a menos de 30 s do anterior, então o reloader espera o que falta.
-export type ReloadCommand = { method: string; params?: unknown[]; minIntervalMs?: number }
+// emptyError: resposta do Kamailio quando não há nada para carregar (ex: nenhum tronco com REGISTER): conta como sucesso.
+export type ReloadCommand = { method: string; params?: unknown[]; minIntervalMs?: number; emptyError?: RegExp }
 
 export const reloadCommands: Record<ReloadTarget, readonly ReloadCommand[]> = {
     domain: [{ method: 'domain.reload' }],
@@ -16,5 +17,5 @@ export const reloadCommands: Record<ReloadTarget, readonly ReloadCommand[]> = {
     dialplan: [{ method: 'dialplan.reload' }],
     drouting: [{ method: 'drouting.reload' }],
     dispatcher: [{ method: 'dispatcher.reload' }],
-    uac: [{ method: 'uac.reg_reload', minIntervalMs: 31_000 }],
+    uac: [{ method: 'uac.reg_reload', minIntervalMs: 31_000, emptyError: /Failed to shift records/ }],
 }

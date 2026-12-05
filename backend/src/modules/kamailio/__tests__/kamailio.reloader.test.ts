@@ -10,6 +10,20 @@ const fakeRpc = () => {
 }
 
 describe('createReloader', () => {
+    test('uac sem nenhum registro para carregar não é falha', async () => {
+        const rpc = async (method: string) => {
+            if (method === 'uac.reg_reload') throw new Error('Kamailio: Failed to shift records - check log messages')
+        }
+        await expect(createReloader(rpc, 0)(['uac'])).resolves.toBeUndefined()
+    })
+
+    test('outro erro do uac continua falhando', async () => {
+        const rpc = async () => {
+            throw new Error('Kamailio: Database error')
+        }
+        await expect(createReloader(rpc, 0)(['uac'])).rejects.toThrow('Database error')
+    })
+
     test('agrupa pedidos da mesma janela num reload só por alvo', async () => {
         const { calls, rpc } = fakeRpc()
         const reload = createReloader(rpc, 5)

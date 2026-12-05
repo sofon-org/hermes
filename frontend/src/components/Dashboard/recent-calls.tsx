@@ -10,7 +10,7 @@ import type { RecentCallsProps } from "./types"
 
 export function RecentCalls({ calls, loading, onSelect }: RecentCallsProps) {
     return (
-        <section className="bg-card/40 overflow-hidden rounded-xl border">
+        <section className="bg-card/40 flex flex-col overflow-hidden rounded-xl border">
             <header className="flex items-center justify-between border-b px-4 py-2.5">
                 <h2 className="text-[13px] font-medium">
                     Chamadas recentes <span className="text-muted-foreground font-normal">· últimos 7 dias</span>
@@ -26,7 +26,7 @@ export function RecentCalls({ calls, loading, onSelect }: RecentCallsProps) {
                     ))}
                 </div>
             ) : calls.length === 0 ? (
-                <div className="text-muted-foreground flex flex-col items-center gap-2 px-4 py-10 text-center text-[13px]">
+                <div className="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 px-4 py-10 text-center text-[13px]">
                     <PhoneIcon className="size-5" />
                     Nenhuma chamada nos últimos 7 dias. A primeira aparece aqui.
                 </div>

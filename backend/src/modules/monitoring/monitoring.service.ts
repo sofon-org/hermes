@@ -3,6 +3,7 @@
 // webhook. O painel só lê o que o ciclo gravou.
 
 import { and, count, desc, eq, gte, ilike, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm'
+import { redis } from '../../cache/redis-client'
 import { db } from '../../db/client'
 import { cdrs } from '../../db/external/cdrs'
 import { monitorEvents, monitorState, sipAccounts, tenants, trunks } from '../../db/schema'
@@ -29,10 +30,17 @@ const parseExtensionDetail = (detail: string | null) => {
     }
 }
 
+// Sem nenhum tronco o dispatcher não tem conjunto de destinos e o RPC responde erro: aqui isso é "lista vazia", não falha.
+const callRpcOrEmpty = (method: string) =>
+    callRpc(method).catch((error: unknown) => {
+        if (error instanceof Error && /No Destination Sets/.test(error.message)) return {}
+        throw error
+    })
+
 // O que existe e deveria estar no ar: troncos ativos (sondados) e contas SIP ativas com senha (registram). Conta por IP não
 // registra, então não entra.
 const observe = async (): Promise<Observed[]> => {
-    const [dispatcher, locations] = await Promise.all([callRpc('dispatcher.list'), callRpc('ul.dump')])
+    const [dispatcher, locations] = await Promise.all([callRpcOrEmpty('dispatcher.list'), callRpc('ul.dump')])
     const probes = parseTrunkProbes(dispatcher)
     const registrations = parseRegistrations(locations)
     const [activeTrunks, accounts] = await Promise.all([
@@ -81,6 +89,7 @@ const observe = async (): Promise<Observed[]> => {
 
 // Um ciclo por vez: se o RPC demora mais que o intervalo, a rodada seguinte espera em vez de gravar por cima.
 let cycleRunning = false
+export const HEARTBEAT_KEY = 'monitor:heartbeat'
 
 export const runMonitoringCycle = async () => {
     if (cycleRunning) return 0
@@ -127,6 +136,8 @@ const cycle = async () => {
         // entidade apagada ou inativada some do monitoramento (checkedAt antigo = não foi vista nesta rodada)
         await tx.delete(monitorState).where(lt(monitorState.checkedAt, now))
     })
+    // batimento do worker: sem tronco nem ramal não há monitor_state, e o painel acharia o worker parado
+    await redis.set(HEARTBEAT_KEY, String(now.getTime()))
     await notify(events)
     return events.length
 }

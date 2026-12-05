@@ -156,6 +156,8 @@ export function useTrunkDetail(id: string) {
     } = useQuery({
         queryKey: ["trunks", "detail", id],
         queryFn: async () => (await api.get<{ trunk: Trunk }>(`/trunks/${id}`)).data.trunk,
+        // sem tronco escolhido (lista ainda carregando) a URL ficaria sem id e a API responderia erro de validação
+        enabled: id !== "",
     })
     return { trunk: data ?? null, loading, notFound: apiStatus(error) === 404 }
 }
@@ -175,6 +177,7 @@ export function useTrunkRates(trunkId: string) {
         queryKey: ["trunk-rates", trunkId, params],
         queryFn: async () => (await api.get<Paginated<TrunkRate>>(base, { params })).data,
         placeholderData: keepPreviousData,
+        enabled: trunkId !== "",
     })
 
     const invalidate = () => qc.invalidateQueries({ queryKey: ["trunk-rates", trunkId] })
