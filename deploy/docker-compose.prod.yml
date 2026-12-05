@@ -48,6 +48,9 @@ services:
             RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
             RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
             RABBITMQ_DEFAULT_VHOST: hermes
+        # só no loopback: o Kamailio (rede do host) publica o CDR aqui (ADR-0015)
+        ports:
+            - '127.0.0.1:5672:5672'
         volumes:
             - hermes_rabbitmq_data:/var/lib/rabbitmq
         healthcheck:
@@ -62,6 +65,9 @@ services:
         command: ['bun', 'src/db/migrate.ts']
         depends_on:
             postgres:
+                condition: service_healthy
+            # além das migrations, declara as filas (cdr-insert, kamailio-reload) antes de o Kamailio publicar
+            rabbitmq:
                 condition: service_healthy
 
     api:
@@ -100,6 +106,8 @@ services:
         environment:
             RTPENGINE_SOCK: udp:127.0.0.1:22222
             RPC_TOKEN: ${KAMAILIO_RPC_TOKEN}
+            # senha com caractere especial precisa de URL-encode; sem RabbitMQ o Kamailio grava o CDR direto no Postgres
+            RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@127.0.0.1:5672/hermes
             RPC_LISTEN_IP: ${RPC_LISTEN_IP:-172.17.0.1}
             KAMAILIO_DB_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:5432/hermes
             SIP_CONTACT: sip:hermes@${PUBLIC_IP}:5060
@@ -115,6 +123,8 @@ services:
                 condition: service_completed_successfully
             rtpengine:
                 condition: service_started
+            rabbitmq:
+                condition: service_healthy
 
     # Backup diário do Postgres (deploy/backup/backup.sh), BACKUP_KEEP_DAYS dias no volume hermes_backups.
     # Copie o volume para fora do servidor (backup de volume do Dokploy para S3).

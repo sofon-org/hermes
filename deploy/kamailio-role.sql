@@ -16,6 +16,8 @@ GRANT USAGE ON SCHEMA public TO kamailio;
 GRANT SELECT ON version TO kamailio;
 GRANT SELECT ON
     kam_domain, kam_domain_attrs, kam_address, kam_dialplan, kam_dr_gateways, kam_dr_gw_lists, kam_dr_rules,
-    kam_dr_groups, kam_uacreg, kam_ht_tenant, kam_ht_acct, kam_ht_did
+    kam_dr_groups, kam_dispatcher, kam_uacreg, kam_ht_tenant, kam_ht_acct, kam_ht_did
 TO kamailio;
+-- a view kam_dispatcher lê o estado dos troncos de monitor_state
+GRANT SELECT ON monitor_state TO kamailio;
 GRANT INSERT ON cdrs TO kamailio;

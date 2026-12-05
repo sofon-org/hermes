@@ -70,6 +70,8 @@ services:
             RTP_PORT_MAX: 40000
         ports:
             - '127.0.0.1:30000-30100:30000-30100/udp'
+            # porta de controle (ng): a API lê as estatísticas de mídia para a aba Infraestrutura do Monitoramento
+            - '127.0.0.1:22222:22222/udp'
         networks:
             default:
                 ipv4_address: 172.30.0.11
@@ -83,6 +85,8 @@ services:
         environment:
             RTPENGINE_SOCK: udp:hermes_rtpengine:22222
             RPC_TOKEN: ${KAMAILIO_RPC_TOKEN:-hermes-dev-rpc-token}
+            # fila durável do CDR (ADR-0015); o worker precisa estar de pé para gravar o que a fila guarda
+            RABBITMQ_URL: amqp://${RABBITMQ_USER:-hermes}:${RABBITMQ_PASSWORD:-hermes-dev-only-change-me}@hermes_rabbitmq:5672/${RABBITMQ_VHOST:-hermes}
             # dev usa o superusuário; para testar o usuário restrito (deploy/kamailio-role.sql), sobrescreva esta variável
             KAMAILIO_DB_URL: ${KAMAILIO_DB_URL:-postgres://postgres:postgres@hermes_postgres:5432/hermes}
             SIP_CONTACT: sip:hermes@172.30.0.10:5060
@@ -107,6 +111,8 @@ services:
                 condition: service_started
             postgres:
                 condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
 
     # Operadora falsa para teste (sipp atendendo tudo). Só sobe com `docker compose --profile test up -d`.
     # No cadastro, o tronco de teste aponta para 172.30.0.50:5060.
@@ -115,7 +121,7 @@ services:
         profiles: ['test']
         build: ./scripts/sipp
         # -rtp_echo devolve o áudio recebido (teste de mídia pelo RTPengine)
-        command: ['-sn', 'uas', '-i', '172.30.0.50', '-p', '5060', '-rtp_echo', '-trace_msg', '-message_file', '/tmp/carrier.log']
+        command: ['-sn', 'uas', '-i', '172.30.0.50', '-p', '5060', '-aa', '-rtp_echo', '-trace_msg', '-message_file', '/tmp/carrier.log']
         networks:
             default:
                 ipv4_address: 172.30.0.50
@@ -125,7 +131,7 @@ services:
         container_name: hermes_test_carrier_auth
         profiles: ['test']
         build: ./scripts/sipp
-        command: ['-sf', 'carrier-auth.xml', '-i', '172.30.0.52', '-p', '5060', '-rtp_echo', '-trace_msg', '-message_file', '/tmp/carrier.log']
+        command: ['-sf', 'carrier-auth.xml', '-i', '172.30.0.52', '-p', '5060', '-aa', '-rtp_echo', '-trace_msg', '-message_file', '/tmp/carrier.log']
         networks:
             default:
                 ipv4_address: 172.30.0.52
