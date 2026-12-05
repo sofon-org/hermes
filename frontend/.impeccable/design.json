@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T00:00:00Z",
+  "title": "Design System: Hermes",
+  "extensions": {
+    "colorMeta": {
+      "primary-light": { "role": "primary", "displayName": "Esmeralda de Ação (claro)", "canonical": "oklch(0.508 0.118 165.612)", "tonalRamp": ["oklch(0.262 0.051 172.552)", "oklch(0.432 0.095 166.913)", "oklch(0.508 0.118 165.612)", "oklch(0.596 0.145 163.225)", "oklch(0.696 0.17 162.48)", "oklch(0.845 0.143 164.978)", "oklch(0.93 0.07 166)", "oklch(0.979 0.021 166.113)"] },
+      "primary-dark": { "role": "primary", "displayName": "Esmeralda de Ação (escuro)", "canonical": "oklch(0.432 0.095 166.913)", "tonalRamp": ["oklch(0.262 0.051 172.552)", "oklch(0.432 0.095 166.913)", "oklch(0.508 0.118 165.612)", "oklch(0.596 0.145 163.225)", "oklch(0.696 0.17 162.48)", "oklch(0.845 0.143 164.978)", "oklch(0.93 0.07 166)", "oklch(0.979 0.021 166.113)"] },
+      "background-dark": { "role": "neutral", "displayName": "Quase Preto", "canonical": "oklch(0.145 0 0)", "tonalRamp": ["oklch(0.145 0 0)", "oklch(0.205 0 0)", "oklch(0.269 0 0)", "oklch(0.4 0 0)", "oklch(0.556 0 0)", "oklch(0.708 0 0)", "oklch(0.922 0 0)", "oklch(0.985 0 0)"] },
+      "sidebar-dark": { "role": "neutral", "displayName": "Sidebar Grafite", "canonical": "oklch(0.205 0 0)", "tonalRamp": ["oklch(0.145 0 0)", "oklch(0.205 0 0)", "oklch(0.269 0 0)", "oklch(0.4 0 0)", "oklch(0.556 0 0)", "oklch(0.708 0 0)", "oklch(0.922 0 0)", "oklch(0.985 0 0)"] },
+      "sidebar-light": { "role": "neutral", "displayName": "Sidebar Névoa", "canonical": "oklch(0.985 0 0)", "tonalRamp": ["oklch(0.145 0 0)", "oklch(0.205 0 0)", "oklch(0.556 0 0)", "oklch(0.708 0 0)", "oklch(0.87 0 0)", "oklch(0.922 0 0)", "oklch(0.97 0 0)", "oklch(0.985 0 0)"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Título", "purpose": "Título de página e valor de métrica." },
+      "body": { "displayName": "Corpo", "purpose": "Texto de tela e linhas de lista, 13px." },
+      "control": { "displayName": "Controle", "purpose": "Botões, campos e itens de menu, 12px." },
+      "label": { "displayName": "Rótulo", "purpose": "Selos e textos auxiliares de 11px." }
+    },
+    "shadows": [
+      { "name": "ring", "value": "0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent)", "purpose": "Anel de 1px em cartão, dialog, popover e menu." },
+      { "name": "menu", "value": "shadow-md (Tailwind)", "purpose": "Popover, dropdown e select flutuantes." },
+      { "name": "sheet", "value": "shadow-lg (Tailwind)", "purpose": "Sheet lateral." }
+    ],
+    "motion": [
+      { "name": "overlay-enter", "value": "100ms, fade + zoom-95", "purpose": "Entrada de popover, menu e dialog (tw-animate-css)." },
+      { "name": "sheet-slide", "value": "200ms ease-in-out", "purpose": "Sheet e sidebar." },
+      { "name": "press", "value": "translateY(1px) no :active", "purpose": "Feedback de clique em botão." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal da tela ou do dialog.",
+      "html": "<button class=\"ds-btn\">Novo tronco</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:28px;padding:0 8px;border:1px solid transparent;border-radius:0.5rem;background:oklch(0.432 0.095 166.913);color:oklch(0.979 0.021 166.113);font:500 12px/1.6 'Inter Variable',system-ui,sans-serif;cursor:pointer;transition:all .15s}.ds-btn:hover{background:oklch(0.432 0.095 166.913 / 80%)}.ds-btn:focus-visible{outline:none;border-color:oklch(0.556 0 0);box-shadow:0 0 0 2px oklch(0.556 0 0 / 30%)}.ds-btn:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação secundária, como Buscar na barra superior.",
+      "html": "<button class=\"ds-btn-outline\">Buscar</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid oklch(1 0 0 / 10%);border-radius:0.5rem;background:oklch(1 0 0 / 15%);color:oklch(0.985 0 0);font:500 12px/1.6 'Inter Variable',system-ui,sans-serif;cursor:pointer}.ds-btn-outline:hover{background:oklch(1 0 0 / 22%)}.ds-btn-outline:focus-visible{outline:none;box-shadow:0 0 0 2px oklch(0.556 0 0 / 30%)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto de 28px.",
+      "html": "<input class=\"ds-input\" placeholder=\"Filtrar por nome\" />",
+      "css": ".ds-input{height:28px;width:220px;padding:2px 8px;border:1px solid oklch(1 0 0 / 15%);border-radius:0.5rem;background:oklch(1 0 0 / 15%);color:oklch(0.985 0 0);font:400 12px/1.6 'Inter Variable',system-ui,sans-serif;outline:none;transition:colors .15s}.ds-input::placeholder{color:oklch(0.708 0 0)}.ds-input:focus-visible{border-color:oklch(0.556 0 0);box-shadow:0 0 0 2px oklch(0.556 0 0 / 30%)}"
+    },
+    {
+      "name": "Tone Badge",
+      "kind": "chip",
+      "refersTo": "badge-tone",
+      "description": "Selo de estado com ponto: sucesso, perigo, atenção, em curso (azul céu).",
+      "html": "<span class=\"ds-badge\">Atendida</span> <span class=\"ds-badge info\">Em curso</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:6px;height:20px;padding:2px 8px;border-radius:9999px;background:oklch(0.765 0.177 163.223 / 14%);color:oklch(0.845 0.143 164.978);font:500 11px/1.5 'Inter Variable',system-ui,sans-serif}.ds-badge.info{background:oklch(0.746 0.16 232.661 / 14%);color:oklch(0.828 0.111 230.318)}.ds-badge::before{content:'';width:6px;height:6px;border-radius:9999px;background:currentColor}"
+    },
+    {
+      "name": "List Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Painel de linhas com cabeçalho e divisórias de 1px, como Chamadas recentes.",
+      "html": "<section class=\"ds-panel\"><header><h2>Chamadas recentes</h2><a>Ver todas</a></header><ul><li><span class=\"t\">12/11 14:02</span><span class=\"n\">1001 > 11999990000</span><span class=\"d\">0:42</span></li><li><span class=\"t\">12/11 13:50</span><span class=\"n\">1002 > 11988887777</span><span class=\"d\">1:10</span></li></ul></section>",
+      "css": ".ds-panel{width:360px;overflow:hidden;border:1px solid oklch(1 0 0 / 10%);border-radius:0.875rem;background:oklch(0.205 0 0 / 40%);color:oklch(0.985 0 0);font:400 13px/1.5 'Inter Variable',system-ui,sans-serif}.ds-panel header{display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid oklch(1 0 0 / 10%)}.ds-panel h2{margin:0;font-size:13px;font-weight:500}.ds-panel a{color:oklch(0.708 0 0);font-size:12px}.ds-panel a:hover{color:oklch(0.985 0 0)}.ds-panel ul{margin:0;padding:0;list-style:none}.ds-panel li{display:flex;gap:12px;padding:10px 16px;border-bottom:1px solid oklch(1 0 0 / 10%);font-size:12px}.ds-panel li:last-child{border:0}.ds-panel li:hover{background:oklch(0.269 0 0 / 50%)}.ds-panel .t,.ds-panel .d{color:oklch(0.708 0 0);font-variant-numeric:tabular-nums}.ds-panel .n{flex:1;font-family:ui-monospace,monospace}"
+    },
+    {
+      "name": "Dialog",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "Dialog com cabeçalho e rodapé em faixa bg-foreground/6.",
+      "html": "<div class=\"ds-dialog\"><header><h3>Novo tronco</h3></header><div class=\"b\">Corpo do formulário.</div><footer><button>Cancelar</button><button class=\"p\">Salvar</button></footer></div>",
+      "css": ".ds-dialog{width:320px;overflow:hidden;border-radius:0.875rem;background:oklch(0.205 0 0);color:oklch(0.985 0 0);box-shadow:0 0 0 1px oklch(0.985 0 0 / 10%);font:400 12px/1.6 'Inter Variable',system-ui,sans-serif}.ds-dialog header{padding:16px 16px 12px;border-bottom:1px solid oklch(1 0 0 / 10%);background:oklch(0.985 0 0 / 6%)}.ds-dialog h3{margin:0;font-size:13px;font-weight:500}.ds-dialog .b{padding:16px}.ds-dialog footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid oklch(1 0 0 / 10%);background:oklch(0.985 0 0 / 6%)}.ds-dialog button{height:28px;padding:0 10px;border:1px solid oklch(1 0 0 / 10%);border-radius:0.5rem;background:transparent;color:inherit;font:500 12px 'Inter Variable',system-ui,sans-serif;cursor:pointer}.ds-dialog button.p{border-color:transparent;background:oklch(0.432 0.095 166.913);color:oklch(0.979 0.021 166.113)}"
+    },
+    {
+      "name": "Sidebar Item",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Item de navegação da sidebar, normal e ativo.",
+      "html": "<nav class=\"ds-nav\"><a>Painel</a><a class=\"on\">Troncos</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:1px;width:200px;padding:8px;border-radius:0.875rem;background:oklch(0.205 0 0)}.ds-nav a{padding:8px;border-radius:0.5rem;color:oklch(0.985 0 0 / 80%);font:400 12px/1.5 'Inter Variable',system-ui,sans-serif;cursor:pointer}.ds-nav a:hover,.ds-nav a.on{background:oklch(0.269 0 0);color:oklch(0.985 0 0)}.ds-nav a.on{font-weight:500}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Livro de Bordo",
+    "overview": "Hermes é uma ferramenta de trabalho no estilo do Linear: divisórias de 1px, lista densa em linhas, quase nenhum cartão, teclado em primeiro lugar. Escuro por padrão, com gêmeo claro; os dois usam neutros puros (croma 0) e um único acento esmeralda. A aparência vive nos blocos :root e .dark de src/index.css. Densidade alta: corpo em 13px, controles de 28px. Todo elemento tem canto arredondado.",
+    "keyCharacteristics": [
+      "Neutros puros (croma 0) nos dois temas; o único matiz da interface é o esmeralda.",
+      "Sidebar inset: a cor da sidebar pinta o quadro atrás do painel de conteúdo arredondado; mais clara que o conteúdo no escuro, mais escura no claro.",
+      "Um único acento esmeralda; verde, âmbar, vermelho e azul céu só para estado.",
+      "Profundidade por camadas tonais e anel de 1px, não por sombra.",
+      "Inter Variable com algarismos tabulares, escala curta e fixa.",
+      "Cantos sempre arredondados; raio base de 0.625rem."
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "O esmeralda é a única cor de marca. Estado (verde, âmbar, vermelho, azul céu) nunca decora, e o azul céu do selo info não é um segundo acento.", "section": "colors" },
+      { "name": "The Pure Neutral Rule", "body": "Neutros têm croma 0; não reintroduza matiz frio ou quente nos cinzas. A cor da interface vem só do esmeralda e do estado.", "section": "colors" },
+      { "name": "The Tabular Rule", "body": "Tabelas e métricas usam algarismos tabulares. Número que muda não pode dançar.", "section": "typography" },
+      { "name": "The Touch Floor Rule", "body": "Em ponteiro grosso, alvos de no mínimo 2.5rem e campos de 16px, senão o iOS dá zoom ao focar.", "section": "typography" },
+      { "name": "The Flat-At-Rest Rule", "body": "Painéis e linhas não têm sombra em repouso. Elevação é tom mais um anel de 1px; sombra é só para o que flutua.", "section": "elevation" },
+      { "name": "The Inset Frame Rule", "body": "O painel de conteúdo flutua dentro de um quadro pintado com a cor da sidebar. A relação de luminosidade entre quadro e painel é a que o tema define; não force a mesma ordem nos dois temas nem introduza um terceiro tom.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do mudar a aparência nos tokens de src/index.css e não em classes soltas nas telas.",
+      "Do dar rounded-md a controles, rounded-xl a painéis e dialogs, pílula a selos.",
+      "Do usar esmeralda só para ação, seleção e foco; estado com verde, âmbar, vermelho e azul céu translúcidos.",
+      "Do manter neutros em croma 0 nos dois temas.",
+      "Do separar linhas por divisória de 1px e hover em accent, em vez de cartões empilhados.",
+      "Do usar bg-foreground/6 no cabeçalho e no rodapé de dialog, igual nos dois temas.",
+      "Do usar algarismos tabulares em tudo que é número de operação.",
+      "Do manter alvos de 2.5rem e campos de 16px em ponteiro grosso.",
+      "Do confirmar ações destrutivas por dialog; ativar e desbloquear vão direto."
+    ],
+    "donts": [
+      "Don't deixar nenhum elemento com canto reto; as pontas internas de segmentos unidos são a única exceção.",
+      "Don't criar um painel de cartões iguais com número grande e ícone.",
+      "Don't usar sombra em repouso nem sombra dura deslocada; a elevação é tonal mais anel.",
+      "Don't pintar chapado de vermelho, âmbar, verde ou azul; estado é fundo translúcido com texto do mesmo tom.",
+      "Don't reintroduzir acento índigo nem cinzas com matiz frio (270).",
+      "Don't usar travessão em texto de UI."
+    ]
+  }
+}

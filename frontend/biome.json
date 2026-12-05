@@ -1,0 +1,38 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+    "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+    "files": {
+        "ignoreUnknown": false,
+        "includes": [
+            "src/**",
+            "!src/components/ui",
+            "!src/routeTree.gen.ts",
+            "!src/lib/api-types.ts",
+            "!src/index.css",
+            "!src/components/shared/providers/theme-provider.tsx"
+        ]
+    },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "space",
+        "indentWidth": 4,
+        "lineWidth": 120
+    },
+    "javascript": {
+        "formatter": {
+            "semicolons": "asNeeded",
+            "quoteStyle": "double"
+        }
+    },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "preset": "recommended",
+            "suspicious": { "noExplicitAny": "off" },
+            "nursery": {
+                "useTailwindSortedClasses": { "level": "warn", "fix": "safe" }
+            }
+        }
+    },
+    "tailwind": { "mergeFunctions": ["cn"], "variantFunctions": ["cva"] }
+}

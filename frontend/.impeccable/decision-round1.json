@@ -1,0 +1,221 @@
+{
+  "title": "Escolha o mundo visual do painel Hermes",
+  "question": "O sorteio atribuiu o Formulário de Telegrama. Todos os cartões já seguem o que você pediu: minimalista e moderno, com cantos sempre arredondados. Mantenha, escolha outra opção ou sorteie de novo.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Formulário de Telegrama",
+      "kicker": "O SORTEIO",
+      "lineage": "formulários de telegrama dos Correios e da Embratel",
+      "thesis": "Cada chamada vira um protocolo numerado, com campos de formulário e um carimbo de resultado.",
+      "palette": [
+        "#E9EDF0",
+        "#FBFCFC",
+        "#17243A",
+        "#C0281B",
+        "#9DB8CF"
+      ],
+      "materials": [
+        "linhas de formulário azuis",
+        "carimbo",
+        "tipo mono em caixa alta"
+      ],
+      "viewport": "Menu azul-marinho, faixa vermelha de alerta, cinco campos de formulário (canais, tentativas, ASR, ACD, minutos) e a tabela de protocolos com carimbo de status. Visual minimalista, todos os cantos arredondados.",
+      "risk": "Pode virar fantasia de papel antigo se o mono e a linha de formulário forem exagerados.",
+      "raised": [
+        {
+          "from": "vernacular-ephemera-boarding-pass-and-gate-board",
+          "raise": "O que mudou desde a última visita fica aceso em vermelho até alguém ver."
+        },
+        {
+          "from": "notation-diagram-systems-star-atlas",
+          "raise": "O item sob o olho (linha selecionada, campo com foco) ganha um anel na cor do carimbo."
+        }
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html",
+      "comp": ".impeccable/mocks/decision/assigned.webp"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Lista Telefônica",
+      "kicker": "ESCOLHA DO IMPECCABLE",
+      "lineage": "Páginas Amarelas e Brancas",
+      "thesis": "O painel é um catálogo de números: nome em negrito, pontilhado e valor, com índice A a Z na borda.",
+      "palette": [
+        "#FFD400",
+        "#111111",
+        "#FFFFFF",
+        "#D4351C",
+        "#1E6B3A"
+      ],
+      "materials": [
+        "amarelo de capa",
+        "tipo condensado pesado",
+        "linhas com pontilhado"
+      ],
+      "viewport": "Menu amarelo com texto preto, página branca com colunas de listagem pontilhada, índice de letras na borda direita e a faixa de alerta em vermelho. Visual minimalista, todos os cantos arredondados.",
+      "risk": "É o caminho mais óbvio para quem faz painel de telefonia, e o amarelo cansa se ocupar a tela toda.",
+      "html": ".impeccable/mocks/decision/model-pick.html",
+      "comp": ".impeccable/mocks/decision/model-pick.webp"
+    },
+    {
+      "id": "challenger-gate-board",
+      "kind": "challenger",
+      "catalogId": "vernacular-ephemera-boarding-pass-and-gate-board",
+      "label": "Quadro de Embarque",
+      "verdict": "competitive",
+      "lineage": "passagem aérea e painel de portões",
+      "thesis": "A operação como um quadro de partidas: ordem por horário, mudança acesa até ser vista.",
+      "palette": [
+        "#14171A",
+        "#F2F2F2",
+        "#FFB000",
+        "#3DDC84",
+        "#FF5C4D"
+      ],
+      "materials": [
+        "painéis neutros escuros",
+        "números tabulares",
+        "uma cor de alerta só"
+      ],
+      "viewport": "Menu escuro, quadro de chamadas ordenado por horário com colunas fixas, falhas acesas em âmbar e cartões de totais no topo. Visual minimalista, todos os cantos arredondados.",
+      "case": "Casa bem com CDR e canais ao vivo; perde um pouco na clareza para cadastro, que não é um quadro.",
+      "risk": "Escuro por padrão: é o look que todo painel de infraestrutura já usa.",
+      "html": ".impeccable/mocks/decision/challenger-gate-board.html",
+      "comp": ".impeccable/mocks/decision/challenger-gate-board.webp"
+    },
+    {
+      "id": "challenger-crouwel",
+      "kind": "challenger",
+      "catalogId": "crouwel-grid-specimen",
+      "label": "Grade de Crouwel",
+      "verdict": "declined",
+      "lineage": "pôsteres tipográficos de Wim Crouwel",
+      "palette": [
+        "#FFFFFF",
+        "#2B5BFF",
+        "#111111"
+      ],
+      "materials": [
+        "grade de construção visível",
+        "letras montadas em células"
+      ],
+      "case": "Perde nos dois eixos: o público do painel não se identifica e letras gigantes atrapalham tabelas.",
+      "kept": "A grade como estrutura visível: alinhamento rigoroso em células.",
+      "hero": "https://impeccable.style/worlds/cards/crouwel-grid-specimen-hero.webp"
+    },
+    {
+      "id": "challenger-metro-tiles",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-metro-typographic-tiles",
+      "label": "Azulejos Metro",
+      "verdict": "declined",
+      "lineage": "interface de azulejos tipográficos",
+      "palette": [
+        "#000000",
+        "#00BCF2",
+        "#E3008C",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "azulejos chapados",
+        "tipo gigante cortado na borda"
+      ],
+      "case": "Perde nos dois eixos: azulejos escondem tabelas e filtros que a equipe usa o dia todo.",
+      "kept": "Cor chapada como estado: um campo de cor carrega o significado.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-metro-typographic-tiles-hero.webp"
+    },
+    {
+      "id": "challenger-star-atlas",
+      "kind": "challenger",
+      "catalogId": "notation-diagram-systems-star-atlas",
+      "label": "Atlas Estelar",
+      "verdict": "declined",
+      "lineage": "cartas celestes",
+      "palette": [
+        "#0B1530",
+        "#E8EDF5",
+        "#E04A3A"
+      ],
+      "materials": [
+        "fundo azul-noite",
+        "pontos por magnitude"
+      ],
+      "case": "Perde nos dois eixos: o público não se identifica e o painel não é um mapa.",
+      "kept": "O objeto sob o olho ganha um anel vermelho (já usado no cartão sorteado).",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-star-atlas-hero.webp"
+    },
+    {
+      "id": "challenger-specimen",
+      "kind": "challenger",
+      "catalogId": "variable-font-specimen",
+      "label": "Espécime Variável",
+      "verdict": "declined",
+      "lineage": "espécimes de fontes variáveis",
+      "palette": [
+        "#FAFAF7",
+        "#111111",
+        "#FF4F00"
+      ],
+      "materials": [
+        "papel claro",
+        "letra gigante controlada por slider"
+      ],
+      "case": "Perde nos dois eixos: é uma vitrine de tipo, não uma ferramenta de operação.",
+      "kept": "Hierarquia só por escala de tipo, sem ornamento.",
+      "hero": "https://impeccable.style/worlds/cards/variable-font-specimen-hero.webp"
+    },
+    {
+      "id": "challenger-catalog-mascots",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-character-goods-catalog",
+      "label": "Catálogo de Mascotes",
+      "verdict": "declined",
+      "lineage": "catálogos de produtos com personagens",
+      "palette": [
+        "#FFE4EC",
+        "#FFFFFF",
+        "#7AC7FF"
+      ],
+      "materials": [
+        "pastel",
+        "contorno branco"
+      ],
+      "case": "Perde nos dois eixos: mascotes não combinam com operação de telecom.",
+      "kept": "Lista finita e ranqueada com um dado fixo por linha.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-character-goods-catalog-hero.webp"
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "buildPath": {
+    "value": "code"
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "O padrão de painel admin",
+    "thesis": "Menu lateral neutro, cartões de totais e tabelas limpas, com um azul de acento. Bem feito e previsível.",
+    "palette": [
+      "#FFFFFF",
+      "#0F172A",
+      "#2563EB",
+      "#F1F5F9"
+    ],
+    "materials": [
+      "grade limpa",
+      "cartões com borda fina"
+    ],
+    "viewport": "Menu lateral, cartões de totais e tabela de chamadas, sem mundo próprio. Visual minimalista, todos os cantos arredondados.",
+    "risk": "É igual a qualquer outro painel: resolve, mas ninguém lembra.",
+    "html": ".impeccable/mocks/decision/canon.html",
+    "comp": ".impeccable/mocks/decision/canon.webp"
+  },
+  "steer": true
+}
