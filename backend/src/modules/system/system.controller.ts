@@ -2,8 +2,9 @@
 import type { Readable } from 'node:stream'
 import { AppError, withErrorHandling } from '../../lib/errors'
 import { logger } from '../../lib/logging/logger'
-import { exportBodySchema, MIN_BACKUP_PASSWORD } from './schemas/system.schema'
+import { exportBodySchema, MIN_BACKUP_PASSWORD, updateSettingsSchema } from './schemas/system.schema'
 import * as SystemBackup from './system.backup'
+import * as SystemSettings from './system.settings'
 
 export const status = withErrorHandling(async (_req, reply) =>
     reply.send({ success: true, message: 'Situação do sistema', status: await SystemBackup.getStatus() }),
@@ -39,3 +40,15 @@ export const importSystem = withErrorHandling(async (req, reply) => {
         migrated,
     })
 })
+
+export const getSettings = withErrorHandling(async (_req, reply) =>
+    reply.send({ success: true, message: 'Configurações do servidor', settings: await SystemSettings.getSettings() }),
+)
+
+export const updateSettings = withErrorHandling(async (req, reply) =>
+    reply.send({
+        success: true,
+        message: 'Configurações atualizadas',
+        settings: await SystemSettings.updateSettings(updateSettingsSchema.parse(req.body)),
+    }),
+)

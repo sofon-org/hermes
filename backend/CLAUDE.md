@@ -33,6 +33,8 @@ API e worker do Hermes. Arquitetura copiada do `crm-callcenter/backend` (mesmos 
 
 - **Observação interna** (`internalNote`, migration 0020) em tenants, users, dids e sip_accounts: `lib/domain/internal-note.ts` (`internalNoteSchema`, `noteFor` devolve null para quem não é super_admin, `assertCanWriteNote` dá 403). Todo `toPublic*` dessas quatro tabelas recebe o ator. Campo novo só da equipe? Siga o mesmo caminho.
 
+- **Primeiro acesso (ADR-0021):** `modules/bootstrap` (`GET /bootstrap/status`, `POST /bootstrap`, públicos e com rate limit) cria super_admin, plano de rotas vazio e `system_settings` (`sip_base_domain`, `default_route_plan_id`) numa transação com `pg_advisory_xact_lock`; com algum usuário responde 404. Em produção exige o header `x-bootstrap-token` (`BOOTSTRAP_TOKEN`). `GET` e `PATCH /system/settings` (super_admin) leem e alteram.
+
 ## Segredos
 
 - Senha de usuário: argon2id. Gerada pela API e devolvida **uma vez** (criar e reset), nunca escolhida por quem administra.

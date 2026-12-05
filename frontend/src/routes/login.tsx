@@ -12,12 +12,16 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { type LoginForm, loadSession, loginSchema, useAuth } from "@/hooks/use-auth"
+import { fetchBootstrapStatus } from "@/hooks/use-bootstrap"
 
 export const Route = createFileRoute("/login")({
     beforeLoad: async ({ context }) => {
         // API fora: mostra o formulário mesmo assim (o login dá o erro ao enviar)
         const user = await loadSession(context.queryClient, { renew: false }).catch(() => null)
         if (user) throw redirect({ to: "/" })
+        // servidor sem nenhum usuário: o primeiro acesso é a tela de setup (API fora do ar não prende o login)
+        const status = await fetchBootstrapStatus().catch(() => null)
+        if (status?.needed) throw redirect({ to: "/setup" })
     },
     component: LoginPage,
 })

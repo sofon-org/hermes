@@ -148,6 +148,13 @@
       "when": 1797025685770,
       "tag": "0020_internal_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797112085770,
+      "tag": "0021_system_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,7 @@ import { logger } from './lib/logging/logger'
 import { recordRequest } from './lib/monitoring/metrics'
 import { authRoutes } from './modules/auth/auth.routes'
 import { blockedDestinationsRoutes } from './modules/blocked-destinations/blocked-destinations.routes'
+import { bootstrapRoutes } from './modules/bootstrap/bootstrap.routes'
 import { cdrsRoutes } from './modules/cdrs/cdrs.routes'
 import { didsRoutes } from './modules/dids/dids.routes'
 import { fraudAlertsRoutes } from './modules/fraud-alerts/fraud-alerts.routes'
@@ -109,6 +110,7 @@ export async function buildApp() {
 
         await api.register(
             async (v1) => {
+                await v1.register(bootstrapRoutes, { prefix: '/bootstrap' })
                 await v1.register(authRoutes, { prefix: '/auth' })
                 await v1.register(usersRoutes, { prefix: '/users' })
                 await v1.register(tenantsRoutes, { prefix: '/tenants' })

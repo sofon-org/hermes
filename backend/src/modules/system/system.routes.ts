@@ -2,8 +2,8 @@
 import type { FastifyInstance } from 'fastify'
 import { responses, cookieSecurity as security } from '../../schemas/responses'
 import { superAdminOnly } from '../auth/auth.middleware'
-import { ImportResponse, StatusResponse } from './schemas/system.response'
-import { exportBodySchema } from './schemas/system.schema'
+import { ImportResponse, SettingsResponse, StatusResponse } from './schemas/system.response'
+import { exportBodySchema, updateSettingsSchema } from './schemas/system.schema'
 import * as SystemController from './system.controller'
 
 const tags = ['System']
@@ -54,5 +54,32 @@ export async function systemRoutes(router: FastifyInstance) {
             },
         },
         SystemController.importSystem,
+    )
+    router.get(
+        '/settings',
+        {
+            onRequest: superAdminOnly,
+            schema: {
+                tags,
+                summary: 'Configurações globais do servidor (domínio SIP base e plano de rotas padrão)',
+                security,
+                response: responses({ 200: SettingsResponse }, [401, 403]),
+            },
+        },
+        SystemController.getSettings,
+    )
+    router.patch(
+        '/settings',
+        {
+            onRequest: superAdminOnly,
+            schema: {
+                tags,
+                summary: 'Altera o domínio SIP base e o plano de rotas padrão',
+                security,
+                body: updateSettingsSchema,
+                response: responses({ 200: SettingsResponse }, [400, 401, 403, 404]),
+            },
+        },
+        SystemController.updateSettings,
     )
 }

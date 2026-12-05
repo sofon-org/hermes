@@ -13,3 +13,14 @@ export const ImportResponse = z.object({
     // false = restaurou, mas as migrations pendentes falharam (rode `bun run db:migrate`)
     migrated: z.boolean(),
 })
+
+export const SettingsResponse = z.object({
+    success: z.literal(true),
+    message: z.string(),
+    settings: z.object({
+        // domínio base dos tenants (ex: voip.seudominio.com.br); nulo antes do bootstrap
+        sipBaseDomain: z.string().nullable(),
+        // plano de rotas sugerido para tenants novos
+        defaultRoutePlanId: z.string().nullable(),
+    }),
+})

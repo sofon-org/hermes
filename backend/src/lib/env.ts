@@ -54,6 +54,9 @@ export const envSchema = z.object({
     KAMAILIO_RPC_TOKEN: z.string().min(16),
     // Pasta dos binários pg_dump e pg_restore (backup do sistema, /system). Vazio = usa o PATH (a imagem de produção instala o postgresql18-client).
     PG_BIN_DIR: z.string().optional(),
+    // Primeiro acesso (POST /bootstrap): em produção o token é obrigatório, senão quem chegar primeiro ao servidor vira super_admin.
+    // Em dev vazio vale (a rota só funciona com o sistema sem nenhum usuário).
+    BOOTSTRAP_TOKEN: z.string().min(16).optional(),
     // Porta de controle (ng) do RTPengine, lida pela aba Infraestrutura do Monitoramento (estatísticas de mídia). Em produção ele
     // roda na rede do host e escuta em 127.0.0.1:22222; em dev o compose publica essa porta no loopback.
     RTPENGINE_NG_ADDR: z.string().default('127.0.0.1:22222'),

@@ -27,6 +27,7 @@ import {
     suggestDomain,
     useOnboarding,
 } from "@/hooks/use-onboarding"
+import { useSystemSettings } from "@/hooks/use-system-settings"
 import { useRoutePlanOptions, useTenantOptions } from "@/hooks/use-tenants"
 import { cn } from "@/lib/utils"
 
@@ -60,6 +61,7 @@ export function OnboardingWizard() {
     const name = watch("name")
     const didMode = watch("didMode")
     const values = watch()
+    const settings = useSystemSettings()
     const existingDomains = tenants.tenants.map((tenant) => tenant.sipDomain).join(",")
     const stockEmpty = !stock.loading && stock.ids.length === 0
 
@@ -68,15 +70,17 @@ export function OnboardingWizard() {
     useEffect(() => {
         const current = getValues("sipDomain")
         if (current !== "" && current !== lastSuggested.current) return
-        const next = suggestDomain(name, existingDomains ? existingDomains.split(",") : [])
+        const next = suggestDomain(name, existingDomains ? existingDomains.split(",") : [], settings.sipBaseDomain)
         lastSuggested.current = next
         setValue("sipDomain", next)
-    }, [name, existingDomains, getValues, setValue])
+    }, [name, existingDomains, settings.sipBaseDomain, getValues, setValue])
 
-    // com um plano só (o caso comum), já vem escolhido
+    // já vem escolhido: o plano padrão do servidor (primeiro acesso) ou, sem ele, o primeiro da lista
     useEffect(() => {
-        if (!getValues("routePlanId") && plans.ids.length > 0) setValue("routePlanId", plans.ids[0] as string)
-    }, [plans.ids, getValues, setValue])
+        if (getValues("routePlanId") || plans.ids.length === 0) return
+        const preferred = settings.defaultRoutePlanId
+        setValue("routePlanId", preferred && plans.ids.includes(preferred) ? preferred : (plans.ids[0] as string))
+    }, [plans.ids, settings.defaultRoutePlanId, getValues, setValue])
 
     // sem números em estoque, o padrão passa a ser cadastrar um novo (escolher do estoque seria um beco sem saída)
     useEffect(() => {

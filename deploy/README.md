@@ -35,7 +35,9 @@ Cada tenant tem o próprio domínio SIP (`empresax.voip.<dominio>`, ADR-0006). �
    O Kamailio publica o CDR no RabbitMQ (`127.0.0.1:5672`, `RABBITMQ_URL` no compose) e o worker grava: confira que o
    worker está de pé (`cdr-insert` com 1 consumidor no painel do RabbitMQ). As filas são declaradas pelo passo `migrate`, então a ordem entre worker e Kamailio não importa. Senha do RabbitMQ com caractere especial
    precisa de URL-encode na `RABBITMQ_URL` do Kamailio.
-3. Primeiro super_admin:
+3. Primeiro acesso (ADR-0021): com `BOOTSTRAP_TOKEN` definido no `.env` (ex: `openssl rand -hex 24`), abra o painel; o login leva à tela
+   `/setup`. Ela cria o `super_admin`, o domínio SIP base (ex: `voip.seudominio.com.br`) e o plano de rotas inicial, e já entra logado. Depois
+   disso a tela some e o token pode sair do `.env`. Alternativa sem painel:
    ```
    docker compose exec -e NEW_USER_PASSWORD='...' api bun src/scripts/tools/create-user.ts admin@seudominio "Nome"
    ```
@@ -49,7 +51,7 @@ Cada tenant tem o próprio domínio SIP (`empresax.voip.<dominio>`, ADR-0006). �
   volta tenants, CDR com as partições e as views do Kamailio).
 - **Exportar e importar pelo painel (migrar de servidor):** menu Sistema, Backup (só `super_admin`, ADR-0019). Exportar baixa o
   banco inteiro (inclusive CDR) num arquivo `.hbk` cifrado com a senha que você digita; sem a senha ele não abre. No servidor
-  novo: suba Postgres, rode as migrations e o Kamailio, crie o `super_admin` inicial (passo 3), entre e importe o arquivo.
+  novo: suba Postgres, rode as migrations e o Kamailio, faça o primeiro acesso (passo 3), entre e importe o arquivo.
   A importação só roda em sistema sem empresas, restaura numa transação só (falhou, o banco fica como estava) e derruba as
   sessões. Depois: reinicie `api` e `worker`, rode `kamailio-role.sql` no banco (o backup não leva permissões) e confira o
   monitoramento. O arquivo passa pelo disco temporário do `api` (`/tmp`): precisa de espaço livre do tamanho do backup, duas

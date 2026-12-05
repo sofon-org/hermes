@@ -69,10 +69,11 @@ const slugify = (text: string) =>
         .replace(/[^a-z0-9]+/g, "")
         .slice(0, 40)
 
-// Sugere o domínio SIP: nome sem acento e espaço + o sufixo dos domínios já cadastrados (ex: ".voip.exemplo.com.br").
-export const suggestDomain = (name: string, existingDomains: string[]) => {
+// Sugere o domínio SIP: nome sem acento e espaço + o domínio base do servidor (definido no primeiro acesso) ou, sem ele, o
+// sufixo dos domínios já cadastrados (ex: "voip.exemplo.com.br").
+export const suggestDomain = (name: string, existingDomains: string[], baseDomain?: string | null) => {
     const slug = slugify(name)
-    const suffix = existingDomains.map((domain) => domain.split(".").slice(1).join(".")).find(Boolean)
+    const suffix = baseDomain || existingDomains.map((domain) => domain.split(".").slice(1).join(".")).find(Boolean)
     return slug && suffix ? `${slug}.${suffix}` : ""
 }
 

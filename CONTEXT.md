@@ -132,6 +132,10 @@ _Avoid_: Tronco offline, tronco inativo (inativo é status cadastral)
 Conta SIP com senha sem contato registrado no Kamailio agora. Conta por IP não registra e não é monitorada.
 _Avoid_: Ramal desconectado
 
+**Primeiro acesso** (bootstrap):
+Configuração inicial de um servidor sem nenhum usuário: tela `/setup` que cria o primeiro `super_admin`, o domínio SIP base e o plano de rotas inicial. Só existe enquanto não há usuários e, em produção, exige o `BOOTSTRAP_TOKEN`. Ver ADR-0021.
+_Avoid_: Instalação, wizard, seed
+
 **Observação interna** (`internalNote`):
 Texto livre (até 1000 caracteres) que a equipe do provedor anota em tenant, usuário, conta SIP ou DID. Só o `super_admin` lê e escreve: para a empresa cliente a API devolve sempre `null` e recusa (403) quem tentar enviar.
 _Avoid_: Comentário, nota do cliente

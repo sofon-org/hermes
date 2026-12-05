@@ -16,6 +16,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { FieldGroup } from "@/components/ui/field"
+import { useSystemSettings } from "@/hooks/use-system-settings"
 import { type TenantForm, tenantFormSchema, tenantToForm, useRoutePlanOptions } from "@/hooks/use-tenants"
 import { timeZoneIds, timeZoneLabels } from "@/lib/time-zone"
 import type { TenantFormDialogProps } from "./types"
@@ -47,13 +48,18 @@ export function TenantFormDialog(props: TenantFormDialogProps) {
 function TenantFormBody(props: TenantFormDialogProps) {
     const { onOpenChange, tenant } = props
     const plans = useRoutePlanOptions()
+    const settings = useSystemSettings()
     const {
         control,
         handleSubmit,
         formState: { isSubmitting },
     } = useForm<TenantForm>({
         resolver: zodResolver(tenantFormSchema),
-        defaultValues: tenantToForm(tenant, true),
+        // tenant novo já vem com o plano de rotas padrão do servidor (primeiro acesso)
+        defaultValues: {
+            ...tenantToForm(tenant, true),
+            ...(tenant === null && settings.defaultRoutePlanId ? { routePlanId: settings.defaultRoutePlanId } : {}),
+        },
     })
 
     const onSubmit = async (values: TenantForm) => {
@@ -70,7 +76,11 @@ function TenantFormBody(props: TenantFormDialogProps) {
                         control={control}
                         name="sipDomain"
                         label="Domínio SIP"
-                        placeholder="empresax.sip.exemplo.com.br"
+                        placeholder={
+                            settings.sipBaseDomain
+                                ? `empresax.${settings.sipBaseDomain}`
+                                : "empresax.sip.exemplo.com.br"
+                        }
                     />
                     <div className="grid grid-cols-2 gap-3">
                         <FormTextField
