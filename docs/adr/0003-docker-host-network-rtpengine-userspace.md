@@ -4,4 +4,4 @@ Nada é instalado direto na máquina: todos os serviços rodam em container, ger
 
 ## Consequences
 
-O Traefik do Dokploy não participa do tráfego SIP/RTP. Firewall e portas SIP/RTP são responsabilidade do host. Se a CPU apertar, migrar para modo kernel quebra a regra "nada no host" e precisa de nova decisão.
+O Traefik do Dokploy não participa do tráfego SIP/RTP. Firewall e portas SIP/RTP são responsabilidade do host. Se a CPU apertar, migrar para modo kernel quebra a regra "nada no host" e precisa de nova decisão: ela veio no ADR-0022 (modo kernel opcional).

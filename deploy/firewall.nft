@@ -7,8 +7,8 @@
 # no docker0: esta tabela é a segunda barreira.
 
 define ADMIN_IPS = { 203.0.113.10 }      # IPs da equipe (SSH e painel do Dokploy). TROCAR.
-define RTP_MIN = 10000                    # mesma faixa do RTPengine (deploy/docker-compose.prod.yml)
-define RTP_MAX = 30000
+define RTP_MIN = 10000                    # mesma faixa do RTPengine (deploy/docker-compose.prod.yml, RTP_PORT_MIN/MAX)
+define RTP_MAX = 60000                    # com a faixa de portas efêmeras do host em 60001-65535 (deploy/sysctl-hermes.conf)
 
 table inet hermes {
     chain input {

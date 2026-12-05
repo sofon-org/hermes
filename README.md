@@ -17,7 +17,7 @@ Plataforma de SIP trunking para empresas clientes de um provedor. Alternativa ao
 | `backend/` | API e worker: Bun, Fastify 5, Drizzle, PostgreSQL, Redis, RabbitMQ, Zod 4, Scalar |
 | `frontend/` | Painel: Vite, React 19, TanStack Router e Query, shadcn/ui, Tailwind v4 |
 | `kamailio/` | SIP proxy 6.0, configurado só por env |
-| `rtpengine/` | Proxy de mídia em userspace |
+| `rtpengine/` | Proxy de mídia (userspace; modo kernel opcional na VPS, ADR-0022) |
 | `deploy/` | Produção no Dokploy: compose, firewall, backup, Homer |
 | `scripts/` | Testes SIP e de carga com sipp |
 | `docs/` | ADRs (`docs/adr/`), plano por fases, medições e checklist da VPS |
@@ -64,7 +64,7 @@ Resultados medidos num Mac (Apple M4) com o Docker limitado a 2 vCPUs e 2 GB de 
 | Views `kam_*` | As 13 respondem em menos de 10 ms |
 | Fila de CDR | Worker parado: 13 CDRs esperaram e foram gravados. RabbitMQ parado: o INSERT direto assumiu |
 
-A suíte completa (`scripts/load-suite.sh`) cobre rampa até 300/s (4500 canais), failover, áudio G.711, RabbitMQ pausado e parado no meio da carga e soak de 5 minutos: um CDR por chamada completa em todos, sem vazamento de memória, mídia com áudio custando muito mais CPU que sinalização, e o risco de chamada sem áudio quando o RTPengine fica sem portas. A carga de 100/s achou um bug do `CDR_DRAIN` que perdia CDRs (corrigido com `max_while_loops`). Detalhes, limite de portas do RTPengine ambiente e método em [docs/performance-medicoes.md](docs/performance-medicoes.md).
+A suíte completa (`scripts/load-suite.sh`) cobre rampa até 300/s (4500 canais), failover, áudio G.711, RabbitMQ pausado e parado no meio da carga e soak de 5 minutos: um CDR por chamada completa em todos, sem vazamento de memória, mídia com áudio custando muito mais CPU que sinalização, e o risco de chamada sem áudio quando o RTPengine fica sem portas. A carga de 100/s achou um bug do `CDR_DRAIN` que perdia CDRs (corrigido com `max_while_loops`). Detalhes, ambiente e método em [docs/performance-medicoes.md](docs/performance-medicoes.md).
 
 Carga com um IP e uma conta exige CPS e pike altos no Kamailio (`KAMAILIO_MAX_CPS`, `KAMAILIO_PIKE_DENSITY`); veja o cabeçalho de `scripts/load-test.sh`. 
 

@@ -69,5 +69,5 @@ Este compose foi validado (sintaxe, migrate na imagem real, backup e restore, us
 servidor de verdade. Pontos a conferir no primeiro deploy:
 - `host.docker.internal` chegando ao JSON-RPC no `172.17.0.1` a partir da rede do Dokploy (se não chegar, ajuste
   `RPC_LISTEN_IP` para o gateway da rede do compose).
-- RTPengine anunciando o `PUBLIC_IP` no SDP e as portas 10000 a 30000/udp abertas.
+- RTPengine anunciando o `PUBLIC_IP` no SDP e as portas 10000 a 60000/udp abertas (aplique `deploy/sysctl-hermes.conf` antes: ele move as portas efêmeras do host para 60001-65535).
 - Firewall aplicado sem bloquear o tráfego entre containers.

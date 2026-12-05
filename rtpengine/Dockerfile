@@ -1,4 +1,4 @@
-# RTPengine em userspace (ADR-0003): sem módulo de kernel no host, tudo no container. Debian trixie traz a 12.5 multi-arch.
+# RTPengine (ADR-0003 e ADR-0022): userspace por padrão, modo kernel opcional se o host tiver o módulo xt_RTPENGINE. Debian trixie traz a 12.5 multi-arch.
 FROM debian:trixie-slim
 
 RUN apt-get update \

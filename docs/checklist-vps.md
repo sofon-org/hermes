@@ -28,7 +28,7 @@ Base: `deploy/README.md` (passo a passo), `deploy/firewall.nft` e `deploy/docker
 
 - [ ] API chega ao JSON-RPC do Kamailio: `host.docker.internal:5071`. Se o health ou o reload falhar, ajustar `RPC_LISTEN_IP` para o gateway da rede do compose.
 - [ ] Firewall não bloqueia o tráfego entre containers (`docker0` e `br-*` estão liberados na regra).
-- [ ] RTPengine anuncia o `PUBLIC_IP` no SDP e as portas 10000 a 30000/udp estão abertas.
+- [ ] RTPengine anuncia o `PUBLIC_IP` no SDP e as portas 10000 a 60000/udp estão abertas, com `deploy/sysctl-hermes.conf` aplicado (portas efêmeras do host em 60001-65535).
 
 ## 4. Usuário restrito e primeiro admin
 
@@ -72,3 +72,14 @@ Depois de cada escrita, o worker recarrega o Kamailio (debounce curto). Se algo 
 - Firewall travou o SSH: pelo console do provedor, `nft flush ruleset`.
 - Kamailio não sobe: `docker logs` costuma apontar a linha do cfg ou a variável de ambiente que falta.
 - Nunca `docker compose down -v`: apaga os volumes (banco e backups).
+
+## Mídia em modo kernel (opcional, ADR-0022)
+
+Só depois da mídia funcionando em userspace. Ganho esperado: bem menos CPU do RTPengine com muitos canais; medir com `scripts/load-suite.sh media`.
+
+- [ ] `cp deploy/sysctl-hermes.conf /etc/sysctl.d/90-hermes.conf && sysctl --system`; `sysctl net.ipv4.ip_local_port_range` mostra `60001 65535`.
+- [ ] No host: `apt install linux-headers-$(uname -r) rtpengine-kernel-dkms` e `modprobe xt_RTPENGINE`. Persistir: `echo xt_RTPENGINE > /etc/modules-load.d/rtpengine.conf`. Conferir que a versão do módulo é a do daemon do container (12.5); `ls /proc/rtpengine` existe.
+- [ ] `RTP_KERNEL=1` no `deploy/.env` e novo deploy. O log do rtpengine mostra `modo kernel (tabela 0)`; se mostrar o aviso de userspace, o módulo não está carregado ou a versão não bate.
+- [ ] Com uma chamada em andamento, `cat /proc/rtpengine/0/list` lista fluxos e `docker compose exec rtpengine rtpengine-stats` não acusa erro.
+- [ ] Áudio nos dois sentidos continua funcionando (o kernel só assume depois dos primeiros pacotes) e a CPU do container cai em relação ao userspace.
+- [ ] Depois de atualizar o kernel do host, o DKMS precisa recompilar: conferir o `modprobe` antes de reiniciar.

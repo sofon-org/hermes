@@ -93,10 +93,16 @@ services:
         build: ../rtpengine
         restart: unless-stopped
         network_mode: host
+        # só o modo kernel usa (cria a regra nftables); em userspace não faz nada
+        cap_add:
+            - NET_ADMIN
         environment:
             RTP_ADVERTISE: ${PUBLIC_IP}
-            RTP_PORT_MIN: 10000
-            RTP_PORT_MAX: 30000
+            # faixa larga: ~4 portas por chamada (2 por perna). Mesma faixa do deploy/firewall.nft; veja deploy/sysctl-hermes.conf
+            RTP_PORT_MIN: ${RTP_PORT_MIN:-10000}
+            RTP_PORT_MAX: ${RTP_PORT_MAX:-60000}
+            # 1 = mídia no kernel (precisa do módulo no host, ADR-0022); sem o módulo cai em userspace sozinho
+            RTP_KERNEL: ${RTP_KERNEL:-0}
             NG_LISTEN: 127.0.0.1:22222
 
     kamailio:
