@@ -63,6 +63,12 @@ A única tabela que o Kamailio escreve é `cdrs` (e `location` para sobreviver a
 | 5. CDR e métricas | Feita e validada: CDR de toda chamada (atendida, recusada pelo Hermes ou pela operadora) gravado pelo Kamailio; `GET /cdrs`, `/cdrs/export`, `/metrics/channels`, `/metrics/summary`; partições mensais e retenção no worker |
 | 6. Observabilidade e carga | Feita em dev: Homer capturando todo SIP (HEPv3); áudio G.711a passando pelo RTPengine; 1000 canais simultâneos (50 cps, 3000 chamadas) sem falha e com um CDR por chamada; backup e restore testados; usuário restrito do Kamailio testado; compose de produção, firewall e passo a passo em `deploy/`. Falta rodar num servidor de verdade |
 | 7. IXC | Feita e validada com IXC falso (`scripts/fake-ixc.ts`, mesmo protocolo do crm-callcenter): bloqueio e desbloqueio refletem nas chamadas; bloqueio manual tem prioridade; IXC fora não muda nada. Falta validar contra o IXC de verdade |
+| LCR, cobrança e BINA aberta | Feito e validado em dev: grupo de tronco `manual`, `lowest_cost` e `random`; tarifa por tronco com custo por minuto, taxa de discagem, mínimo e incremento (30/6); custo estimado e tarifa aplicada no CDR (ADR 0011); BINA aberta por conta (ADR 0012). `scripts/test-lcr.sh` e `scripts/test-bina.sh`. Fora: preço de venda, tarifa por horário, perfil de discagem por tenant |
+| Destinos, plano de venda e margem | Planejado (`docs/plano-destinos-e-plano-de-venda.md`, ADR 0013): catálogo de destinos com pacote do Brasil, plano de venda por empresa com margem e edição em lote, custo e venda congelados no CDR. Fora: saldo, fatura, bloqueio por saldo |
+| Fila de CDR | Feito (ADR 0015): Kamailio publica o CDR no RabbitMQ (durável), worker grava em lote e idempotente; INSERT direto se o broker falhar. Validado em dev: worker parado (13 CDRs esperaram e foram gravados) e RabbitMQ parado (reserva gravou). Carga de 3000 chamadas, 50/s, 1000 canais: 0 falhas e 3000 CDRs. Publicação por `mqueue` e `rtimer`, sem bloquear o SIP. Falta medir o broker pendurado com carga |
+| Backup do sistema | Feito (ADR 0019): exportar o banco inteiro cifrado e importar em sistema vazio pelo painel (menu Sistema, Backup). Validado em dev contra banco separado |
+| Monitoramento | Feito (ADR 0014 e 0018, aba Infraestrutura com serviços, fila de CDR, tráfego SIP e IPs banidos): sonda OPTIONS dos troncos, ramais registrados, histórico de quedas, tela `/monitoring`, alerta por webhook e `/monitoring/prometheus`. Validado em dev: queda e volta de tronco com alerta no webhook. Falta medir no servidor com operadora real |
+| Painel web | Feito para a equipe (super_admin), validado à mão contra o Docker local: login, tenants com contas SIP, DIDs, troncos, grupos, planos de rota com as rotas, destinos bloqueados, CDR com exportação CSV e painel de métricas. Fora: alertas de fraude, IXC, usuários e o portal do tenant. Falta o deploy (hoje só roda em dev) |
 
 Aprendido na fase 1:
 - A normalização para E.164 fica no script do Kamailio (regras do Brasil, com o DDD da conta); a reescrita por tronco saiu do dialplan e foi para o drouting (`strip` e `pri_prefix`).
@@ -82,6 +88,7 @@ Aprendido na fase 2:
 
 Aprendido na fase 4:
 - Limite de canais só conta chamada com operadora (saída para operadora, entrada vinda dela); chamada interna não consome.
+- Limite de canais em dois níveis: teto do tenant e sublimite opcional da conta SIP, os dois valem juntos (ADR-0017).
 - O perfil do dialog é marcado só depois do `do_routing` dar certo, logo antes do relay, para não sobrar diálogo órfão.
 - CPS e contador por minuto usam chave com o segundo ou o minuto no htable (`<conta>::<tempo>`), que expira sozinha.
 - Teste de banimento por IP precisa de IP fixo no container: o Docker reaproveita IPs, e um IP banido derrubaria os testes seguintes.
@@ -195,4 +202,4 @@ Aprendido na fase 7:
 
 ## Fora da v1
 
-TLS/SRTP, transcoding, servidor de anúncios, painel web, HA ativo/passivo, Grafana, portal do tenant.
+TLS/SRTP, transcoding, servidor de anúncios, HA ativo/passivo, Grafana, portal do tenant (o painel web da equipe existe, ver `frontend/`).

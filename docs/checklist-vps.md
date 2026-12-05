@@ -14,7 +14,7 @@ Base: `deploy/README.md` (passo a passo), `deploy/firewall.nft` e `deploy/docker
 
 - [ ] Docker e Dokploy instalados.
 - [ ] `deploy/firewall.nft`: trocar `ADMIN_IPS` pelo seu IP, aplicar com o console aberto (`nft -f deploy/firewall.nft`) e abrir uma segunda sessão SSH para confirmar que ainda entra.
-- [ ] `dig +short teste.voip.<dominio>` devolve o IP da VPS.
+- [ ] `dig +short teste.voip.<dominio>` devolve o IP da VPS (registro `A` wildcard `*.voip.<dominio>`, ver "DNS e domínios dos tenants" no `deploy/README.md`). Sem DNS ainda, o telefone pode usar o domínio do tenant com o outbound proxy `IP-da-VPS:5060`.
 
 ## 2. Deploy
 
