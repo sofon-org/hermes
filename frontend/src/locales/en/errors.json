@@ -116,6 +116,7 @@
         "channels_over_tenant": "Channel sublimit is higher than the tenant limit",
         "cps_over_tenant": "CPS sublimit is higher than the tenant CPS",
         "calls_per_minute_over_tenant": "Calls per minute sublimit is higher than the tenant limit",
+        "daily_minutes_over_tenant": "Daily minutes sublimit is higher than the tenant cap",
         "default_did_not_found": "Default DID not found in this tenant",
         "password_reset_required": "Use the password reset to switch the account to digest",
         "ip_required": "IP authentication requires at least one address",

@@ -64,7 +64,7 @@ const optionalLimit = (max: number, message: string) =>
         .optional()
 const limitToForm = (value: number | null | undefined, canEdit: boolean) =>
     canEdit ? (value == null ? "" : String(value)) : undefined
-const limitPayload = (key: "maxCps" | "maxCallsPerMinute", value: string | undefined) =>
+const limitPayload = (key: "maxCps" | "maxCallsPerMinute" | "maxDailyMinutes", value: string | undefined) =>
     value === undefined ? {} : { [key]: value === "" ? null : Number(value) }
 
 export const sipUsernameSchema = z
@@ -89,6 +89,7 @@ export const sipAccountFormSchema = z
         maxOutbound: optionalChannels,
         maxCps: optionalLimit(10000, "sipAccounts:validation.cpsRange"),
         maxCallsPerMinute: optionalLimit(100000, "sipAccounts:validation.callsPerMinuteRange"),
+        maxDailyMinutes: optionalLimit(1000000, "sipAccounts:validation.dailyMinutesRange"),
         routePlanId: z.string(),
         callerIdDidId: z.string(),
         allowExternalCallerId: z.boolean(),
@@ -116,6 +117,7 @@ const basePayload = (form: SipAccountForm) => ({
     maxOutbound: channelOrNull(form.maxOutbound),
     ...limitPayload("maxCps", form.maxCps),
     ...limitPayload("maxCallsPerMinute", form.maxCallsPerMinute),
+    ...limitPayload("maxDailyMinutes", form.maxDailyMinutes),
     routePlanId: orNull(form.routePlanId),
     callerIdDidId: orNull(form.callerIdDidId),
     allowExternalCallerId: form.allowExternalCallerId,
@@ -142,6 +144,7 @@ export const sipAccountToForm = (account: SipAccount | null, canSeeNote = false)
     // limites de uso são da equipe do provedor (a API recusa o admin do tenant)
     maxCps: limitToForm(account?.maxCps, canSeeNote),
     maxCallsPerMinute: limitToForm(account?.maxCallsPerMinute, canSeeNote),
+    maxDailyMinutes: limitToForm(account?.maxDailyMinutes, canSeeNote),
     routePlanId: account?.routePlanId ?? NONE,
     callerIdDidId: account?.callerIdDidId ?? NONE,
     allowExternalCallerId: account?.allowExternalCallerId ?? false,

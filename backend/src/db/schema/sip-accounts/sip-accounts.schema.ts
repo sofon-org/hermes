@@ -44,6 +44,8 @@ export const sipAccounts = pgTable(
         // ADR-0026: sublimites de CPS e de chamadas por minuto (nulo = vale o do tenant)
         maxCps: integer('max_cps'),
         maxCallsPerMinute: integer('max_calls_per_minute'),
+        // sublimite do teto de minutos por dia (nulo = vale o do tenant)
+        maxDailyMinutes: integer('max_daily_minutes'),
         // ADR-0025: prefixos E.164 extras que a conta não disca (somam aos do tenant e aos globais)
         blockedPrefixes: text('blocked_prefixes').array().notNull().default(sql`'{}'`),
         // DDD padrão para número local discado sem DDD
@@ -60,6 +62,10 @@ export const sipAccounts = pgTable(
         uniqueIndex('sip_accounts_tenant_username_unique').on(table.tenantId, table.username),
         index('sip_accounts_caller_id_did_id_idx').on(table.callerIdDidId),
         index('sip_accounts_route_plan_id_idx').on(table.routePlanId),
+        check(
+            'sip_accounts_daily_minutes_positive',
+            sql`${table.maxDailyMinutes} is null or ${table.maxDailyMinutes} > 0`,
+        ),
         check('sip_accounts_cps_positive', sql`${table.maxCps} is null or ${table.maxCps} > 0`),
         check(
             'sip_accounts_calls_per_minute_positive',

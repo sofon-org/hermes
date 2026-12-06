@@ -48,6 +48,14 @@ const callsPerMinuteField = z
         (value) => value === "" || (Number(value) >= 1 && Number(value) <= 100000),
         "tenants:validation.callsPerMinuteRange",
     )
+const dailyMinutesField = z
+    .string()
+    .trim()
+    .regex(/^\d*$/, "tenants:validation.channelsNumber")
+    .refine(
+        (value) => value === "" || (Number(value) >= 1 && Number(value) <= 1000000),
+        "tenants:validation.dailyMinutesRange",
+    )
 
 // Espelha createTenantSchema e updateTenantSchema de backend/src/modules/tenants/schemas/tenant.schema.ts (o domínio usa
 // a regex de sipDomainSchema em lib/domain/sip.ts). Status não entra: bloquear e desbloquear é ação da linha.
@@ -65,6 +73,7 @@ export const tenantFormSchema = z.object({
     maxOutbound: channels,
     maxCps: cpsField,
     maxCallsPerMinute: callsPerMinuteField,
+    maxDailyMinutes: dailyMinutesField,
     routePlanId: z.string().min(1, "tenants:validation.routePlanRequired"),
     timezone: z.string().min(1, "tenants:validation.timezoneRequired"),
     allowInternational: z.boolean(),
@@ -86,6 +95,7 @@ export const toTenantPayload = (form: TenantForm) => ({
     maxOutbound: Number(form.maxOutbound),
     maxCps: Number(form.maxCps),
     maxCallsPerMinute: form.maxCallsPerMinute === "" ? null : Number(form.maxCallsPerMinute),
+    maxDailyMinutes: form.maxDailyMinutes === "" ? null : Number(form.maxDailyMinutes),
     routePlanId: form.routePlanId,
     timezone: form.timezone,
     ixcContractId: form.ixcContractId === "" ? null : Number(form.ixcContractId),
@@ -101,6 +111,7 @@ export const tenantToForm = (tenant: Tenant | null, canSeeNote = true): TenantFo
     maxOutbound: String(tenant?.maxOutbound ?? 10),
     maxCps: String(tenant?.maxCps ?? 10),
     maxCallsPerMinute: tenant?.maxCallsPerMinute == null ? "" : String(tenant.maxCallsPerMinute),
+    maxDailyMinutes: tenant?.maxDailyMinutes == null ? "" : String(tenant.maxDailyMinutes),
     routePlanId: tenant?.routePlanId ?? "",
     timezone: tenant?.timezone ?? DEFAULT_TIME_ZONE,
     ixcContractId: tenant?.ixcContractId ? String(tenant.ixcContractId) : "",
@@ -182,7 +193,22 @@ export function useTenantMutations() {
             refreshOnNotFound,
         )) !== null
 
-    return { createTenant, updateTenant, changeTenantStatus, deleteTenant }
+    const releaseMutation = useMutation({
+        mutationFn: async (id: string) => api.post(`/tenants/${id}/usage/release`, {}),
+    })
+    // zera o consumo de minutos de hoje do tenant e de todas as contas (o teto volta a valer só amanhã ou no próximo estouro)
+    const releaseUsage = async (id: string) =>
+        (await runWithToast(
+            {
+                loading: i18n.t("tenants:toast.releasing"),
+                success: i18n.t("tenants:toast.released"),
+                error: i18n.t("tenants:toast.releaseError"),
+            },
+            () => releaseMutation.mutateAsync(id),
+            refreshOnNotFound,
+        )) !== null
+
+    return { createTenant, updateTenant, changeTenantStatus, deleteTenant, releaseUsage }
 }
 
 export function useTenants() {

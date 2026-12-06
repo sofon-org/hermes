@@ -11,6 +11,7 @@ const channels = z.number().int().min(0).max(10000).nullable()
 // ADR-0026: sublimites (nulo = vale o do tenant); só super_admin envia (o service confere)
 const cps = z.number().int().min(1).max(10000).nullable()
 const callsPerMinute = z.number().int().min(1).max(100000).nullable()
+const dailyMinutes = z.number().int().min(1).max(1000000).nullable()
 const addresses = z
     .array(ipSchema)
     .max(20)
@@ -24,6 +25,7 @@ const fields = {
     maxOutbound: channels,
     maxCps: cps,
     maxCallsPerMinute: callsPerMinute,
+    maxDailyMinutes: dailyMinutes,
     callerIdDidId: idSchema.nullable(),
     allowExternalCallerId: z.boolean(),
     routePlanId: idSchema.nullable(),
@@ -45,6 +47,7 @@ export const createSipAccountSchema = z
         maxOutbound: channels.default(null),
         maxCps: cps.default(null),
         maxCallsPerMinute: callsPerMinute.default(null),
+        maxDailyMinutes: dailyMinutes.default(null),
         callerIdDidId: fields.callerIdDidId.default(null),
         allowExternalCallerId: fields.allowExternalCallerId.default(false),
         routePlanId: fields.routePlanId.default(null),

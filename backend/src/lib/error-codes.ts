@@ -66,10 +66,12 @@ export const ERROR_MESSAGES = {
     // sip accounts
     'sip_account.not_found': 'SIP account not found',
     'sip_account.conflict': 'SIP username already exists in this tenant or IP already used by another account',
-    'sip_account.forbidden_overrides': 'Permission denied to set route plan, external CallerID, blocked prefixes or usage limits',
+    'sip_account.forbidden_overrides':
+        'Permission denied to set route plan, external CallerID, blocked prefixes or usage limits',
     'sip_account.channels_over_tenant': 'Channel sublimit is higher than the tenant limit',
     'sip_account.cps_over_tenant': 'CPS sublimit is higher than the tenant CPS',
     'sip_account.calls_per_minute_over_tenant': 'Calls per minute sublimit is higher than the tenant limit',
+    'sip_account.daily_minutes_over_tenant': 'Daily minutes sublimit is higher than the tenant cap',
     'sip_account.default_did_not_found': 'Default DID not found in this tenant',
     'sip_account.password_reset_required': 'Use the password reset to switch the account to digest',
     'sip_account.ip_required': 'IP authentication requires at least one address',

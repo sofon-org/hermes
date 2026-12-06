@@ -11,6 +11,7 @@
     "validation": {
         "channelsNumber": "Enter a number",
         "cpsRange": "Between 1 and 10000",
+        "dailyMinutesRange": "Between 1 and 1000000",
         "callsPerMinuteRange": "Between 1 and 100000",
         "channelsMax": "Maximum of 10000",
         "nameRequired": "Enter the name",
@@ -34,9 +35,15 @@
         "statusError": "Failed to update status",
         "deleting": "Deleting tenant...",
         "deleted": "Tenant deleted",
+        "releasing": "Releasing daily cap...",
+        "released": "Daily cap released",
+        "releaseError": "Failed to release the daily cap",
         "deleteError": "Failed to delete tenant"
     },
     "list": {
+        "releaseTitle": "Release daily cap",
+        "releaseDescription": "Release the minutes cap of {{name}} for today? Usage is reset to zero for the company and all its accounts, and new calls are accepted again.",
+        "releaseConfirm": "Release",
         "title": "Tenants",
         "description": "The provider's customer companies. Open a tenant to manage its SIP accounts.",
         "newCompany": "New company",
@@ -50,6 +57,7 @@
         "statusLabel": "Filter by status"
     },
     "table": {
+        "releaseUsage": "Release today's cap",
         "emptyTitle": "No tenants found",
         "emptyHint": "Add the first tenant.",
         "name": "Name",
@@ -75,6 +83,9 @@
         "maxInbound": "Inbound channels",
         "maxCps": "CPS",
         "maxCpsHint": "New calls per second, summed across the accounts.",
+        "maxDailyMinutes": "Minutes per day",
+        "maxDailyMinutesHint": "Outbound minutes per local day. Empty: no cap. At the cap, new calls are refused until the day turns or a super admin releases it.",
+        "noCap": "No cap",
         "maxCallsPerMinute": "Calls per minute",
         "maxCallsPerMinuteHint": "Empty: only a fraud alert. Set: refuses new calls above it until the minute turns.",
         "serverDefault": "Server default (alert only)",

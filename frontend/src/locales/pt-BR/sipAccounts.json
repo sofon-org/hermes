@@ -20,6 +20,7 @@
     "validation": {
         "onlyDigits": "Só dígitos",
         "cpsRange": "Entre 1 e 10000",
+        "dailyMinutesRange": "Entre 1 e 1000000",
         "callsPerMinuteRange": "Entre 1 e 100000",
         "maxChannels": "Máximo de 10000",
         "invalidUsername": "Usuário inválido (2 a 64: letras, dígitos, ponto, hífen, sublinhado)",
@@ -63,6 +64,8 @@
         "addressesHint": "Um por linha ou separados por vírgula. A lista inteira é substituída ao salvar.",
         "maxInbound": "Canais de entrada",
         "maxCps": "CPS",
+        "maxDailyMinutes": "Minutos por dia",
+        "maxDailyMinutesHint": "Sublimite do teto do tenant. Vazio: segue o tenant.",
         "maxCallsPerMinute": "Chamadas por minuto",
         "maxCallsPerMinuteHint": "Vazio: só alerta de fraude. Preenchido: recusa chamadas novas acima disso até o minuto virar.",
         "maxOutbound": "Canais de saída",

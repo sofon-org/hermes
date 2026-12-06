@@ -11,6 +11,7 @@
     "validation": {
         "channelsNumber": "Informe um número",
         "cpsRange": "Entre 1 e 10000",
+        "dailyMinutesRange": "Entre 1 e 1000000",
         "callsPerMinuteRange": "Entre 1 e 100000",
         "channelsMax": "Máximo de 10000",
         "nameRequired": "Informe o nome",
@@ -34,9 +35,15 @@
         "statusError": "Erro ao atualizar status",
         "deleting": "Apagando tenant...",
         "deleted": "Tenant apagado",
+        "releasing": "Liberando teto...",
+        "released": "Teto do dia liberado",
+        "releaseError": "Falha ao liberar o teto do dia",
         "deleteError": "Erro ao apagar tenant"
     },
     "list": {
+        "releaseTitle": "Liberar teto do dia",
+        "releaseDescription": "Liberar o teto de minutos de {{name}} por hoje? O consumo volta a zero para a empresa e todas as contas, e as chamadas novas voltam a ser aceitas.",
+        "releaseConfirm": "Liberar",
         "title": "Tenants",
         "description": "Empresas clientes do provedor. Abra um tenant para gerenciar as contas SIP.",
         "newCompany": "Nova empresa",
@@ -50,6 +57,7 @@
         "statusLabel": "Filtrar por status"
     },
     "table": {
+        "releaseUsage": "Liberar teto de hoje",
         "emptyTitle": "Nenhum tenant encontrado",
         "emptyHint": "Cadastre o primeiro tenant.",
         "name": "Nome",
@@ -75,6 +83,9 @@
         "maxInbound": "Canais de entrada",
         "maxCps": "CPS",
         "maxCpsHint": "Chamadas novas por segundo, somadas entre as contas.",
+        "maxDailyMinutes": "Minutos por dia",
+        "maxDailyMinutesHint": "Minutos de saída por dia local. Vazio: sem teto. No teto, chamadas novas são recusadas até o dia virar ou um super admin liberar.",
+        "noCap": "Sem teto",
         "maxCallsPerMinute": "Chamadas por minuto",
         "maxCallsPerMinuteHint": "Vazio: só alerta de fraude. Preenchido: recusa chamadas novas acima disso até o minuto virar.",
         "serverDefault": "Padrão do servidor (só alerta)",

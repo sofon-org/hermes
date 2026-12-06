@@ -3,7 +3,7 @@
 import { and, count, desc, eq, gt, inArray, isNotNull, type SQL, sql } from 'drizzle-orm'
 import { db } from '../../db/client'
 import { cdrs } from '../../db/external/cdrs'
-import { fraudAlerts, sipAccounts } from '../../db/schema'
+import { fraudAlerts, sipAccounts, tenants } from '../../db/schema'
 import { env } from '../../lib/env'
 import { EXCHANGE, publishConfirmedTo } from '../../lib/infra/queue'
 import { getPublishChannel } from '../../lib/infra/rabbitmq'
@@ -74,6 +74,33 @@ const REFUSAL_LOOKBACK_MINUTES = 5
 
 // Alertas derivados das recusas que o Kamailio gravou no CDR (block_reason): limite por minuto que recusou e conta
 // varrendo destinos bloqueados. CPS não gera alerta (pico curto é comum em discador, a recusa já protege).
+// Um alerta por conta por dia local: o início do dia no fuso do tenant é a janela.
+const scanMinutesCap = async () => {
+    const dayStart = sql<string>`date_trunc('day', ${cdrs.startedAt} AT TIME ZONE ${tenants.timezone}) AT TIME ZONE ${tenants.timezone}`
+    const rows = await db
+        .select({
+            tenantId: cdrs.tenantId,
+            sipAccountId: cdrs.sipAccountId,
+            windowStart: sql<Date>`${dayStart}`.mapWith(cdrs.startedAt),
+            total: count(),
+        })
+        .from(cdrs)
+        .innerJoin(tenants, eq(tenants.id, cdrs.tenantId))
+        .where(
+            and(
+                eq(cdrs.blockReason, 'minutes_cap'),
+                isNotNull(cdrs.sipAccountId),
+                gt(cdrs.startedAt, sql`now() - interval '2 days'`),
+            ),
+        )
+        .groupBy(cdrs.tenantId, cdrs.sipAccountId, tenants.timezone, dayStart)
+    return rows.flatMap(({ tenantId, sipAccountId, windowStart: start, total }) =>
+        tenantId && sipAccountId
+            ? [{ tenantId, sipAccountId, kind: 'minutes_cap' as const, total, windowStart: start }]
+            : [],
+    )
+}
+
 export const scanRefusals = async () => {
     const windowStart = sql<string>`date_trunc('minute', ${cdrs.startedAt})`
     const windows = async (reason: 'rate_limit' | 'destination', minimum: number) =>
@@ -99,7 +126,9 @@ export const scanRefusals = async () => {
         windows('rate_limit', 0),
         windows('destination', DESTINATION_SCAN_THRESHOLD),
     ])
+    const capped = await scanMinutesCap()
     const values = [
+        ...capped,
         ...rateLimited.map((row) => ({ ...row, kind: 'rate_limit' as const })),
         ...scanning.map((row) => ({ ...row, kind: 'destination' as const })),
     ].flatMap(({ tenantId, sipAccountId, windowStart: start, total, kind }) =>

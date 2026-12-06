@@ -9,6 +9,7 @@ export type TenantsTableProps = {
     onEdit: (tenant: Tenant) => void
     onDelete: (tenant: Tenant) => void
     onToggleStatus: (tenant: Tenant) => void
+    onReleaseUsage: (tenant: Tenant) => void
 }
 
 export type TenantsFiltersProps = {

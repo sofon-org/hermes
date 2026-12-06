@@ -44,6 +44,7 @@ const toPublic = (
     maxOutbound: row.maxOutbound,
     maxCps: row.maxCps,
     maxCallsPerMinute: row.maxCallsPerMinute,
+    maxDailyMinutes: row.maxDailyMinutes,
     callerIdDidId: row.callerIdDidId,
     allowExternalCallerId: row.allowExternalCallerId,
     routePlanId: row.routePlanId,
@@ -85,6 +86,7 @@ const assertInternalFields = (
         blockedPrefixes?: string[]
         maxCps?: number | null
         maxCallsPerMinute?: number | null
+        maxDailyMinutes?: number | null
         internalNote?: string | null
     },
 ) => {
@@ -95,14 +97,15 @@ const assertInternalFields = (
             input.allowExternalCallerId ||
             input.blockedPrefixes !== undefined ||
             input.maxCps != null ||
-            input.maxCallsPerMinute != null)
+            input.maxCallsPerMinute != null ||
+            input.maxDailyMinutes != null)
     )
         throw new AppError('sip_account.forbidden_overrides', 403)
 }
 
 type Refs = Pick<
     UpdateSipAccountInput,
-    'maxInbound' | 'maxOutbound' | 'maxCps' | 'maxCallsPerMinute' | 'callerIdDidId' | 'routePlanId'
+    'maxInbound' | 'maxOutbound' | 'maxCps' | 'maxCallsPerMinute' | 'maxDailyMinutes' | 'callerIdDidId' | 'routePlanId'
 >
 
 const assertReferences = async (tenant: TenantRow, input: Refs) => {
@@ -113,6 +116,8 @@ const assertReferences = async (tenant: TenantRow, input: Refs) => {
     if ((input.maxCps ?? 0) > tenant.maxCps) throw new AppError('sip_account.cps_over_tenant', 400)
     if (tenant.maxCallsPerMinute !== null && (input.maxCallsPerMinute ?? 0) > tenant.maxCallsPerMinute)
         throw new AppError('sip_account.calls_per_minute_over_tenant', 400)
+    if (tenant.maxDailyMinutes !== null && (input.maxDailyMinutes ?? 0) > tenant.maxDailyMinutes)
+        throw new AppError('sip_account.daily_minutes_over_tenant', 400)
     if (input.callerIdDidId) {
         const [did] = await db
             .select({ id: dids.id })
@@ -212,6 +217,7 @@ export const updateSipAccount = async (actor: Actor, tenantId: string, id: strin
         maxOutbound: input.maxOutbound !== undefined ? input.maxOutbound : current.maxOutbound,
         maxCps: input.maxCps !== undefined ? input.maxCps : current.maxCps,
         maxCallsPerMinute: input.maxCallsPerMinute !== undefined ? input.maxCallsPerMinute : current.maxCallsPerMinute,
+        maxDailyMinutes: input.maxDailyMinutes !== undefined ? input.maxDailyMinutes : current.maxDailyMinutes,
         callerIdDidId: input.callerIdDidId,
         routePlanId: input.routePlanId,
     })

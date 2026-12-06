@@ -120,6 +120,14 @@ function TenantFormBody(props: TenantFormDialogProps) {
                             description={t("form.maxCallsPerMinuteHint")}
                         />
                     </div>
+                    <FormTextField
+                        control={control}
+                        name="maxDailyMinutes"
+                        label={t("form.maxDailyMinutes")}
+                        inputMode="numeric"
+                        placeholder={t("form.noCap")}
+                        description={t("form.maxDailyMinutesHint")}
+                    />
                     <FormSelectField
                         control={control}
                         name="routePlanId"

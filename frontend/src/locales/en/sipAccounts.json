@@ -20,6 +20,7 @@
     "validation": {
         "onlyDigits": "Digits only",
         "cpsRange": "Between 1 and 10000",
+        "dailyMinutesRange": "Between 1 and 1000000",
         "callsPerMinuteRange": "Between 1 and 100000",
         "maxChannels": "Maximum of 10000",
         "invalidUsername": "Invalid username (2 to 64: letters, digits, dot, hyphen, underscore)",
@@ -63,6 +64,8 @@
         "addressesHint": "One per line or comma-separated. The whole list is replaced on save.",
         "maxInbound": "Inbound channels",
         "maxCps": "CPS",
+        "maxDailyMinutes": "Minutes per day",
+        "maxDailyMinutesHint": "Sublimit of the tenant cap. Empty: follows the tenant.",
         "maxCallsPerMinute": "Calls per minute",
         "maxCallsPerMinuteHint": "Empty: only a fraud alert. Set: refuses new calls above it until the minute turns.",
         "maxOutbound": "Outbound channels",

@@ -1,6 +1,6 @@
 // Tabela de tenants (presentacional): nome com link para o detalhe, domínio SIP, canais, plano, status e menu de ações.
 import { Link } from "@tanstack/react-router"
-import { Building2Icon, LockIcon, LockOpenIcon, UserRoundIcon, UsersIcon } from "lucide-react"
+import { Building2Icon, GaugeIcon, LockIcon, LockOpenIcon, UserRoundIcon, UsersIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { statusTones, ToneBadge } from "@/components/shared/badges/tone-badge"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
@@ -19,6 +19,7 @@ export function TenantsTable({
     onEdit,
     onDelete,
     onToggleStatus,
+    onReleaseUsage,
 }: TenantsTableProps) {
     const { t } = useTranslation("tenants")
     if (!loading && tenants.length === 0) {
@@ -92,6 +93,12 @@ export function TenantsTable({
                                         {tenant.status === "active" ? <LockIcon /> : <LockOpenIcon />}
                                         {tenant.status === "active" ? t("table.block") : t("table.unblock")}
                                     </DropdownMenuItem>
+                                    {tenant.maxDailyMinutes !== null ? (
+                                        <DropdownMenuItem onClick={() => onReleaseUsage(tenant)}>
+                                            <GaugeIcon />
+                                            {t("table.releaseUsage")}
+                                        </DropdownMenuItem>
+                                    ) : null}
                                 </RowActions>
                             </TableCell>
                         </TableRow>

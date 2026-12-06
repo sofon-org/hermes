@@ -143,6 +143,14 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
                                 placeholder={t("form.tenantDefault")}
                                 description={t("form.maxCallsPerMinuteHint")}
                             />
+                            <FormTextField
+                                control={control}
+                                name="maxDailyMinutes"
+                                label={t("form.maxDailyMinutes")}
+                                inputMode="numeric"
+                                placeholder={t("form.tenantDefault")}
+                                description={t("form.maxDailyMinutesHint")}
+                            />
                         </div>
                     ) : null}
                     <FormSelectField

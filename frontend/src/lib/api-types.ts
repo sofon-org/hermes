@@ -1538,6 +1538,7 @@ export interface paths {
                                 maxOutbound: number;
                                 maxCps: number;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 routePlanId: string;
                                 allowInternational: boolean;
                                 blockedPrefixes: string[];
@@ -1635,6 +1636,8 @@ export interface paths {
                         maxCps?: number;
                         /** @default null */
                         maxCallsPerMinute?: number | null;
+                        /** @default null */
+                        maxDailyMinutes?: number | null;
                         routePlanId: string;
                         /** @default America/Sao_Paulo */
                         timezone?: string;
@@ -1670,6 +1673,7 @@ export interface paths {
                                 maxOutbound: number;
                                 maxCps: number;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 routePlanId: string;
                                 allowInternational: boolean;
                                 blockedPrefixes: string[];
@@ -1824,6 +1828,7 @@ export interface paths {
                                 maxOutbound: number;
                                 maxCps: number;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 routePlanId: string;
                                 allowInternational: boolean;
                                 blockedPrefixes: string[];
@@ -2040,6 +2045,7 @@ export interface paths {
                         maxOutbound?: number;
                         maxCps?: number;
                         maxCallsPerMinute?: number | null;
+                        maxDailyMinutes?: number | null;
                         routePlanId?: string;
                         timezone?: string;
                         allowInternational?: boolean;
@@ -2074,6 +2080,7 @@ export interface paths {
                                 maxOutbound: number;
                                 maxCps: number;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 routePlanId: string;
                                 allowInternational: boolean;
                                 blockedPrefixes: string[];
@@ -2182,6 +2189,293 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/usage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consumo de minutos de saída hoje (dia local do tenant) e teto de cada conta */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            message: string;
+                            day: string;
+                            tenant: {
+                                usedSeconds: number;
+                                capMinutes: number | null;
+                            };
+                            accounts: {
+                                usedSeconds: number;
+                                capMinutes: number | null;
+                                sipAccountId: string;
+                                username: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                            errors?: {
+                                path: string;
+                                code: string;
+                                message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/usage/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Libera o teto de hoje: zera o consumo do tenant ou de uma conta */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        sipAccountId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                            errors?: {
+                                path: string;
+                                code: string;
+                                message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/sip-accounts/": {
         parameters: {
             query?: never;
@@ -2230,6 +2524,7 @@ export interface paths {
                                 maxOutbound: number | null;
                                 maxCps: number | null;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -2336,6 +2631,8 @@ export interface paths {
                         /** @default null */
                         maxCallsPerMinute?: number | null;
                         /** @default null */
+                        maxDailyMinutes?: number | null;
+                        /** @default null */
                         callerIdDidId?: string | null;
                         /** @default false */
                         allowExternalCallerId?: boolean;
@@ -2373,6 +2670,7 @@ export interface paths {
                                 maxOutbound: number | null;
                                 maxCps: number | null;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -2531,6 +2829,7 @@ export interface paths {
                                 maxOutbound: number | null;
                                 maxCps: number | null;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -2750,6 +3049,7 @@ export interface paths {
                         maxOutbound?: number | null;
                         maxCps?: number | null;
                         maxCallsPerMinute?: number | null;
+                        maxDailyMinutes?: number | null;
                         callerIdDidId?: string | null;
                         allowExternalCallerId?: boolean;
                         routePlanId?: string | null;
@@ -2786,6 +3086,7 @@ export interface paths {
                                 maxOutbound: number | null;
                                 maxCps: number | null;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -2941,6 +3242,7 @@ export interface paths {
                                 maxOutbound: number | null;
                                 maxCps: number | null;
                                 maxCallsPerMinute: number | null;
+                                maxDailyMinutes: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;

@@ -33,6 +33,7 @@ function TenantsPage() {
     const [editing, setEditing] = useState<Tenant | null>(null)
     const [deleting, setDeleting] = useState<Tenant | null>(null)
     const [blocking, setBlocking] = useState<Tenant | null>(null)
+    const [releasing, setReleasing] = useState<Tenant | null>(null)
 
     return (
         <>
@@ -59,6 +60,7 @@ function TenantsPage() {
                 routePlanLabels={plans.labels}
                 onEdit={setEditing}
                 onDelete={setDeleting}
+                onReleaseUsage={setReleasing}
                 // desbloquear volta o serviço e vai direto; bloquear derruba as chamadas novas e pede confirmação
                 onToggleStatus={(tenant) =>
                     tenant.status === "active" ? setBlocking(tenant) : tenants.changeTenantStatus(tenant.id, "active")
@@ -90,6 +92,14 @@ function TenantsPage() {
                 onConfirm={() =>
                     blocking ? tenants.changeTenantStatus(blocking.id, "blocked") : Promise.resolve(false)
                 }
+            />
+            <ConfirmDeleteDialog
+                open={releasing !== null}
+                onOpenChange={(open) => !open && setReleasing(null)}
+                title={t("list.releaseTitle")}
+                description={t("list.releaseDescription", { name: releasing?.name ?? t("list.blockFallbackName") })}
+                confirmLabel={t("list.releaseConfirm")}
+                onConfirm={() => (releasing ? tenants.releaseUsage(releasing.id) : Promise.resolve(false))}
             />
             <DeleteTenantDialog
                 tenant={deleting}

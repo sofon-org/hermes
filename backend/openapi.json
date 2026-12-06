@@ -3859,6 +3859,10 @@
                             "nullable": true,
                             "type": "number"
                           },
+                          "maxDailyMinutes": {
+                            "nullable": true,
+                            "type": "number"
+                          },
                           "routePlanId": {
                             "type": "string"
                           },
@@ -3896,6 +3900,7 @@
                           "maxOutbound",
                           "maxCps",
                           "maxCallsPerMinute",
+                          "maxDailyMinutes",
                           "routePlanId",
                           "allowInternational",
                           "blockedPrefixes",
@@ -4149,6 +4154,13 @@
                     "minimum": 1,
                     "maximum": 100000
                   },
+                  "maxDailyMinutes": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
                   "routePlanId": {
                     "type": "string",
                     "minLength": 1,
@@ -4256,6 +4268,10 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "routePlanId": {
                           "type": "string"
                         },
@@ -4293,6 +4309,7 @@
                         "maxOutbound",
                         "maxCps",
                         "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "routePlanId",
                         "allowInternational",
                         "blockedPrefixes",
@@ -4652,6 +4669,10 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "routePlanId": {
                           "type": "string"
                         },
@@ -4689,6 +4710,7 @@
                         "maxOutbound",
                         "maxCps",
                         "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "routePlanId",
                         "allowInternational",
                         "blockedPrefixes",
@@ -4926,6 +4948,12 @@
                     "minimum": 1,
                     "maximum": 100000
                   },
+                  "maxDailyMinutes": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
                   "routePlanId": {
                     "type": "string",
                     "minLength": 1,
@@ -5042,6 +5070,10 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "routePlanId": {
                           "type": "string"
                         },
@@ -5079,6 +5111,7 @@
                         "maxOutbound",
                         "maxCps",
                         "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "routePlanId",
                         "allowInternational",
                         "blockedPrefixes",
@@ -5656,6 +5689,683 @@
         }
       }
     },
+    "/api/v1/tenants/{tenantId}/usage/": {
+      "get": {
+        "summary": "Consumo de minutos de saída hoje (dia local do tenant) e teto de cada conta",
+        "tags": [
+          "Usage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "tenantId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "tenant": {
+                      "type": "object",
+                      "properties": {
+                        "usedSeconds": {
+                          "type": "number"
+                        },
+                        "capMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "usedSeconds",
+                        "capMinutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "usedSeconds": {
+                            "type": "number"
+                          },
+                          "capMinutes": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "sipAccountId": {
+                            "type": "string"
+                          },
+                          "username": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "usedSeconds",
+                          "capMinutes",
+                          "sipAccountId",
+                          "username"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "day",
+                    "tenant",
+                    "accounts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "params": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/usage/release": {
+      "post": {
+        "summary": "Libera o teto de hoje: zera o consumo do tenant ou de uma conta",
+        "tags": [
+          "Usage"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sipAccountId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "tenantId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "params": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tenants/{tenantId}/sip-accounts/": {
       "get": {
         "summary": "Lista as contas SIP do tenant",
@@ -5789,6 +6499,10 @@
                             "nullable": true,
                             "type": "number"
                           },
+                          "maxDailyMinutes": {
+                            "nullable": true,
+                            "type": "number"
+                          },
                           "callerIdDidId": {
                             "nullable": true,
                             "type": "string"
@@ -5835,6 +6549,7 @@
                           "maxOutbound",
                           "maxCps",
                           "maxCallsPerMinute",
+                          "maxDailyMinutes",
                           "callerIdDidId",
                           "allowExternalCallerId",
                           "routePlanId",
@@ -6093,6 +6808,13 @@
                     "minimum": 1,
                     "maximum": 100000
                   },
+                  "maxDailyMinutes": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
                   "callerIdDidId": {
                     "default": null,
                     "nullable": true,
@@ -6235,6 +6957,10 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "callerIdDidId": {
                           "nullable": true,
                           "type": "string"
@@ -6281,6 +7007,7 @@
                         "maxOutbound",
                         "maxCps",
                         "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
@@ -6660,6 +7387,10 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "callerIdDidId": {
                           "nullable": true,
                           "type": "string"
@@ -6706,6 +7437,7 @@
                         "maxOutbound",
                         "maxCps",
                         "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
@@ -6942,6 +7674,12 @@
                     "minimum": 1,
                     "maximum": 100000
                   },
+                  "maxDailyMinutes": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
                   "callerIdDidId": {
                     "nullable": true,
                     "type": "string",
@@ -7093,6 +7831,10 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "callerIdDidId": {
                           "nullable": true,
                           "type": "string"
@@ -7139,6 +7881,7 @@
                         "maxOutbound",
                         "maxCps",
                         "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
@@ -7825,6 +8568,10 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "callerIdDidId": {
                           "nullable": true,
                           "type": "string"
@@ -7871,6 +8618,7 @@
                         "maxOutbound",
                         "maxCps",
                         "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",

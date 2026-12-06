@@ -116,6 +116,7 @@
         "channels_over_tenant": "Sublimite de canais maior que o limite do tenant",
         "cps_over_tenant": "Sublimite de CPS maior que o CPS do tenant",
         "calls_per_minute_over_tenant": "Sublimite de chamadas por minuto maior que o limite do tenant",
+        "daily_minutes_over_tenant": "Sublimite de minutos por dia maior que o teto do tenant",
         "default_did_not_found": "DID padrão não encontrado neste tenant",
         "password_reset_required": "Use o reset de senha para passar a conta para digest",
         "ip_required": "Autenticação por IP exige ao menos um endereço",

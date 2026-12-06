@@ -40,6 +40,8 @@ export const tenants = pgTable(
         // ADR-0026: CPS do tenant (soma das contas) e limite de chamadas por minuto (nulo = só alerta de fraude)
         maxCps: integer('max_cps').notNull().default(10),
         maxCallsPerMinute: integer('max_calls_per_minute'),
+        // teto de minutos de saída por dia no fuso do tenant (nulo = sem teto)
+        maxDailyMinutes: integer('max_daily_minutes'),
         // ADR-0025: chave de internacional (desligada por padrão) e prefixos E.164 extras que o tenant não disca
         allowInternational: boolean('allow_international').notNull().default(false),
         blockedPrefixes: text('blocked_prefixes').array().notNull().default(sql`'{}'`),
@@ -53,6 +55,7 @@ export const tenants = pgTable(
     },
     (table) => [
         index('tenants_route_plan_id_idx').on(table.routePlanId),
+        check('tenants_daily_minutes_positive', sql`${table.maxDailyMinutes} is null or ${table.maxDailyMinutes} > 0`),
         check('tenants_cps_positive', sql`${table.maxCps} > 0`),
         check(
             'tenants_calls_per_minute_positive',
