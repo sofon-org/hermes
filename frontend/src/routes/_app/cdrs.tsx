@@ -70,9 +70,11 @@ function CdrsPage() {
             />
             {cdrs.rangeError ? null : (
                 <>
-                    <div className="mb-4">
-                        <CallsChartCard series={timeseries.series} loading={timeseries.loading} />
-                    </div>
+                    {!cdrs.loading && cdrs.cdrs.length === 0 ? null : (
+                        <div className="mb-4">
+                            <CallsChartCard series={timeseries.series} loading={timeseries.loading} />
+                        </div>
+                    )}
                     <div className={cn("transition-opacity", cdrs.fetching && "opacity-60")}>
                         <CdrsTable
                             cdrs={cdrs.cdrs}

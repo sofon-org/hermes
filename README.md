@@ -1,4 +1,18 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="landing/public/logo-dark.png">
+    <img alt="Hermes" src="landing/public/logo-light.png" height="72">
+  </picture>
+</p>
+
 # Hermes
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-000?logo=bun&logoColor=white)
+![React](https://img.shields.io/badge/React_19-149ECA?logo=react&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_18-4169E1?logo=postgresql&logoColor=white)
+![Kamailio](https://img.shields.io/badge/Kamailio_6-SIP-orange)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
 Plataforma de SIP trunking para empresas clientes de um provedor. Alternativa ao MagnusBilling, sem Asterisk: Kamailio roteia a sinalização, RTPengine repassa a mídia e uma API com painel web cuida de cadastro, rotas, tarifas, CDR e monitoramento.
 
@@ -9,6 +23,26 @@ Plataforma de SIP trunking para empresas clientes de um provedor. Alternativa ao
 - CDR com fila durável (Kamailio publica no RabbitMQ, o worker grava), exportação em CSV, Excel e PDF, fuso por empresa.
 - Monitoramento de troncos, ramais e infraestrutura, com aviso por webhook.
 - Backup e restauração cifrados, primeiro acesso guiado (`/setup`), portal da empresa em `/portal`.
+
+## Telas
+
+Capturas com dados de demonstração (as mesmas da landing, em `landing/public/screens/`). O painel tem tema escuro e claro e abre em inglês ou pt-BR.
+
+| | |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="landing/public/screens/painel-dark.jpg"><img alt="Painel com canais, ASR, ACD e chamadas por hora" src="landing/public/screens/painel-light.jpg"></picture><br>**Painel**: canais agora, ASR, ACD, minutos e chamadas por hora | <picture><source media="(prefers-color-scheme: dark)" srcset="landing/public/screens/chamadas-dark.jpg"><img alt="Chamadas (CDR) com filtros e detalhe" src="landing/public/screens/chamadas-light.jpg"></picture><br>**Chamadas (CDR)**: busca, filtros, exportação e custo estimado |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="landing/public/screens/empresas-dark.jpg"><img alt="Lista de empresas (tenants)" src="landing/public/screens/empresas-light.jpg"></picture><br>**Empresas (tenants)**: domínio SIP, plano e limite de canais | <picture><source media="(prefers-color-scheme: dark)" srcset="landing/public/screens/contas-dark.jpg"><img alt="Contas SIP de uma empresa" src="landing/public/screens/contas-light.jpg"></picture><br>**Contas SIP**: ramais por empresa, com senha mostrada uma vez |
+
+## Linguagens e stack
+
+| Camada | Tecnologia |
+|---|---|
+| API e worker | TypeScript em Bun, Fastify 5, Drizzle, Zod 4, Scalar (OpenAPI) |
+| Painel e landing | TypeScript e React 19, Vite, TanStack Router e Query, Tailwind v4, shadcn/ui, i18next (en e pt-BR) |
+| Dados | PostgreSQL 18 (SQL de migrations e das views `kam_*`), Redis 8, RabbitMQ 4 |
+| SIP e mídia | Kamailio 6 (script `kamailio.cfg`), RTPengine |
+| Testes e carga | Bun test, Vitest, Shell e sipp (cenários XML) |
+| Entrega | Docker Compose, Dokploy, GitHub Actions |
 
 ## Estrutura
 
@@ -67,6 +101,12 @@ Resultados medidos num Mac (Apple M4) com o Docker limitado a 2 vCPUs e 2 GB de 
 A suíte completa (`scripts/load-suite.sh`) cobre rampa até 300/s (4500 canais), failover, áudio G.711, RabbitMQ pausado e parado no meio da carga e soak de 5 minutos: um CDR por chamada completa em todos, sem vazamento de memória, mídia com áudio custando muito mais CPU que sinalização, e o risco de chamada sem áudio quando o RTPengine fica sem portas. A carga de 100/s achou um bug do `CDR_DRAIN` que perdia CDRs (corrigido com `max_while_loops`). Detalhes, ambiente e método em [docs/performance-medicoes.md](docs/performance-medicoes.md).
 
 Carga com um IP e uma conta exige CPS e pike altos no Kamailio (`KAMAILIO_MAX_CPS`, `KAMAILIO_PIKE_DENSITY`); veja o cabeçalho de `scripts/load-test.sh`. 
+
+## Versão e releases
+
+O painel mostra a versão instalada no rodapé do menu (só para a equipe) e avisa quando a `main` tem versão maior (`GET /system/version`, repositório definido em `GITHUB_REPO`). A atualização em si é o redeploy do Dokploy.
+
+A release sai sozinha no merge na `main` ([.github/workflows/release.yml](.github/workflows/release.yml)): lê os commits convencionais desde a última tag (`feat` sobe o minor, `fix`, `perf` e `ui` sobem o patch, `!` ou `BREAKING CHANGE` sobe o major), sobe o `version` do backend e do frontend, cria a tag `vX.Y.Z` e a release com as notas agrupadas. Só `docs`, `chore`, `test` ou `ci` não geram versão. Também dá para disparar à mão em Actions, escolhendo o bump.
 
 ## Produção
 

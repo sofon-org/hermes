@@ -5,6 +5,7 @@ import { logger } from '../../lib/logging/logger'
 import { exportBodySchema, MIN_BACKUP_PASSWORD, updateSettingsSchema } from './schemas/system.schema'
 import * as SystemBackup from './system.backup'
 import * as SystemSettings from './system.settings'
+import * as SystemVersion from './system.version'
 
 export const status = withErrorHandling(async (_req, reply) =>
     reply.send({ success: true, message: 'System status', status: await SystemBackup.getStatus() }),
@@ -48,4 +49,8 @@ export const updateSettings = withErrorHandling(async (req, reply) =>
         message: 'Settings updated',
         settings: await SystemSettings.updateSettings(updateSettingsSchema.parse(req.body)),
     }),
+)
+
+export const getVersion = withErrorHandling(async (_req, reply) =>
+    reply.send({ success: true, message: 'System version', version: await SystemVersion.getVersionInfo() }),
 )

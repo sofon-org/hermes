@@ -57,6 +57,7 @@ function DashboardPage() {
                 description={t("page.description")}
                 actions={<SummaryPeriodSelect period={metrics.period} onPeriodChange={metrics.setPeriod} />}
             />
+            {setupDone ? null : <SetupChecklist steps={setup.steps} loading={setup.loading} />}
             <AttentionBanner issues={issues} ready={!metrics.loading && !recent.loading} />
             <MetricsStrip
                 channels={channels.channels}
@@ -67,14 +68,14 @@ function DashboardPage() {
                 <CallsChartCard series={timeseries.series} loading={timeseries.loading} />
                 <TopTenantsChartCard tenants={topTenants.tenants} loading={topTenants.loading} />
             </div>
-            <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-                <RecentCalls calls={recent.calls} loading={recent.loading} onSelect={setSelected} />
-                {setupDone ? (
+            {setupDone ? (
+                <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+                    <RecentCalls calls={recent.calls} loading={recent.loading} onSelect={setSelected} />
                     <OperatorsPanel operators={operators.operators} loading={operators.loading} />
-                ) : (
-                    <SetupChecklist steps={setup.steps} loading={setup.loading} />
-                )}
-            </div>
+                </div>
+            ) : (
+                <RecentCalls calls={recent.calls} loading={recent.loading} onSelect={setSelected} />
+            )}
             <SummaryTables summary={metrics.summary} loading={metrics.loading} />
             <CdrDetailSheet
                 cdr={selected}

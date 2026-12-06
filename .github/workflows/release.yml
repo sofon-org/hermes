@@ -1,0 +1,183 @@
+# Release no merge na main (copiado do crm-callcenter): calcula o bump pelos commits convencionais, sobe o version do backend e do
+# frontend (o painel compara o backend/package.json da main com o da imagem instalada, GET /system/version), cria a tag e a release.
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version bump type (forces it, skips the commit analysis)'
+        required: false
+        type: choice
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+        default: auto
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # o commit de versão que a própria action empurra não gera outra release
+    if: ${{ github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(release)') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Ensure running on main
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Release can only run from the main branch (current: ${GITHUB_REF})"
+            exit 1
+          fi
+
+      - name: Determine bump
+        id: bump
+        run: |
+          MANUAL_BUMP="${{ inputs.bump }}"
+
+          if [ -n "$MANUAL_BUMP" ] && [ "$MANUAL_BUMP" != "auto" ]; then
+            echo "Bump forced manually: ${MANUAL_BUMP}"
+            echo "type=${MANUAL_BUMP}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          LAST_TAG=$(git tag -l 'v*.*.*' --sort=-v:refname | head -n1)
+          if [ -z "$LAST_TAG" ]; then
+            RANGE="HEAD"
+          else
+            RANGE="${LAST_TAG}..HEAD"
+          fi
+
+          BUMP="none"
+          # \x1f separates subject/body inside one commit, \x1e separates commits from each other.
+          # Reading by \x1e (not line by line) keeps a multi-line body (bullets) from misaligning the
+          # next commits (real bug: a "%s%x00%b%x00" read line by line as SUBJECT/BODY pairs broke as
+          # soon as a commit in the range had a body with more than 1 line - each extra bullet became
+          # a phantom "SUBJECT"/"BODY", pushing the real subject of the following commits out of the
+          # read and making the whole range fall to "none" even with a real fix/feat inside - this is
+          # what happened on the merges of PRs #23/#24).
+          while IFS= read -r -d $'\x1e' RECORD; do
+            # tformat: ends EACH entry with \n (terminator semantics, unlike format:) - that \n
+            # is left as the 1st char of the next RECORD read right after the previous \x1e
+            RECORD="${RECORD#$'\n'}"
+            [ -z "$RECORD" ] && continue
+            SUBJECT="${RECORD%%$'\x1f'*}"
+            BODY="${RECORD#*$'\x1f'}"
+            [ -z "$SUBJECT" ] && continue
+
+            # BREAKING CHANGE: in the footer, or "!" right before the ":" of the header (e.g. feat(front)!:)
+            if echo "$BODY" | grep -q "BREAKING CHANGE:" || echo "$SUBJECT" | grep -qE '^[a-z]+(\([a-z0-9-]+\))?!:'; then
+              BUMP="major"
+              continue
+            fi
+
+            if [ "$BUMP" = "major" ]; then continue; fi
+
+            if echo "$SUBJECT" | grep -qE '^feat(\([a-z0-9-]+\))?:'; then
+              [ "$BUMP" != "minor" ] && BUMP="minor"
+            elif echo "$SUBJECT" | grep -qE '^(fix|perf|ui)(\([a-z0-9-]+\))?:'; then
+              [ "$BUMP" = "none" ] && BUMP="patch"
+            fi
+          done < <(git log "$RANGE" --pretty=tformat:'%s%x1f%b%x1e')
+
+          echo "Bump computed from ${RANGE}: ${BUMP}"
+          echo "type=${BUMP}" >> "$GITHUB_OUTPUT"
+
+      - name: Compute next version
+        if: steps.bump.outputs.type != 'none'
+        id: version
+        run: |
+          LAST_TAG=$(git tag -l 'v*.*.*' --sort=-v:refname | head -n1)
+          if [ -z "$LAST_TAG" ]; then
+            LAST_TAG="v0.0.0"
+          fi
+
+          VERSION="${LAST_TAG#v}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+
+          case "${{ steps.bump.outputs.type }}" in
+            major)
+              MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0
+              ;;
+            minor)
+              MINOR=$((MINOR + 1)); PATCH=0
+              ;;
+            patch)
+              PATCH=$((PATCH + 1))
+              ;;
+          esac
+
+          NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
+          echo "Last tag: ${LAST_TAG} -> New tag: ${NEW_TAG}"
+          echo "tag=${NEW_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Bump package versions and create tag
+        if: steps.bump.outputs.type != 'none'
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          for pkg in backend/package.json frontend/package.json; do
+            sed -i -E '0,/"version": *"[^"]*"/s//"version": "'"${TAG#v}"'"/' "$pkg"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(release): ${TAG}"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin HEAD:main "$TAG"
+
+      - name: Create GitHub release
+        if: steps.bump.outputs.type != 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          PREV=$(git describe --tags --abbrev=0 --match 'v*.*.*' "${TAG}^" 2>/dev/null || true)
+          if [ -n "$PREV" ]; then RANGE="${PREV}..${TAG}"; else RANGE="${TAG}"; fi
+
+          # Notes per commit (with the commit id linked), grouped by conventional commit type.
+          # Squash merge: the bullets of the commit body become sub-items.
+          NOTES=notes.md
+          : > "$NOTES"
+          section() {
+            local title="$1" regex="$2" out="" RECORD HASH SUBJECT BODY LINE
+            while IFS= read -r -d $'\x1e' RECORD; do
+              RECORD="${RECORD#$'\n'}"
+              HASH="${RECORD%%$'\x1f'*}"
+              RECORD="${RECORD#*$'\x1f'}"
+              SUBJECT="${RECORD%%$'\x1f'*}"
+              BODY="${RECORD#*$'\x1f'}"
+              [[ "$SUBJECT" =~ $regex ]] || continue
+              # short commit id linked to /commit/<sha> (where the change landed)
+              out+="- ${SUBJECT#*: } ([\`${HASH:0:7}\`](https://github.com/${{ github.repository }}/commit/${HASH}))"$'\n'
+              while IFS= read -r LINE; do
+                [[ "$LINE" =~ ^[-*]\  ]] && out+="  ${LINE}"$'\n'
+              done <<< "$BODY"
+            done < <(git log "$RANGE" --no-merges --invert-grep --grep='^chore(release)' --pretty=tformat:'%H%x1f%s%x1f%b%x1e')
+            [ -n "$out" ] && printf '## %s\n\n%s\n' "$title" "$out" >> "$NOTES"
+            return 0
+          }
+          section "Features" '^feat(\([a-z0-9-]+\))?!?:'
+          section "Bug Fixes" '^fix(\([a-z0-9-]+\))?!?:'
+          section "Performance and UI" '^(perf|ui)(\([a-z0-9-]+\))?!?:'
+          section "Refactoring" '^refactor(\([a-z0-9-]+\))?!?:'
+          section "Documentation" '^docs(\([a-z0-9-]+\))?!?:'
+          section "Other" '^(chore|ci|build|test|style)(\([a-z0-9-]+\))?!?:'
+
+          if [ -n "$PREV" ]; then
+            echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/${PREV}...${TAG}" >> "$NOTES"
+          fi
+
+          gh release create "$TAG" --title "$TAG" --notes-file "$NOTES"
+
+      - name: No relevant commit for a release
+        if: steps.bump.outputs.type == 'none'
+        run: echo "No feat/fix/perf/ui/BREAKING CHANGE commit since the last tag - release skipped."

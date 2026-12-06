@@ -89,7 +89,10 @@
     },
     "sidebar": {
         "logout": "Sign out",
-        "tagline": "SIP trunking"
+        "tagline": "SIP trunking",
+        "version": "Version {{version}}",
+        "update": "New version {{version}} available",
+        "updateHint": "The server updates itself automatically."
     },
     "palette": {
         "title": "Search",

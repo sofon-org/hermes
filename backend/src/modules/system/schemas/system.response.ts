@@ -24,3 +24,15 @@ export const SettingsResponse = z.object({
         defaultRoutePlanId: z.string().nullable(),
     }),
 })
+
+export const VersionResponse = z.object({
+    success: z.literal(true),
+    message: z.string(),
+    version: z.object({
+        // version do package.json da imagem em execução
+        current: z.string(),
+        // version da main no GitHub; nulo se a consulta falhou (o painel só não mostra o aviso)
+        latest: z.string().nullable(),
+        updateAvailable: z.boolean(),
+    }),
+})

@@ -19,6 +19,7 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useAuth } from "@/hooks/use-auth"
+import { useSystemVersion } from "@/hooks/use-system-version"
 import { isNavActive, navGroups, portalNavGroups } from "@/lib/nav"
 
 const initials = (name: string) =>
@@ -32,6 +33,7 @@ const initials = (name: string) =>
 export function AppSidebar() {
     const { t } = useTranslation("nav")
     const { user, logout, isSuperAdmin, isTenantAdmin } = useAuth()
+    const version = useSystemVersion(isSuperAdmin)
     const groups = isSuperAdmin ? navGroups : portalNavGroups(isTenantAdmin)
     const { pathname } = useLocation()
     const navigate = useNavigate()
@@ -44,13 +46,16 @@ export function AppSidebar() {
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
-                <div className="flex items-center gap-2.5 px-1.5 py-1">
+                <Link
+                    to={isSuperAdmin ? "/" : "/portal"}
+                    className="hover:bg-sidebar-accent flex items-center gap-2.5 rounded-lg px-1.5 py-1 transition-colors"
+                >
                     <BrandMark />
                     <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
                         <p className="truncate text-[13px] font-semibold">Hermes</p>
                         <p className="text-muted-foreground truncate text-[11px]">{t("sidebar.tagline")}</p>
                     </div>
-                </div>
+                </Link>
             </SidebarHeader>
             <SidebarContent>
                 {groups.map((group) => (
@@ -76,6 +81,20 @@ export function AppSidebar() {
                 ))}
             </SidebarContent>
             <SidebarFooter>
+                {version ? (
+                    <p
+                        className="text-muted-foreground px-2 text-[11px] group-data-[collapsible=icon]:hidden"
+                        title={version.updateAvailable ? t("sidebar.updateHint") : undefined}
+                    >
+                        {version.updateAvailable && version.latest ? (
+                            <span className="text-primary font-medium">
+                                {t("sidebar.update", { version: version.latest })}
+                            </span>
+                        ) : (
+                            t("sidebar.version", { version: version.current })
+                        )}
+                    </p>
+                ) : null}
                 <div className="flex items-center gap-2 rounded-xl p-1">
                     <Avatar size="sm">
                         <AvatarFallback>{initials(user?.name ?? "?")}</AvatarFallback>

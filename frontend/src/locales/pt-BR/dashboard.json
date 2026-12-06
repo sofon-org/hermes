@@ -62,6 +62,7 @@
     },
     "setup": {
         "title": "Montar um cliente",
+        "start": "Começar",
         "progress": "{{done}} de {{total}}",
         "error": "Não foi possível montar o checklist agora.",
         "allDone": "Tudo configurado. Falta só a primeira chamada de teste.",

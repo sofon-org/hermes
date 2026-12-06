@@ -38,6 +38,8 @@ API e worker do Hermes. Arquitetura copiada do `crm-callcenter/backend` (mesmos 
 
 - **Primeiro acesso (ADR-0021):** `modules/bootstrap` (`GET /bootstrap/status`, `POST /bootstrap`, públicos e com rate limit) cria super_admin, plano de rotas vazio e `system_settings` (`sip_base_domain`, `default_route_plan_id`) numa transação com `pg_advisory_xact_lock`; com algum usuário responde 404. Em produção exige o header `x-bootstrap-token` (`BOOTSTRAP_TOKEN`). `GET` e `PATCH /system/settings` (super_admin) leem e alteram.
 
+- **Versão (`GET /system/version`, super_admin):** `system.version.ts` devolve o `version` do `package.json` da imagem e o da `main` no GitHub (`GITHUB_REPO`, repo público, sem token; cache Redis 1 h, falha 5 min). `updateAvailable` quando a da main é maior. Para sinalizar versão nova: suba o `version` do `backend/package.json` no commit da release.
+
 ## Segredos
 
 - Senha de usuário: argon2id. Gerada pela API e devolvida **uma vez** (criar e reset), nunca escolhida por quem administra.

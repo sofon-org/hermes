@@ -27,7 +27,8 @@ function ScrollArea({
         data-slot="scroll-area-viewport"
         className="size-full rounded-[inherit] outline-none"
       >
-        {children}
+        {/* Content observa a altura do conteúdo: sem ele a barra não recalcula quando a tela encolhe. minWidth 0 desfaz o fit-content padrão, que alargaria a área com texto longo */}
+        <ScrollAreaPrimitive.Content style={{ minWidth: 0 }}>{children}</ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
       <ScrollAreaPrimitive.Corner />
