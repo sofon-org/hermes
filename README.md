@@ -16,6 +16,10 @@
 
 Plataforma de SIP trunking para empresas clientes de um provedor. Alternativa ao MagnusBilling, sem Asterisk: Kamailio roteia a sinalização, RTPengine repassa a mídia e uma API com painel web cuida de cadastro, rotas, tarifas, CDR e monitoramento.
 
+<p align="center">
+  <img alt="Tela de login do Hermes" src="docs/screens/login.jpg">
+</p>
+
 ## O que faz
 
 - Multiempresa (tenants), cada uma com domínio SIP próprio, contas SIP (usuário e senha ou IP), DIDs em estoque e limite de canais.
