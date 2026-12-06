@@ -1,6 +1,6 @@
 # hermes
 
-Plataforma de SIP trunking para empresas clientes de um provedor (alternativa ao MagnusBilling, sem Asterisk). Glossário em `CONTEXT.md`, decisões em `docs/adr/`, plano por fases em `docs/plano-implementacao.md`.
+Softswitch SIP para provedores que atendem empresas clientes (SIP trunking), sem Asterisk. Glossário em `CONTEXT.md`, decisões em `docs/adr/`, plano por fases em `docs/plano-implementacao.md`.
 
 | Pasta | O que é | Doc |
 |---|---|---|

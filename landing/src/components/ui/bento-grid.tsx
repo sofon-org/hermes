@@ -1,8 +1,6 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from "react"
-import { ArrowRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 
 interface BentoGridProps extends ComponentPropsWithoutRef<"div"> {
   children: ReactNode
@@ -15,15 +13,13 @@ interface BentoCardProps extends ComponentPropsWithoutRef<"div"> {
   background: ReactNode
   Icon: React.ElementType
   description: string
-  href: string
-  cta: string
 }
 
 const BentoGrid = ({ children, className, ...props }: BentoGridProps) => {
   return (
     <div
       className={cn(
-        "grid w-full auto-rows-[20rem] grid-cols-3 gap-4",
+        "grid w-full auto-rows-auto grid-cols-3 gap-6",
         className
       )}
       {...props}
@@ -39,8 +35,6 @@ const BentoCard = ({
   background,
   Icon,
   description,
-  href,
-  cta,
   ...props
 }: BentoCardProps) => (
   <div
@@ -49,39 +43,23 @@ const BentoCard = ({
       "group relative col-span-3 flex flex-col justify-between overflow-hidden rounded-xl",
       // light styles
       "bg-card border border-border",
-      "transform-gpu transition-colors hover:border-primary/40",
+      "transform-gpu transition-[border-color,box-shadow] duration-300 hover:border-primary/50 hover:shadow-[0_0_40px_-12px] hover:shadow-primary/40",
       className
     )}
     {...props}
   >
     <div>{background}</div>
-    <div className="p-4">
-      <div className="pointer-events-none z-10 flex transform-gpu flex-col gap-1 transition-all duration-300 lg:group-hover:-translate-y-10">
-        <Icon className="h-12 w-12 origin-left transform-gpu text-primary transition-all duration-300 ease-in-out group-hover:scale-75" />
-        <h3 className="text-xl font-semibold text-foreground">
+    <div className="p-6">
+      <div className="pointer-events-none z-10 flex flex-col gap-1">
+        <Icon className="h-10 w-10 origin-left text-primary transition-transform duration-300 ease-out motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110" />
+        <h3 className="text-lg font-semibold text-foreground">
           {name}
         </h3>
-        <p className="max-w-lg text-muted-foreground">{description}</p>
-      </div>
-
-      <div
-        className={cn(
-          "pointer-events-none flex w-full translate-y-0 transform-gpu flex-row items-center transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 lg:hidden"
-        )}
-      >
-        <Button variant="link" size="sm" className="pointer-events-auto p-0" render={<a href={href} />} nativeButton={false}>{cta}<ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" /></Button>
+        <p className="max-w-lg text-sm text-muted-foreground">{description}</p>
       </div>
     </div>
 
-    <div
-      className={cn(
-        "pointer-events-none absolute bottom-0 hidden w-full translate-y-10 transform-gpu flex-row items-center p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 lg:flex"
-      )}
-    >
-      <Button variant="link" size="sm" className="pointer-events-auto p-0" render={<a href={href} />} nativeButton={false}>{cta}<ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" /></Button>
-    </div>
-
-    <div className="pointer-events-none absolute inset-0 transform-gpu transition-all duration-300 group-hover:bg-foreground/[0.03]" />
+    <div className="pointer-events-none absolute inset-0 transform-gpu transition-all duration-300 group-hover:bg-gradient-to-t group-hover:from-primary/[0.06] group-hover:to-transparent" />
   </div>
 )
 

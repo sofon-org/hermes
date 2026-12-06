@@ -1,9 +1,9 @@
 // Textos da landing em português. É a fonte do tipo `Content`: o inglês (`en.ts`) precisa ter as mesmas chaves.
 export const ptBR = {
     meta: {
-        title: "Hermes: SIP trunking para provedores",
+        title: "Hermes: softswitch SIP para provedores",
         description:
-            "Hermes é uma plataforma de SIP trunking para provedores: Kamailio e RTPengine com painel para empresas, rotas, tarifas, CDR e monitoramento.",
+            "Hermes é uma plataforma de softswitch SIP para provedores: Kamailio e RTPengine com painel para empresas, rotas, tarifas, CDR e monitoramento.",
     },
     nav: {
         aria: "Principal",
@@ -39,42 +39,35 @@ export const ptBR = {
                 name: "Multiempresa de verdade",
                 description:
                     "Cada empresa cliente é um tenant isolado, com domínio SIP próprio, contas SIP por senha ou IP, DIDs em estoque e limite de canais.",
-                cta: "Ver a arquitetura",
             },
             lcr: {
                 name: "Rotas com LCR por custo",
                 description:
                     "Prefixo para grupo de tronco, com failover em ordem e escolha pelo menor custo. Tarifa com mínimo e incremento.",
-                cta: "Ver a arquitetura",
             },
             cdr: {
                 name: "CDR que não se perde",
                 description:
                     "O Kamailio publica no RabbitMQ e o worker grava. Worker parado: o CDR espera na fila. Exporta CSV, Excel e PDF.",
-                cta: "Ver as medições",
             },
             monitoring: {
                 name: "Monitoramento com aviso",
                 description: "Troncos, ramais e infraestrutura vigiados, com aviso por webhook quando algo cai.",
-                cta: "Ver o diagnóstico",
             },
             portal: {
                 name: "Portal da empresa",
                 description:
                     "Cada empresa entra no próprio portal. O admin gerencia usuários, o user lê só o que foi atribuído a ele.",
-                cta: "Ver o painel",
             },
             backup: {
                 name: "Backup e primeiro acesso",
                 description:
                     "Backup e restauração cifrados. O primeiro acesso guiado cria o super_admin, o domínio base e o plano padrão.",
-                cta: "Ver o painel",
             },
             caller: {
                 name: "BINA aberta e fuso por empresa",
                 description:
                     "Identidade de origem em P-Asserted-Identity, Remote-Party-ID e From. CDR e exportação no fuso de cada empresa.",
-                cta: "Ver o diagnóstico",
             },
         },
     },
@@ -147,18 +140,37 @@ export const ptBR = {
         ],
     },
     performance: {
-        title: "Medido, não prometido",
-        lead: "Resultados de testes de carga com sipp, rodados no pior cenário que tínhamos à mão.",
+        title: "Aguenta a carga, e os números provam",
+        lead: "Testes de carga reais com sipp, no pior cenário que tínhamos à mão: um notebook, 2 vCPUs e o Kamailio emulado.",
         stats: [
-            { unit: "chamadas", text: "a 50 por segundo, pico de 1001 canais: 0 falhas e 3000 CDRs gravados." },
-            { unit: "canais", text: "na rampa até 300 chamadas por segundo, com um CDR por chamada completa." },
-            { unit: "ms", text: "para listar o CDR com 2 milhões de linhas. Antes, cerca de 300 ms." },
-            { unit: "views", text: "kam_* que o Kamailio consulta, todas respondendo em menos de 10 ms." },
+            {
+                unit: "chamadas sem falha",
+                text: "A 50 por segundo, com pico de 1001 canais abertos. Os 3000 CDRs foram gravados.",
+            },
+            {
+                unit: "canais simultâneos",
+                text: "Na rampa até 300 chamadas por segundo, com um CDR para cada chamada completa.",
+            },
+            {
+                unit: "ms para listar o CDR",
+                text: "Com 2 milhões de linhas na base. Antes, a mesma lista levava cerca de 300 ms.",
+            },
+            {
+                unit: "consultas do Kamailio",
+                text: "As 13 views que ele usa para rotear respondem em menos de 10 ms cada.",
+            },
         ],
         environment:
-            "Ambiente: Mac com Apple M4, Docker limitado a 2 vCPUs e 2 GB, Kamailio emulado (amd64 sobre ARM) e o gerador de carga na mesma máquina. Numa VPS Linux o Kamailio roda nativo e o limite deve subir, mas isso ainda não foi medido.",
+            "Tudo isso saiu de um Mac com Apple M4, Docker limitado a 2 vCPUs e 2 GB, Kamailio emulado e o gerador de carga na mesma máquina.",
     },
-    footer: { tagline: "Plataforma de SIP trunking para provedores." },
+    footer: {
+        tagline: "Softswitch SIP para provedores: roteia, tarifa e registra as chamadas das empresas clientes.",
+        ctaTitle: "Veja o Hermes funcionando",
+        repo: "Código no GitHub",
+        productTitle: "Produto",
+        stackTitle: "Tecnologia",
+        top: "Voltar ao topo",
+    },
 }
 
 export type Content = typeof ptBR

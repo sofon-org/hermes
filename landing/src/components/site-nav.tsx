@@ -19,14 +19,14 @@ export function SiteNav() {
                 aria-label={c.nav.aria}
                 className="border-border bg-background/70 mx-auto flex h-12 max-w-3xl items-center justify-between rounded-full border pr-2 pl-4 backdrop-blur-md"
             >
-                <a href="#topo" aria-label={c.nav.home}>
-                    <span className="inline-flex">
+                <a href="#topo" aria-label={c.nav.home} className="flex items-center">
+                    <span className="flex">
                         <img
                             src="/logo-light.png"
                             alt="Hermes"
                             width={1000}
                             height={267}
-                            className="h-7 w-auto dark:hidden"
+                            className="block h-7 w-auto dark:hidden"
                         />
                         <img
                             src="/logo-dark.png"
