@@ -3,9 +3,9 @@ import type { Content } from "./pt-BR"
 
 export const en: Content = {
     meta: {
-        title: "Hermes: SIP trunking for providers",
+        title: "Hermes: SIP softswitch for providers",
         description:
-            "Hermes is a SIP trunking platform for providers: Kamailio and RTPengine with a panel for companies, routes, rates, CDR and monitoring.",
+            "Hermes is a SIP softswitch for providers: Kamailio and RTPengine with a panel for companies, routes, rates, CDR and monitoring.",
     },
     nav: {
         aria: "Main",
@@ -13,7 +13,7 @@ export const en: Content = {
         links: { features: "Features", architecture: "Architecture", performance: "Performance", panel: "Panel" },
         cta: "See the panel",
         switchTo: "Switch the language to Portuguese",
-        switchLabel: "BR",
+        switchLabel: "EN",
     },
     hero: {
         title: "From company signup to the call, in one panel",
@@ -41,43 +41,36 @@ export const en: Content = {
                 name: "Truly multi-company",
                 description:
                     "Each customer company is an isolated tenant, with its own SIP domain, SIP accounts by password or IP, DIDs in stock and a channel limit.",
-                cta: "See the architecture",
             },
             lcr: {
                 name: "Cost-based LCR routing",
                 description:
                     "Prefix to trunk group, with ordered failover and lowest-cost selection. Rates with minimum and increment.",
-                cta: "See the architecture",
             },
             cdr: {
                 name: "A CDR that never gets lost",
                 description:
                     "Kamailio publishes to RabbitMQ and the worker writes it. Worker down: the CDR waits in the queue. Exports CSV, Excel and PDF.",
-                cta: "See the measurements",
             },
             monitoring: {
                 name: "Monitoring with alerts",
                 description:
                     "Trunks, extensions and infrastructure watched, with a webhook alert when something goes down.",
-                cta: "See the diagnosis",
             },
             portal: {
                 name: "Company portal",
                 description:
                     "Each company signs in to its own portal. The admin manages users, the user reads only what was assigned to them.",
-                cta: "See the panel",
             },
             backup: {
                 name: "Backup and first access",
                 description:
                     "Encrypted backup and restore. The guided first access creates the super_admin, the base domain and the default plan.",
-                cta: "See the panel",
             },
             caller: {
                 name: "Open caller ID and per-company time zone",
                 description:
                     "Origin identity in P-Asserted-Identity, Remote-Party-ID and From. CDR and exports in each company's time zone.",
-                cta: "See the diagnosis",
             },
         },
     },
@@ -150,16 +143,32 @@ export const en: Content = {
         ],
     },
     performance: {
-        title: "Measured, not promised",
-        lead: "Load test results with sipp, run on the worst scenario we had at hand.",
+        title: "Built for load, and the numbers show it",
+        lead: "Real load tests with sipp, on the worst setup we had at hand: a laptop, 2 vCPUs and an emulated Kamailio.",
         stats: [
-            { unit: "calls", text: "at 50 per second, peak of 1001 channels: 0 failures and 3000 CDRs written." },
-            { unit: "channels", text: "on the ramp up to 300 calls per second, with one CDR per completed call." },
-            { unit: "ms", text: "to list the CDR with 2 million rows. Before, about 300 ms." },
-            { unit: "views", text: "kam_* that Kamailio queries, all answering in under 10 ms." },
+            {
+                unit: "calls, no failures",
+                text: "At 50 per second, with a peak of 1001 open channels. All 3000 CDRs were written.",
+            },
+            {
+                unit: "concurrent channels",
+                text: "On the ramp up to 300 calls per second, with one CDR for every completed call.",
+            },
+            {
+                unit: "ms to list the CDR",
+                text: "With 2 million rows in the database. Before, the same list took about 300 ms.",
+            },
+            { unit: "Kamailio lookups", text: "The 13 views it uses to route calls each answer in under 10 ms." },
         ],
         environment:
-            "Environment: Mac with Apple M4, Docker limited to 2 vCPUs and 2 GB, emulated Kamailio (amd64 on ARM) and the load generator on the same machine. On a Linux VPS Kamailio runs natively and the limit should go up, but that has not been measured yet.",
+            "All of this came from a Mac with an Apple M4, Docker limited to 2 vCPUs and 2 GB, an emulated Kamailio and the load generator on the same machine.",
     },
-    footer: { tagline: "SIP trunking platform for providers." },
+    footer: {
+        tagline: "SIP softswitch for providers: routes, rates and records the calls of customer companies.",
+        ctaTitle: "See Hermes at work",
+        repo: "Source on GitHub",
+        productTitle: "Product",
+        stackTitle: "Technology",
+        top: "Back to top",
+    },
 }

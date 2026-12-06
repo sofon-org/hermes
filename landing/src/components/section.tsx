@@ -6,8 +6,8 @@ type SectionProps = { id: string; title: string; lead: string; children: ReactNo
 
 export function Section({ id, title, lead, children, className }: SectionProps) {
     return (
-        <section id={id} className={cn("mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-24", className)}>
-            <header className="mb-12 max-w-2xl">
+        <section id={id} className={cn("mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-14 sm:py-16", className)}>
+            <header className="mb-10 max-w-2xl">
                 <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
                 <p className="text-muted-foreground mt-4 text-base text-pretty">{lead}</p>
             </header>

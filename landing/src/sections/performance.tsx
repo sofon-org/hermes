@@ -13,12 +13,12 @@ export function Performance() {
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {c.performance.stats.map((stat, index) => (
                     <div key={stat.unit} className="border-border bg-card rounded-xl border p-6">
-                        <dt className="flex items-baseline gap-2">
+                        <dt className="flex flex-col gap-1">
                             <NumberTicker
                                 value={values[index] ?? 0}
-                                className="text-5xl font-semibold tracking-tight tabular-nums"
+                                className="text-primary text-5xl font-semibold tracking-tight tabular-nums"
                             />
-                            <span className="text-muted-foreground text-sm">{stat.unit}</span>
+                            <span className="text-foreground text-base font-medium">{stat.unit}</span>
                         </dt>
                         <dd className="text-muted-foreground mt-3 text-sm">{stat.text}</dd>
                     </div>

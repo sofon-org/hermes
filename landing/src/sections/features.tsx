@@ -19,7 +19,7 @@ const Pill = ({ children }: { children: ReactNode }) => (
 
 // Fundo de cada cartão: altura fixa, esmaecido embaixo para o texto respirar.
 const Visual = ({ children }: { children: ReactNode }) => (
-    <div className="flex h-36 flex-col justify-center gap-2 mask-[linear-gradient(to_bottom,black_65%,transparent)] px-4 pt-4">
+    <div className="flex h-32 flex-col justify-start gap-2 mask-[linear-gradient(to_bottom,black_65%,transparent)] px-6 pt-6">
         {children}
     </div>
 )
@@ -32,8 +32,6 @@ const buildCards = (c: Content["features"]) => [
         description: c.cards.multitenant.description,
         Icon: Building2,
         className: "lg:col-span-2",
-        href: "#arquitetura",
-        cta: c.cards.multitenant.cta,
         background: (
             <Visual>
                 {tenantDomains.map((name, index) => (
@@ -53,8 +51,6 @@ const buildCards = (c: Content["features"]) => [
         description: c.cards.lcr.description,
         Icon: Route,
         className: "lg:col-span-1",
-        href: "#arquitetura",
-        cta: c.cards.lcr.cta,
         background: (
             <Visual>
                 {[
@@ -78,17 +74,19 @@ const buildCards = (c: Content["features"]) => [
         description: c.cards.cdr.description,
         Icon: DatabaseZap,
         className: "lg:col-span-1",
-        href: "#desempenho",
-        cta: c.cards.cdr.cta,
         background: (
             <Visual>
-                <div className="flex flex-wrap items-center gap-2">
-                    {["Kamailio", "RabbitMQ", "Worker", "PostgreSQL"].map((step, index) => (
-                        <span key={step} className="flex items-center gap-2">
-                            <Pill>{step}</Pill>
-                            {index < 3 ? <span className="text-muted-foreground">→</span> : null}
-                        </span>
-                    ))}
+                {/* fluxo em serpentina (Kamailio, RabbitMQ, Worker, PostgreSQL) para caber no card estreito sem quebrar a linha */}
+                <div className="text-muted-foreground grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-x-2 gap-y-1">
+                    <Pill>Kamailio</Pill>
+                    <span aria-hidden>→</span>
+                    <Pill>RabbitMQ</Pill>
+                    <span />
+                    <span />
+                    <span aria-hidden>↓</span>
+                    <Pill>PostgreSQL</Pill>
+                    <span aria-hidden>←</span>
+                    <Pill>Worker</Pill>
                 </div>
             </Visual>
         ),
@@ -98,8 +96,6 @@ const buildCards = (c: Content["features"]) => [
         description: c.cards.monitoring.description,
         Icon: Activity,
         className: "lg:col-span-2",
-        href: "#diagnostico",
-        cta: c.cards.monitoring.cta,
         background: (
             <Visual>
                 {[
@@ -127,8 +123,6 @@ const buildCards = (c: Content["features"]) => [
         description: c.cards.portal.description,
         Icon: LayoutDashboard,
         className: "lg:col-span-1",
-        href: "#painel",
-        cta: c.cards.portal.cta,
         background: (
             <Visual>
                 <div className="flex gap-2">
@@ -144,8 +138,6 @@ const buildCards = (c: Content["features"]) => [
         description: c.cards.backup.description,
         Icon: ShieldCheck,
         className: "lg:col-span-1",
-        href: "#painel",
-        cta: c.cards.backup.cta,
         background: (
             <Visual>
                 <Mono className="border-border bg-background rounded-lg border px-3 py-2">GET /bootstrap/status</Mono>
@@ -158,8 +150,6 @@ const buildCards = (c: Content["features"]) => [
         description: c.cards.caller.description,
         Icon: PhoneCall,
         className: "lg:col-span-1",
-        href: "#diagnostico",
-        cta: c.cards.caller.cta,
         background: (
             <Visual>
                 {["P-Asserted-Identity", "Remote-Party-ID", "From"].map((header) => (
@@ -177,9 +167,9 @@ export function Features() {
     const cards = buildCards(c.features)
     return (
         <Section id="recursos" title={c.features.title} lead={c.features.lead}>
-            <BentoGrid className="auto-rows-auto lg:auto-rows-[22rem]">
+            <BentoGrid>
                 {cards.map((card) => (
-                    <BentoCard key={card.name} {...card} className={cn("col-span-3 min-h-80", card.className)} />
+                    <BentoCard key={card.name} {...card} className={cn("col-span-3", card.className)} />
                 ))}
             </BentoGrid>
         </Section>

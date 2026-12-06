@@ -15,7 +15,7 @@ export function Architecture() {
                     return (
                         <li
                             key={title}
-                            className="group border-border bg-card hover:border-primary/40 relative flex flex-col gap-3 rounded-xl border p-5 transition-all hover:-translate-y-0.5"
+                            className="group border-border bg-card hover:border-primary/40 relative flex flex-col gap-3 rounded-xl border p-5 transition-colors duration-300"
                         >
                             <div className="flex items-center justify-between">
                                 <span className="bg-primary/15 text-chart-1 flex size-10 items-center justify-center rounded-lg">
@@ -27,7 +27,12 @@ export function Architecture() {
                             <p className="text-chart-1 font-mono text-xs">{tech}</p>
                             <p className="text-muted-foreground text-sm">{text}</p>
                             {index < c.architecture.layers.length - 1 ? (
-                                <ArrowRight className="bg-background text-muted-foreground absolute top-1/2 -right-3.5 z-10 hidden size-4 -translate-y-1/2 rounded-full lg:block" />
+                                <span
+                                    aria-hidden
+                                    className="border-border bg-background text-primary absolute top-1/2 -right-[22px] z-10 hidden size-7 -translate-y-1/2 items-center justify-center rounded-full border transition-transform duration-300 group-hover:translate-x-0.5 lg:flex"
+                                >
+                                    <ArrowRight className="size-3.5" />
+                                </span>
                             ) : null}
                         </li>
                     )
