@@ -1,0 +1,61 @@
+# Release automática: a cada push na main (o merge da PR), lê os commits convencionais desde a última tag, sobe o version do
+# backend e do frontend, commita, cria a tag vX.Y.Z e a release no GitHub. O painel compara o version do backend/package.json
+# da main com o da imagem instalada (GET /system/version).
+# feat sobe o minor, fix/perf/refactor sobem o patch, "!" ou BREAKING CHANGE sobem o major (antes da 1.0, o minor).
+# Só docs, chore, test ou ci: não gera versão.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # o commit de versão que a própria action empurra não gera outra release
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release)') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calcula a versão
+        id: next
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          base=${last#v}
+          base=${base:-$(jq -r .version backend/package.json)}
+          range=${last:+$last..HEAD}
+          subjects=$(git log $range --format=%s)
+          bodies=$(git log $range --format=%b)
+          IFS=. read -r major minor patch <<<"$base"
+          if grep -qE '^[a-z]+(\(.+\))?!:' <<<"$subjects" || grep -q 'BREAKING CHANGE' <<<"$bodies"; then
+            if [ "$major" -eq 0 ]; then minor=$((minor + 1)); patch=0; else major=$((major + 1)); minor=0; patch=0; fi
+          elif grep -qE '^feat(\(.+\))?:' <<<"$subjects"; then
+            minor=$((minor + 1)); patch=0
+          elif grep -qE '^(fix|perf|refactor)(\(.+\))?:' <<<"$subjects"; then
+            patch=$((patch + 1))
+          else
+            echo "Nenhum commit que gere versão."
+            exit 0
+          fi
+          echo "version=$major.$minor.$patch" >> "$GITHUB_OUTPUT"
+
+      - name: Sobe a versão, cria a tag e a release
+        if: steps.next.outputs.version != ''
+        env:
+          V: ${{ steps.next.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pkg in backend/package.json frontend/package.json; do
+            sed -i -E '0,/"version": *"[^"]*"/s//"version": "'"$V"'"/' "$pkg"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(release): v$V"
+          git tag "v$V"
+          git push origin HEAD:main "v$V"
+          gh release create "v$V" --title "v$V" --generate-notes
