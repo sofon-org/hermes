@@ -89,7 +89,10 @@
     },
     "sidebar": {
         "logout": "Sair",
-        "tagline": "SIP trunking"
+        "tagline": "SIP trunking",
+        "version": "Versão {{version}}",
+        "update": "Nova versão {{version}} disponível",
+        "updateHint": "O servidor atualiza sozinho."
     },
     "palette": {
         "title": "Buscar",

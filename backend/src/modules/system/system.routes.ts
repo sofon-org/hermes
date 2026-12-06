@@ -2,7 +2,7 @@
 import type { FastifyInstance } from 'fastify'
 import { responses, cookieSecurity as security } from '../../schemas/responses'
 import { superAdminOnly } from '../auth/auth.middleware'
-import { ImportResponse, SettingsResponse, StatusResponse } from './schemas/system.response'
+import { ImportResponse, SettingsResponse, StatusResponse, VersionResponse } from './schemas/system.response'
 import { exportBodySchema, updateSettingsSchema } from './schemas/system.schema'
 import * as SystemController from './system.controller'
 
@@ -54,6 +54,19 @@ export async function systemRoutes(router: FastifyInstance) {
             },
         },
         SystemController.importSystem,
+    )
+    router.get(
+        '/version',
+        {
+            onRequest: superAdminOnly,
+            schema: {
+                tags,
+                summary: 'Installed version and whether a newer one is published on the main branch',
+                security,
+                response: responses({ 200: VersionResponse }, [401, 403]),
+            },
+        },
+        SystemController.getVersion,
     )
     router.get(
         '/settings',

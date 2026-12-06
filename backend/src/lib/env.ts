@@ -57,6 +57,8 @@ export const envSchema = z.object({
     // Primeiro acesso (POST /bootstrap): em produção o token é obrigatório, senão quem chegar primeiro ao servidor vira super_admin.
     // Em dev vazio vale (a rota só funciona com o sistema sem nenhum usuário).
     BOOTSTRAP_TOKEN: z.string().min(16).optional(),
+    // Aviso de versão nova no painel (GET /system/version): lê o package.json da main deste repositório público.
+    GITHUB_REPO: z.string().default('sofon-org/hermes'),
     // Porta de controle (ng) do RTPengine, lida pela aba Infraestrutura do Monitoramento (estatísticas de mídia). Em produção ele
     // roda na rede do host e escuta em 127.0.0.1:22222; em dev o compose publica essa porta no loopback.
     RTPENGINE_NG_ADDR: z.string().default('127.0.0.1:22222'),
