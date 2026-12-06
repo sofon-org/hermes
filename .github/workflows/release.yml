@@ -130,7 +130,8 @@ jobs:
           done
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore(release): ${TAG}"
+          # a primeira release (v0.1.0) já bate com o package.json: sem diff, sem commit, a tag cai no HEAD
+          git diff --quiet || git commit -am "chore(release): ${TAG}"
           git tag -a "$TAG" -m "Release $TAG"
           git push origin HEAD:main "$TAG"
 
