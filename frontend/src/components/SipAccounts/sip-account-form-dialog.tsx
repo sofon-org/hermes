@@ -126,6 +126,25 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
                             placeholder={t("form.tenantDefault")}
                         />
                     </div>
+                    {isSuperAdmin ? (
+                        <div className="grid grid-cols-2 gap-3">
+                            <FormTextField
+                                control={control}
+                                name="maxCps"
+                                label={t("form.maxCps")}
+                                inputMode="numeric"
+                                placeholder={t("form.tenantDefault")}
+                            />
+                            <FormTextField
+                                control={control}
+                                name="maxCallsPerMinute"
+                                label={t("form.maxCallsPerMinute")}
+                                inputMode="numeric"
+                                placeholder={t("form.tenantDefault")}
+                                description={t("form.maxCallsPerMinuteHint")}
+                            />
+                        </div>
+                    ) : null}
                     <FormSelectField
                         control={control}
                         name="routePlanId"

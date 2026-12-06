@@ -13,6 +13,9 @@ export const TenantSchema = z.object({
     blockedBy: z.enum(tenantBlockSourceEnum.enumValues).nullable(),
     maxInbound: z.number(),
     maxOutbound: z.number(),
+    // ADR-0026: CPS do tenant (soma das contas) e limite por minuto (nulo = só alerta de fraude)
+    maxCps: z.number(),
+    maxCallsPerMinute: z.number().nullable(),
     routePlanId: z.string(),
     // ADR-0025: internacional liberado (desligado por padrão) e prefixos E.164 extras bloqueados
     allowInternational: z.boolean(),

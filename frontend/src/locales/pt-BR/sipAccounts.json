@@ -19,6 +19,8 @@
     },
     "validation": {
         "onlyDigits": "Só dígitos",
+        "cpsRange": "Entre 1 e 10000",
+        "callsPerMinuteRange": "Entre 1 e 100000",
         "maxChannels": "Máximo de 10000",
         "invalidUsername": "Usuário inválido (2 a 64: letras, dígitos, ponto, hífen, sublinhado)",
         "invalidAreaCode": "DDD inválido (2 dígitos, ex: 11)",
@@ -60,6 +62,9 @@
         "addresses": "IPs autorizados",
         "addressesHint": "Um por linha ou separados por vírgula. A lista inteira é substituída ao salvar.",
         "maxInbound": "Canais de entrada",
+        "maxCps": "CPS",
+        "maxCallsPerMinute": "Chamadas por minuto",
+        "maxCallsPerMinuteHint": "Vazio: só alerta de fraude. Preenchido: recusa chamadas novas acima disso até o minuto virar.",
         "maxOutbound": "Canais de saída",
         "tenantDefault": "Padrão do tenant",
         "routePlan": "Plano de rotas",

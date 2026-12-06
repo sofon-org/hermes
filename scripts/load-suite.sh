@@ -2,7 +2,8 @@
 # Suíte de carga completa: rampa de CPS, failover, áudio G.711 pelo RTPengine, RabbitMQ pausado e parado no meio da carga
 # e soak de memória. Guarda a saída do sipp, a série de CPU/memória e um resumo em markdown em $RESULTS.
 # Pré-requisitos: os do load-test.sh (fase 2 montada, API de pé, worker de pé, perfil test) e o Kamailio com CPS e pike altos:
-#   KAMAILIO_MAX_CPS=100000 KAMAILIO_PIKE_DENSITY=100000 docker compose --profile test up -d kamailio
+#   KAMAILIO_PIKE_DENSITY=100000 docker compose --profile test up -d kamailio
+# O CPS agora é do tenant (padrão 10, ADR-0026): o script sobe o do tenant para 10000 durante a carga e o devolve no fim.
 # Uso: P1=... P2=... RESULTS=/caminho scripts/load-suite.sh [cenários]   (padrão: ramp failover media rabbit soak)
 # O cenário rabbit pausa e para o RabbitMQ do compose local: só rode contra o banco de dev.
 set -uo pipefail
@@ -29,11 +30,11 @@ restore() {
     docker unpause hermes_rabbitmq >/dev/null 2>&1
     docker start hermes_rabbitmq >/dev/null 2>&1
     api -X PATCH "$API/trunks/$DEAD" -d '{"status":"active"}' >/dev/null
-    api -X PATCH "$API/tenants/$TENANT" -d '{"maxInbound":5,"maxOutbound":5}' >/dev/null
+    api -X PATCH "$API/tenants/$TENANT" -d '{"maxInbound":5,"maxOutbound":5,"maxCps":10}' >/dev/null
     api -X PATCH "$API/tenants/$TENANT/sip-accounts/$ACCOUNT" -d '{"maxOutbound":2}' >/dev/null
 }
 trap restore EXIT
-api -X PATCH "$API/tenants/$TENANT" -d '{"maxInbound":5,"maxOutbound":5000}' >/dev/null
+api -X PATCH "$API/tenants/$TENANT" -d '{"maxInbound":5,"maxOutbound":5000,"maxCps":10000}' >/dev/null
 api -X PATCH "$API/tenants/$TENANT/sip-accounts/$ACCOUNT" -d '{"maxOutbound":null}' >/dev/null
 sleep 12   # o worker agrupa o reload (debounce); sem esperar, os limites antigos (5 canais) ainda valem no Kamailio
 

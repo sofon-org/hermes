@@ -112,8 +112,10 @@
     "sip_account": {
         "not_found": "SIP account not found",
         "conflict": "SIP username already exists in this tenant or IP already used by another account",
-        "forbidden_overrides": "Permission denied to set route plan, external CallerID or blocked prefixes",
+        "forbidden_overrides": "Permission denied to set route plan, external CallerID, blocked prefixes or usage limits",
         "channels_over_tenant": "Channel sublimit is higher than the tenant limit",
+        "cps_over_tenant": "CPS sublimit is higher than the tenant CPS",
+        "calls_per_minute_over_tenant": "Calls per minute sublimit is higher than the tenant limit",
         "default_did_not_found": "Default DID not found in this tenant",
         "password_reset_required": "Use the password reset to switch the account to digest",
         "ip_required": "IP authentication requires at least one address",

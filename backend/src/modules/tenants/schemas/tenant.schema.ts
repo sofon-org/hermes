@@ -9,7 +9,12 @@ import { sipDomainSchema } from '../../../lib/domain/sip'
 import { DEFAULT_TIMEZONE, timeZoneSchema } from '../../../lib/domain/timezone'
 import { idSchema, paginationQuery } from '../../../schemas/responses'
 
+export const DEFAULT_MAX_CPS = 10
+
 const channels = z.number().int().min(0).max(10000)
+// ADR-0026: CPS do tenant e limite de chamadas por minuto (nulo = só alerta de fraude)
+const cps = z.number().int().min(1).max(10000)
+const callsPerMinute = z.number().int().min(1).max(100000).nullable()
 
 const fields = {
     name: z.string().trim().min(1).max(255),
@@ -17,6 +22,8 @@ const fields = {
     ixcContractId: z.number().int().positive().nullable(),
     maxInbound: channels,
     maxOutbound: channels,
+    maxCps: cps,
+    maxCallsPerMinute: callsPerMinute,
     routePlanId: idSchema,
     timezone: timeZoneSchema,
     allowInternational: z.boolean(),
@@ -27,6 +34,8 @@ const fields = {
 export const createTenantSchema = z.strictObject({
     ...fields,
     ixcContractId: fields.ixcContractId.default(null),
+    maxCps: fields.maxCps.default(DEFAULT_MAX_CPS),
+    maxCallsPerMinute: fields.maxCallsPerMinute.default(null),
     timezone: fields.timezone.default(DEFAULT_TIMEZONE),
     allowInternational: fields.allowInternational.default(false),
     blockedPrefixes: fields.blockedPrefixes.default([]),

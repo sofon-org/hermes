@@ -1536,6 +1536,8 @@ export interface paths {
                                 blockedBy: "manual" | "ixc" | null;
                                 maxInbound: number;
                                 maxOutbound: number;
+                                maxCps: number;
+                                maxCallsPerMinute: number | null;
                                 routePlanId: string;
                                 allowInternational: boolean;
                                 blockedPrefixes: string[];
@@ -1629,6 +1631,10 @@ export interface paths {
                         ixcContractId?: number | null;
                         maxInbound: number;
                         maxOutbound: number;
+                        /** @default 10 */
+                        maxCps?: number;
+                        /** @default null */
+                        maxCallsPerMinute?: number | null;
                         routePlanId: string;
                         /** @default America/Sao_Paulo */
                         timezone?: string;
@@ -1662,6 +1668,8 @@ export interface paths {
                                 blockedBy: "manual" | "ixc" | null;
                                 maxInbound: number;
                                 maxOutbound: number;
+                                maxCps: number;
+                                maxCallsPerMinute: number | null;
                                 routePlanId: string;
                                 allowInternational: boolean;
                                 blockedPrefixes: string[];
@@ -1814,6 +1822,8 @@ export interface paths {
                                 blockedBy: "manual" | "ixc" | null;
                                 maxInbound: number;
                                 maxOutbound: number;
+                                maxCps: number;
+                                maxCallsPerMinute: number | null;
                                 routePlanId: string;
                                 allowInternational: boolean;
                                 blockedPrefixes: string[];
@@ -2028,6 +2038,8 @@ export interface paths {
                         ixcContractId?: number | null;
                         maxInbound?: number;
                         maxOutbound?: number;
+                        maxCps?: number;
+                        maxCallsPerMinute?: number | null;
                         routePlanId?: string;
                         timezone?: string;
                         allowInternational?: boolean;
@@ -2060,6 +2072,8 @@ export interface paths {
                                 blockedBy: "manual" | "ixc" | null;
                                 maxInbound: number;
                                 maxOutbound: number;
+                                maxCps: number;
+                                maxCallsPerMinute: number | null;
                                 routePlanId: string;
                                 allowInternational: boolean;
                                 blockedPrefixes: string[];
@@ -2214,6 +2228,8 @@ export interface paths {
                                 areaCode: string;
                                 maxInbound: number | null;
                                 maxOutbound: number | null;
+                                maxCps: number | null;
+                                maxCallsPerMinute: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -2316,6 +2332,10 @@ export interface paths {
                         /** @default null */
                         maxOutbound?: number | null;
                         /** @default null */
+                        maxCps?: number | null;
+                        /** @default null */
+                        maxCallsPerMinute?: number | null;
+                        /** @default null */
                         callerIdDidId?: string | null;
                         /** @default false */
                         allowExternalCallerId?: boolean;
@@ -2351,6 +2371,8 @@ export interface paths {
                                 areaCode: string;
                                 maxInbound: number | null;
                                 maxOutbound: number | null;
+                                maxCps: number | null;
+                                maxCallsPerMinute: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -2507,6 +2529,8 @@ export interface paths {
                                 areaCode: string;
                                 maxInbound: number | null;
                                 maxOutbound: number | null;
+                                maxCps: number | null;
+                                maxCallsPerMinute: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -2724,6 +2748,8 @@ export interface paths {
                         areaCode?: string;
                         maxInbound?: number | null;
                         maxOutbound?: number | null;
+                        maxCps?: number | null;
+                        maxCallsPerMinute?: number | null;
                         callerIdDidId?: string | null;
                         allowExternalCallerId?: boolean;
                         routePlanId?: string | null;
@@ -2758,6 +2784,8 @@ export interface paths {
                                 areaCode: string;
                                 maxInbound: number | null;
                                 maxOutbound: number | null;
+                                maxCps: number | null;
+                                maxCallsPerMinute: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -2911,6 +2939,8 @@ export interface paths {
                                 areaCode: string;
                                 maxInbound: number | null;
                                 maxOutbound: number | null;
+                                maxCps: number | null;
+                                maxCallsPerMinute: number | null;
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
@@ -7118,6 +7148,7 @@ export interface paths {
                     limit?: number;
                     tenantId?: string;
                     sipAccountId?: string;
+                    kind?: "volume" | "rate_limit" | "minutes_cap" | "destination";
                 };
                 header?: never;
                 path?: never;
@@ -7139,6 +7170,8 @@ export interface paths {
                                 id: string;
                                 tenantId: string;
                                 sipAccountId: string;
+                                /** @enum {string} */
+                                kind: "volume" | "rate_limit" | "minutes_cap" | "destination";
                                 callsPerMinute: number;
                                 windowStart: string;
                                 createdAt: string;

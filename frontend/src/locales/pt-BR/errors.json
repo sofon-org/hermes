@@ -112,8 +112,10 @@
     "sip_account": {
         "not_found": "Conta SIP não encontrada",
         "conflict": "Usuário SIP já existe neste tenant ou IP já usado por outra conta",
-        "forbidden_overrides": "Sem permissão para definir plano de rotas, CallerID externo ou prefixos bloqueados",
+        "forbidden_overrides": "Sem permissão para definir plano de rotas, CallerID externo, prefixos bloqueados ou limites de uso",
         "channels_over_tenant": "Sublimite de canais maior que o limite do tenant",
+        "cps_over_tenant": "Sublimite de CPS maior que o CPS do tenant",
+        "calls_per_minute_over_tenant": "Sublimite de chamadas por minuto maior que o limite do tenant",
         "default_did_not_found": "DID padrão não encontrado neste tenant",
         "password_reset_required": "Use o reset de senha para passar a conta para digest",
         "ip_required": "Autenticação por IP exige ao menos um endereço",

@@ -14,6 +14,9 @@ export const SipAccountSchema = z.object({
     areaCode: z.string(),
     maxInbound: z.number().nullable(),
     maxOutbound: z.number().nullable(),
+    // sublimites de CPS e de chamadas por minuto (nulo = vale o do tenant)
+    maxCps: z.number().nullable(),
+    maxCallsPerMinute: z.number().nullable(),
     callerIdDidId: z.string().nullable(),
     allowExternalCallerId: z.boolean(),
     routePlanId: z.string().nullable(),

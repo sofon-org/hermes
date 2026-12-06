@@ -34,6 +34,21 @@ const channels = z
     .regex(/^\d+$/, "tenants:validation.channelsNumber")
     .refine((value) => Number(value) <= 10000, "tenants:validation.channelsMax")
 
+// CPS (1 a 10000) e limite de chamadas por minuto (vazio = só alerta de fraude, senão 1 a 100000): ADR-0026
+const cpsField = z
+    .string()
+    .trim()
+    .regex(/^\d+$/, "tenants:validation.channelsNumber")
+    .refine((value) => Number(value) >= 1 && Number(value) <= 10000, "tenants:validation.cpsRange")
+const callsPerMinuteField = z
+    .string()
+    .trim()
+    .regex(/^\d*$/, "tenants:validation.channelsNumber")
+    .refine(
+        (value) => value === "" || (Number(value) >= 1 && Number(value) <= 100000),
+        "tenants:validation.callsPerMinuteRange",
+    )
+
 // Espelha createTenantSchema e updateTenantSchema de backend/src/modules/tenants/schemas/tenant.schema.ts (o domínio usa
 // a regex de sipDomainSchema em lib/domain/sip.ts). Status não entra: bloquear e desbloquear é ação da linha.
 export const tenantFormSchema = z.object({
@@ -48,6 +63,8 @@ export const tenantFormSchema = z.object({
         ),
     maxInbound: channels,
     maxOutbound: channels,
+    maxCps: cpsField,
+    maxCallsPerMinute: callsPerMinuteField,
     routePlanId: z.string().min(1, "tenants:validation.routePlanRequired"),
     timezone: z.string().min(1, "tenants:validation.timezoneRequired"),
     allowInternational: z.boolean(),
@@ -67,6 +84,8 @@ export const toTenantPayload = (form: TenantForm) => ({
     sipDomain: form.sipDomain,
     maxInbound: Number(form.maxInbound),
     maxOutbound: Number(form.maxOutbound),
+    maxCps: Number(form.maxCps),
+    maxCallsPerMinute: form.maxCallsPerMinute === "" ? null : Number(form.maxCallsPerMinute),
     routePlanId: form.routePlanId,
     timezone: form.timezone,
     ixcContractId: form.ixcContractId === "" ? null : Number(form.ixcContractId),
@@ -80,6 +99,8 @@ export const tenantToForm = (tenant: Tenant | null, canSeeNote = true): TenantFo
     sipDomain: tenant?.sipDomain ?? "",
     maxInbound: String(tenant?.maxInbound ?? 10),
     maxOutbound: String(tenant?.maxOutbound ?? 10),
+    maxCps: String(tenant?.maxCps ?? 10),
+    maxCallsPerMinute: tenant?.maxCallsPerMinute == null ? "" : String(tenant.maxCallsPerMinute),
     routePlanId: tenant?.routePlanId ?? "",
     timezone: tenant?.timezone ?? DEFAULT_TIME_ZONE,
     ixcContractId: tenant?.ixcContractId ? String(tenant.ixcContractId) : "",

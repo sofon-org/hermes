@@ -4,6 +4,9 @@ import { bigint, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 
 export const cdrDirections = ['outbound', 'inbound', 'internal'] as const
 
+// Motivo de recusa por regra do Hermes (ADR-0026); nulo quando a chamada não foi recusada por nós
+export const cdrBlockReasons = ['destination', 'minutes_cap', 'rate_limit', 'cps'] as const
+
 export const cdrs = pgTable('cdrs', {
     id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity(),
     callId: text('call_id').notNull(),
@@ -21,4 +24,5 @@ export const cdrs = pgTable('cdrs', {
     sipCode: integer('sip_code').notNull(),
     q850Cause: integer('q850_cause'),
     rejectIp: text('reject_ip'),
+    blockReason: text('block_reason', { enum: cdrBlockReasons }),
 })

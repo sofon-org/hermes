@@ -30,4 +30,26 @@ describe("toTenantPayload", () => {
         expect(toTenantPayload(base)).toMatchObject({ maxInbound: 10, maxOutbound: 10, ixcContractId: null })
         expect(toTenantPayload({ ...base, ixcContractId: "42" }).ixcContractId).toBe(42)
     })
+
+    it("CPS vira número e limite por minuto vazio vira null (só alerta)", () => {
+        expect(toTenantPayload(base)).toMatchObject({ maxCps: 10, maxCallsPerMinute: null })
+        expect(toTenantPayload({ ...base, maxCps: "25", maxCallsPerMinute: "60" })).toMatchObject({
+            maxCps: 25,
+            maxCallsPerMinute: 60,
+        })
+    })
+})
+
+describe("limites de uso do tenant", () => {
+    it("recusa CPS zero e acima de 10000, e limite por minuto fora de 1 a 100000", () => {
+        for (const patch of [
+            { maxCps: "0" },
+            { maxCps: "10001" },
+            { maxCallsPerMinute: "0" },
+            { maxCallsPerMinute: "100001" },
+        ]) {
+            expect(tenantFormSchema.safeParse({ ...base, ...patch }).success).toBe(false)
+        }
+        expect(tenantFormSchema.safeParse({ ...base, maxCallsPerMinute: "" }).success).toBe(true)
+    })
 })

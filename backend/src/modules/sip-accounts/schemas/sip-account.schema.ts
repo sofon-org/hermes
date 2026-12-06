@@ -8,6 +8,9 @@ import { ipSchema, sipUsernameSchema } from '../../../lib/domain/sip'
 import { idSchema, paginationQuery } from '../../../schemas/responses'
 
 const channels = z.number().int().min(0).max(10000).nullable()
+// ADR-0026: sublimites (nulo = vale o do tenant); só super_admin envia (o service confere)
+const cps = z.number().int().min(1).max(10000).nullable()
+const callsPerMinute = z.number().int().min(1).max(100000).nullable()
 const addresses = z
     .array(ipSchema)
     .max(20)
@@ -19,6 +22,8 @@ const fields = {
     areaCode: z.string().regex(/^[1-9]\d$/, 'validation.area_code_invalid'),
     maxInbound: channels,
     maxOutbound: channels,
+    maxCps: cps,
+    maxCallsPerMinute: callsPerMinute,
     callerIdDidId: idSchema.nullable(),
     allowExternalCallerId: z.boolean(),
     routePlanId: idSchema.nullable(),
@@ -38,6 +43,8 @@ export const createSipAccountSchema = z
         authType: fields.authType.default('digest'),
         maxInbound: channels.default(null),
         maxOutbound: channels.default(null),
+        maxCps: cps.default(null),
+        maxCallsPerMinute: callsPerMinute.default(null),
         callerIdDidId: fields.callerIdDidId.default(null),
         allowExternalCallerId: fields.allowExternalCallerId.default(false),
         routePlanId: fields.routePlanId.default(null),

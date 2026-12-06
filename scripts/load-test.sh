@@ -2,7 +2,8 @@
 # Teste de carga de sinalização (fase 6): N chamadas por segundo, cada uma com D ms, da conta 1001 para a operadora falsa.
 # Concorrência em regime ~ CPS x duração (50 cps x 20 s = 1000 canais). Sem áudio: mídia em volume se mede no servidor.
 # Pré-requisitos: os da fase 2, API de pé (bun run dev) e o Kamailio subido com CPS e pike altos:
-#   KAMAILIO_MAX_CPS=100000 KAMAILIO_PIKE_DENSITY=100000 docker compose --profile test up -d kamailio
+#   KAMAILIO_PIKE_DENSITY=100000 docker compose --profile test up -d kamailio
+# O CPS agora é do tenant (padrão 10, ADR-0026): o script sobe o do tenant para 10000 durante a carga e o devolve no fim.
 # Uso: P1=... P2=... CPS=50 DURATION_MS=20000 TOTAL=3000 scripts/load-test.sh
 set -uo pipefail
 source "$(dirname "$0")/lib/sipp.sh"
@@ -22,12 +23,12 @@ DEAD=$(api "$API/trunks?search=Operadora%20A" | field 'd.records[0].id')
 
 # sem o tronco morto no caminho (senão cada chamada espera 5 s de failover) e com limites acima da carga
 api -X PATCH "$API/trunks/$DEAD" -d '{"status":"inactive"}' >/dev/null
-api -X PATCH "$API/tenants/$TENANT" -d '{"maxInbound":5,"maxOutbound":5000}' >/dev/null
+api -X PATCH "$API/tenants/$TENANT" -d '{"maxInbound":5,"maxOutbound":5000,"maxCps":10000}' >/dev/null
 api -X PATCH "$API/tenants/$TENANT/sip-accounts/$ACCOUNT" -d '{"maxOutbound":null}' >/dev/null
 sleep 4
 restore() {
     api -X PATCH "$API/trunks/$DEAD" -d '{"status":"active"}' >/dev/null
-    api -X PATCH "$API/tenants/$TENANT" -d '{"maxInbound":5,"maxOutbound":5}' >/dev/null
+    api -X PATCH "$API/tenants/$TENANT" -d '{"maxInbound":5,"maxOutbound":5,"maxCps":10}' >/dev/null
     api -X PATCH "$API/tenants/$TENANT/sip-accounts/$ACCOUNT" -d '{"maxOutbound":2}' >/dev/null
 }
 trap restore EXIT

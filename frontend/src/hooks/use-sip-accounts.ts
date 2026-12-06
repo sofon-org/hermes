@@ -54,6 +54,19 @@ const optionalChannels = z
     .regex(/^\d*$/, "sipAccounts:validation.onlyDigits")
     .refine((value) => value === "" || Number(value) <= 10000, "sipAccounts:validation.maxChannels")
 
+// Sublimites de CPS e de chamadas por minuto (ADR-0026): vazio herda o do tenant; `undefined` = quem edita não pode vê-los.
+const optionalLimit = (max: number, message: string) =>
+    z
+        .string()
+        .trim()
+        .regex(/^\d*$/, "sipAccounts:validation.onlyDigits")
+        .refine((value) => value === "" || (Number(value) >= 1 && Number(value) <= max), message)
+        .optional()
+const limitToForm = (value: number | null | undefined, canEdit: boolean) =>
+    canEdit ? (value == null ? "" : String(value)) : undefined
+const limitPayload = (key: "maxCps" | "maxCallsPerMinute", value: string | undefined) =>
+    value === undefined ? {} : { [key]: value === "" ? null : Number(value) }
+
 export const sipUsernameSchema = z
     .string()
     .trim()
@@ -74,6 +87,8 @@ export const sipAccountFormSchema = z
         addresses: z.string(),
         maxInbound: optionalChannels,
         maxOutbound: optionalChannels,
+        maxCps: optionalLimit(10000, "sipAccounts:validation.cpsRange"),
+        maxCallsPerMinute: optionalLimit(100000, "sipAccounts:validation.callsPerMinuteRange"),
         routePlanId: z.string(),
         callerIdDidId: z.string(),
         allowExternalCallerId: z.boolean(),
@@ -99,6 +114,8 @@ const basePayload = (form: SipAccountForm) => ({
     areaCode: form.areaCode,
     maxInbound: channelOrNull(form.maxInbound),
     maxOutbound: channelOrNull(form.maxOutbound),
+    ...limitPayload("maxCps", form.maxCps),
+    ...limitPayload("maxCallsPerMinute", form.maxCallsPerMinute),
     routePlanId: orNull(form.routePlanId),
     callerIdDidId: orNull(form.callerIdDidId),
     allowExternalCallerId: form.allowExternalCallerId,
@@ -122,6 +139,9 @@ export const sipAccountToForm = (account: SipAccount | null, canSeeNote = false)
     addresses: account?.addresses.join("\n") ?? "",
     maxInbound: account?.maxInbound == null ? "" : String(account.maxInbound),
     maxOutbound: account?.maxOutbound == null ? "" : String(account.maxOutbound),
+    // limites de uso são da equipe do provedor (a API recusa o admin do tenant)
+    maxCps: limitToForm(account?.maxCps, canSeeNote),
+    maxCallsPerMinute: limitToForm(account?.maxCallsPerMinute, canSeeNote),
     routePlanId: account?.routePlanId ?? NONE,
     callerIdDidId: account?.callerIdDidId ?? NONE,
     allowExternalCallerId: account?.allowExternalCallerId ?? false,

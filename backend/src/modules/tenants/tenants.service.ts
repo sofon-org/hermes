@@ -29,6 +29,8 @@ const toPublicTenant = (row: TenantRow, actor: Pick<Actor, 'role'>) => ({
     blockedBy: row.blockedBy,
     maxInbound: row.maxInbound,
     maxOutbound: row.maxOutbound,
+    maxCps: row.maxCps,
+    maxCallsPerMinute: row.maxCallsPerMinute,
     routePlanId: row.routePlanId,
     allowInternational: row.allowInternational,
     blockedPrefixes: row.blockedPrefixes,

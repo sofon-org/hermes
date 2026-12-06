@@ -18,6 +18,7 @@ Até aqui o destino bloqueado era só global: a regra `^(?!55)` do `kam_dialplan
 
 ## Consequences
 
+- **Prefixo E.164 não expressa "todos os celulares"** (55 + DDD + 9...): o celular tem o 9 depois do DDD, e o DDD varia, então não há um prefixo único. Bloquear celular de um DDD é `55<DDD>9`; bloquear celular do país inteiro pede uma regra de padrão (regex) por tenant, que fica fora desta versão.
 - Mudou a regra no `kamailio.cfg`? Confira a view `kam_*` que carrega a chave e as listas do tenant e da conta, e vice-versa (`backend/drizzle/0002_kamailio_views.sql`, mais a migration nova).
 - Mudar a chave ou qualquer lista dispara reload (`routing.changed`); chamadas em curso continuam, só as novas veem o valor novo.
 - Tenant com internacional ligado e sem nenhum prefixo cadastrado em `blocked_destinations` fica sem barreira nenhuma para o exterior além do teto de minutos: o `super_admin` deve cadastrar ao menos os destinos de risco antes de ligar.

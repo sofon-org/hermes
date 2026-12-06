@@ -103,6 +103,23 @@ function TenantFormBody(props: TenantFormDialogProps) {
                             inputMode="numeric"
                         />
                     </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        <FormTextField
+                            control={control}
+                            name="maxCps"
+                            label={t("form.maxCps")}
+                            inputMode="numeric"
+                            description={t("form.maxCpsHint")}
+                        />
+                        <FormTextField
+                            control={control}
+                            name="maxCallsPerMinute"
+                            label={t("form.maxCallsPerMinute")}
+                            inputMode="numeric"
+                            placeholder={t("form.serverDefault")}
+                            description={t("form.maxCallsPerMinuteHint")}
+                        />
+                    </div>
                     <FormSelectField
                         control={control}
                         name="routePlanId"

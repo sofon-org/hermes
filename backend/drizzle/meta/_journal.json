@@ -169,6 +169,13 @@
       "when": 1797284885770,
       "tag": "0023_destination_restrictions",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797371285770,
+      "tag": "0024_usage_limits",
+      "breakpoints": true
     }
   ]
 }
