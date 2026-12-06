@@ -13,7 +13,7 @@ export const en: Content = {
         links: { features: "Features", architecture: "Architecture", performance: "Performance", panel: "Panel" },
         cta: "See the panel",
         switchTo: "Switch the language to Portuguese",
-        switchLabel: "BR",
+        switchLabel: "EN",
     },
     hero: {
         title: "From company signup to the call, in one panel",

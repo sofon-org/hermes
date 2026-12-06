@@ -11,7 +11,7 @@ export const ptBR = {
         links: { features: "Recursos", architecture: "Arquitetura", performance: "Desempenho", panel: "Painel" },
         cta: "Ver o painel",
         switchTo: "Mudar o idioma para inglês",
-        switchLabel: "EN",
+        switchLabel: "BR",
     },
     hero: {
         title: "Do cadastro da empresa à chamada, num só painel",
