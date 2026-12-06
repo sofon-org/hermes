@@ -179,6 +179,20 @@ jobs:
 
           gh release create "$TAG" --title "$TAG" --notes-file "$NOTES"
 
+      # traz o commit de versão de volta para a dev, para ela não ficar uma versão atrás (sem merge manual).
+      # Última etapa: se der conflito, a release já saiu e o job só falha para avisar.
+      - name: Sync dev with main
+        if: steps.bump.outputs.type != 'none'
+        run: |
+          if ! git ls-remote --exit-code --heads origin dev > /dev/null; then
+            echo "Branch dev does not exist - sync skipped."
+            exit 0
+          fi
+          git fetch origin dev
+          git checkout -B dev origin/dev
+          git merge origin/main --no-edit -m "chore(release): sync dev with main"
+          git push origin dev
+
       - name: No relevant commit for a release
         if: steps.bump.outputs.type == 'none'
         run: echo "No feat/fix/perf/ui/BREAKING CHANGE commit since the last tag - release skipped."
