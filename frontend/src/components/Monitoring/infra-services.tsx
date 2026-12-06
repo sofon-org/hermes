@@ -2,6 +2,7 @@
 // (fila de CDR, canais, requisições SIP por segundo, memória, latência da API).
 import { ActivityIcon, HardDriveIcon } from "lucide-react"
 import type { ComponentType, ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import { SiBun, SiKamailio, SiPostgresql, SiRabbitmq, SiRedis } from "react-icons/si"
 import { type Tone, ToneBadge, toneClasses } from "@/components/shared/badges/tone-badge"
 import { Card } from "@/components/ui/card"
@@ -11,8 +12,10 @@ import {
     formatSpan,
     type InfraHealth,
     type InfraService,
-    serviceStatusLabels,
+    serviceStatusLabel,
+    translateDetail,
 } from "@/hooks/use-monitoring"
+import { formatNumber as formatLocaleNumber } from "@/lib/locale"
 import { cn } from "@/lib/utils"
 import { cardDanger } from "./card-styles"
 
@@ -34,9 +37,10 @@ const serviceIcons: Record<string, ComponentType<{ className?: string }>> = {
 }
 
 const formatNumber = (value: number | null, digits = 0) =>
-    value === null ? "-" : value.toLocaleString("pt-BR", { maximumFractionDigits: digits })
+    value === null ? "-" : formatLocaleNumber(value, { maximumFractionDigits: digits })
 
 export function ServiceCards({ services, loading }: { services: InfraService[]; loading: boolean }) {
+    const { t } = useTranslation("monitoring")
     if (loading) {
         return (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -67,13 +71,13 @@ export function ServiceCards({ services, loading }: { services: InfraService[]; 
                         <div className="min-w-0 flex-1">
                             <p className="text-[13px] font-medium">{service.name}</p>
                             <p className="text-muted-foreground truncate text-xs">
-                                {service.detail ??
+                                {(service.detail ? translateDetail(service.detail, service.detailParams) : null) ??
                                     (service.latencyMs === null
-                                        ? "Respondendo"
+                                        ? t("service.responding")
                                         : `${formatNumber(service.latencyMs, 1)} ms`)}
                             </p>
                         </div>
-                        <ToneBadge tone={statusTones[service.status]}>{serviceStatusLabels[service.status]}</ToneBadge>
+                        <ToneBadge tone={statusTones[service.status]}>{serviceStatusLabel(service.status)}</ToneBadge>
                     </Card>
                 )
             })}
@@ -102,6 +106,7 @@ function Metric({
 }
 
 export function InfraMetrics({ infra }: { infra: InfraHealth }) {
+    const { t } = useTranslation("monitoring")
     const { cdrQueue, kamailio, api } = infra
     const memory = kamailio.memory
     const memoryPercent = memory ? Math.round((memory.usedBytes / memory.totalBytes) * 100) : null
@@ -109,53 +114,66 @@ export function InfraMetrics({ infra }: { infra: InfraHealth }) {
     return (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Metric
-                label="CDRs na fila"
+                label={t("metrics.queue")}
                 value={formatNumber(cdrQueue.messages)}
                 danger={queueBad}
                 hint={
                     cdrQueue.consumers === 0
-                        ? "Sem worker consumindo: o CDR espera na fila"
+                        ? t("metrics.noConsumer")
                         : cdrQueue.messages !== null && cdrQueue.messages > cdrQueue.warnAt
-                          ? `Acima de ${cdrQueue.warnAt}: gravação atrasada`
-                          : `${formatNumber(cdrQueue.consumers)} consumidor(es)`
+                          ? t("metrics.queueHigh", { warnAt: cdrQueue.warnAt })
+                          : t("metrics.consumers", { count: cdrQueue.consumers ?? 0 })
                 }
             />
             <Metric
-                label="Canais ativos"
+                label={t("metrics.channels")}
                 value={formatNumber(kamailio.activeChannels)}
-                hint="Chamadas em andamento agora"
+                hint={t("metrics.channelsHint")}
             />
             <Metric
-                label="SIP por segundo"
+                label={t("metrics.sipPerSecond")}
                 value={formatNumber(kamailio.requestsPerSecond, 1)}
-                hint={`${formatNumber(kamailio.requests)} requisições desde o boot`}
+                hint={t("metrics.requestsSinceBoot", { value: formatNumber(kamailio.requests) })}
             />
             <Metric
-                label="Memória do Kamailio"
+                label={t("metrics.kamailioMemory")}
                 value={memoryPercent === null ? "-" : `${memoryPercent}%`}
                 danger={memoryPercent !== null && memoryPercent >= 85}
-                hint={memory ? `${formatBytes(memory.usedBytes)} de ${formatBytes(memory.totalBytes)}` : undefined}
+                hint={
+                    memory
+                        ? t("metrics.memoryOf", {
+                              used: formatBytes(memory.usedBytes),
+                              total: formatBytes(memory.totalBytes),
+                          })
+                        : undefined
+                }
             />
             <Metric
-                label="Kamailio ligado há"
+                label={t("metrics.kamailioUptime")}
                 value={kamailio.uptimeSeconds === null ? "-" : formatSpan(kamailio.uptimeSeconds)}
-                hint={`${formatNumber(kamailio.dropped)} descartadas, ${formatNumber(kamailio.errors)} com erro`}
+                hint={t("metrics.droppedErrors", {
+                    dropped: formatNumber(kamailio.dropped),
+                    errors: formatNumber(kamailio.errors),
+                })}
             />
             <Metric
-                label="API: latência p95"
+                label={t("metrics.apiP95")}
                 value={api.requests.windowSize ? `${formatNumber(api.requests.latencyMs.p95, 0)} ms` : "-"}
-                hint={`p50 ${formatNumber(api.requests.latencyMs.p50, 0)} ms, máx ${formatNumber(api.requests.latencyMs.max, 0)} ms`}
+                hint={t("metrics.apiLatencyHint", {
+                    p50: formatNumber(api.requests.latencyMs.p50, 0),
+                    max: formatNumber(api.requests.latencyMs.max, 0),
+                })}
             />
             <Metric
-                label="API: erros 5xx"
+                label={t("metrics.api5xx")}
                 value={formatNumber(api.requests.statusCodes["5xx"])}
                 danger={api.requests.statusCodes["5xx"] > 0}
-                hint={`${formatNumber(api.requests.total)} requisições desde o boot`}
+                hint={t("metrics.requestsSinceBoot", { value: formatNumber(api.requests.total) })}
             />
             <Metric
-                label="API: memória"
+                label={t("metrics.apiMemory")}
                 value={`${formatNumber(api.memoryMb.rss)} MB`}
-                hint={`Ligada há ${formatSpan(api.uptimeSeconds)}`}
+                hint={t("metrics.apiUptime", { span: formatSpan(api.uptimeSeconds) })}
             />
         </div>
     )

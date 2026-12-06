@@ -6,10 +6,10 @@ import { channelsQuerySchema, summaryQuerySchema } from './schemas/metrics.schem
 
 export const channels = withErrorHandling(async (req, reply) => {
     const result = await MetricsService.getChannels(requireActor(req), channelsQuerySchema.parse(req.query))
-    return reply.send({ success: true, message: 'Canais ativos', channels: result })
+    return reply.send({ success: true, message: 'Active channels', channels: result })
 })
 
 export const summary = withErrorHandling(async (req, reply) => {
     const result = await MetricsService.getSummary(requireActor(req), summaryQuerySchema.parse(req.query))
-    return reply.send({ success: true, message: 'Resumo do período', summary: result })
+    return reply.send({ success: true, message: 'Period summary', summary: result })
 })

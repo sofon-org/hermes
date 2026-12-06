@@ -1,0 +1,35 @@
+{
+    "language": {
+        "label": "Language",
+        "en": "English",
+        "pt-BR": "Português (Brasil)"
+    },
+    "loading": "Loading...",
+    "close": "Close",
+    "more": "More",
+    "value": "Value",
+    "copy": "Copy",
+    "copied": "Copied",
+    "toggleTheme": "Toggle theme",
+    "sidebar": {
+        "title": "Sidebar",
+        "description": "Displays the mobile sidebar.",
+        "toggle": "Toggle sidebar"
+    },
+    "pagination": {
+        "previous": "Previous",
+        "next": "Next",
+        "goPrevious": "Go to previous page",
+        "goNext": "Go to next page",
+        "morePages": "More pages"
+    },
+    "root": {
+        "notFound": "Page not found",
+        "backHome": "Back to home",
+        "serverDown": "Could not reach the server",
+        "serverDownHint": "Your session is still active. Reconnecting automatically.",
+        "retry": "Try again",
+        "notFoundHint": "The address may be wrong or the page was moved.",
+        "goBack": "Go back"
+    }
+}

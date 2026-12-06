@@ -7,28 +7,28 @@ import { MAX_PREFIX_LENGTH } from '../trunk-rates.cost'
 export const MAX_IMPORT_ROWS = 10_000
 export const MAX_COST_PER_MINUTE = 999_999.999999
 
+const PREFIX_PATTERN = new RegExp(`^\\d{1,${MAX_PREFIX_LENGTH}}$`)
+
 const prefix = z
     .string()
     .trim()
     .transform((value) => value.replace(/^\+/, ''))
     .pipe(
-        z
-            .string()
-            .regex(new RegExp(`^\\d{1,${MAX_PREFIX_LENGTH}}$`), `Prefixo deve ter de 1 a ${MAX_PREFIX_LENGTH} dígitos`),
+        z.string().refine((value) => PREFIX_PATTERN.test(value), {
+            message: 'validation.prefix_length',
+            params: { max: MAX_PREFIX_LENGTH },
+        }),
     )
 
-const money = (label: string) =>
+const money = () =>
     z
         .number()
-        .min(0, `${label} não pode ser negativo`)
-        .max(MAX_COST_PER_MINUTE, `${label} alto demais`)
-        .refine(
-            (value) => Math.abs(value * 1e6 - Math.round(value * 1e6)) < 1e-6,
-            `${label} aceita até 6 casas decimais`,
-        )
+        .min(0, 'validation.money_negative')
+        .max(MAX_COST_PER_MINUTE, 'validation.money_too_high')
+        .refine((value) => Math.abs(value * 1e6 - Math.round(value * 1e6)) < 1e-6, 'validation.money_decimals')
 
-const costPerMinute = money('Custo')
-const connectionFee = money('Taxa')
+const costPerMinute = money()
+const connectionFee = money()
 const minSeconds = z.number().int().min(0).max(3600)
 
 const incrementSeconds = z.number().int().min(1).max(3600)
@@ -47,7 +47,7 @@ export const createTrunkRateSchema = z.strictObject(fields)
 export const updateTrunkRateSchema = z
     .strictObject({ prefix, costPerMinute, connectionFee, minSeconds, incrementSeconds })
     .partial()
-    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+    .refine((input) => Object.keys(input).length > 0, 'validation.update_empty')
 
 export const trunkRateParamsSchema = z.object({ trunkId: idSchema })
 export const trunkRateIdParamsSchema = z.object({ trunkId: idSchema, id: idSchema })
@@ -58,7 +58,7 @@ export const listTrunkRatesQuerySchema = z.object({
     search: z
         .string()
         .trim()
-        .regex(/^\d{0,32}$/, 'Busca por prefixo aceita só dígitos')
+        .regex(/^\d{0,32}$/, 'validation.prefix_search_digits')
         .optional(),
 })
 

@@ -1,5 +1,6 @@
 // Tabela de DIDs (presentacional): número, tenant (ou selo de estoque), destino e menu de ações.
 import { PackageIcon, PhoneIncomingIcon, UserPlusIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ToneBadge } from "@/components/shared/badges/tone-badge"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
 import { TableSkeletonRows } from "@/components/shared/feedback/table-skeleton-rows"
@@ -27,13 +28,14 @@ export function DidsTable({
     onRelease,
     onDelete,
 }: DidsTableProps) {
+    const { t } = useTranslation("dids")
     if (!loading && dids.length === 0) {
         return (
             <TableEmpty
                 icon={PhoneIncomingIcon}
-                title="Nenhum DID encontrado"
+                title={t("table.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Cadastre o primeiro número."
+                emptyHint={t("table.emptyHint")}
             />
         )
     }
@@ -42,10 +44,10 @@ export function DidsTable({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Número</TableHead>
-                    <TableHead>Tenant</TableHead>
-                    <TableHead>Tipo de destino</TableHead>
-                    <TableHead>Destino</TableHead>
+                    <TableHead>{t("table.number")}</TableHead>
+                    <TableHead>{t("table.tenant")}</TableHead>
+                    <TableHead>{t("table.destinationType")}</TableHead>
+                    <TableHead>{t("table.destination")}</TableHead>
                     <TableHead className="w-10" />
                 </TableRow>
             </TableHeader>
@@ -60,7 +62,7 @@ export function DidsTable({
                                 {did.tenantId ? (
                                     (tenantLabels[did.tenantId] ?? "-")
                                 ) : (
-                                    <ToneBadge tone="info">Em estoque</ToneBadge>
+                                    <ToneBadge tone="info">{t("table.inStock")}</ToneBadge>
                                 )}
                             </TableCell>
                             <TableCell className="text-muted-foreground">
@@ -76,12 +78,12 @@ export function DidsTable({
                                     {did.tenantId ? (
                                         <DropdownMenuItem onClick={() => onRelease(did)}>
                                             <PackageIcon />
-                                            Devolver ao estoque
+                                            {t("table.release")}
                                         </DropdownMenuItem>
                                     ) : (
                                         <DropdownMenuItem onClick={() => onAssign(did)}>
                                             <UserPlusIcon />
-                                            Atribuir a um tenant
+                                            {t("table.assign")}
                                         </DropdownMenuItem>
                                     )}
                                 </RowActions>

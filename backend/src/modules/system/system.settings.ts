@@ -42,7 +42,7 @@ export const updateSettings = async (input: { sipBaseDomain?: string; defaultRou
             .select({ id: routePlans.id })
             .from(routePlans)
             .where(eq(routePlans.id, input.defaultRoutePlanId))
-        if (!plan) throw new AppError('Plano de rotas não encontrado', 404)
+        if (!plan) throw new AppError('route_plan.not_found', 404)
     }
     await saveSettings(db, {
         ...(input.sipBaseDomain ? { [SETTING_KEYS.sipBaseDomain]: input.sipBaseDomain } : {}),

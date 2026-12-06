@@ -6,6 +6,7 @@ import { z } from "zod"
 import { type AuthUser, meQueryOptions } from "@/hooks/use-auth"
 import { api } from "@/lib/api"
 import { apiError } from "@/lib/api-error"
+import i18n from "@/lib/i18n"
 
 export type BootstrapStatus = { needed: boolean; tokenRequired: boolean }
 
@@ -18,9 +19,9 @@ export const MIN_ADMIN_PASSWORD = 12
 // Espelha bootstrapSchema de backend/src/modules/bootstrap/schemas/bootstrap.schema.ts.
 export const bootstrapFormSchema = z
     .object({
-        name: z.string().trim().min(1, "Informe o nome").max(255),
-        email: z.string().trim().toLowerCase().pipe(z.email("E-mail inválido")),
-        password: z.string().min(MIN_ADMIN_PASSWORD, `Mínimo de ${MIN_ADMIN_PASSWORD} caracteres`).max(256),
+        name: z.string().trim().min(1, "auth:setup.validation.nameRequired").max(255),
+        email: z.string().trim().toLowerCase().pipe(z.email("auth:setup.validation.emailInvalid")),
+        password: z.string().min(MIN_ADMIN_PASSWORD, "auth:setup.validation.passwordMin").max(256),
         confirmPassword: z.string(),
         sipBaseDomain: z
             .string()
@@ -28,15 +29,15 @@ export const bootstrapFormSchema = z
             .toLowerCase()
             .regex(
                 /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/,
-                "Domínio inválido (ex: voip.seudominio.com.br)",
+                "auth:setup.validation.domainInvalid",
             ),
-        routePlanName: z.string().trim().min(1, "Informe o nome do plano").max(255),
+        routePlanName: z.string().trim().min(1, "auth:setup.validation.routePlanRequired").max(255),
         // só quando o servidor exige (BOOTSTRAP_TOKEN)
         token: z.string().trim(),
     })
     .refine((form) => form.password === form.confirmPassword, {
         path: ["confirmPassword"],
-        message: "As senhas não conferem",
+        message: "auth:setup.validation.passwordsMismatch",
     })
 export type BootstrapForm = z.infer<typeof bootstrapFormSchema>
 
@@ -77,7 +78,7 @@ export function useBootstrap() {
             await mutation.mutateAsync(form)
             return true
         } catch (err) {
-            toast.error(apiError(err, "Não foi possível configurar o servidor"))
+            toast.error(apiError(err, i18n.t("auth:setup.error")))
             return false
         }
     }

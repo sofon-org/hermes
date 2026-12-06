@@ -16,7 +16,7 @@ import type { CreateDidInput, ListDidsQuery, UpdateDidInput } from './schemas/di
 
 type DidRow = typeof dids.$inferSelect
 
-const NOT_FOUND = 'DID não encontrado'
+const NOT_FOUND = 'did.not_found'
 
 const toPublic = (row: DidRow, actor: Pick<Actor, 'role'>) => ({
     id: row.id,
@@ -46,7 +46,7 @@ const assertDestinationAccount = async (tenantId: string, accountId: string | nu
         .select({ id: sipAccounts.id })
         .from(sipAccounts)
         .where(and(eq(sipAccounts.id, accountId), eq(sipAccounts.tenantId, tenantId)))
-    if (!row) throw new AppError('Conta SIP de destino não encontrada neste tenant', 404)
+    if (!row) throw new AppError('did.destination_account_not_found', 404)
 }
 
 // Tipo sip_account zera o IP e vice-versa, para o banco nunca guardar os dois.
@@ -90,7 +90,7 @@ export const createDid = async (input: CreateDidInput) => {
         await requestReload('htable')
         return toPublic(row, STAFF)
     } catch (error) {
-        rethrowUniqueConflict(error, 'DID já cadastrado')
+        rethrowUniqueConflict(error, 'did.conflict')
     }
 }
 
@@ -124,15 +124,14 @@ export const updateDid = async (actor: Actor, id: string, input: UpdateDidInput)
     const { tenantId, ...rest } = input
     if (tenantId === null) return current.tenantId === null ? toPublic(current, actor) : releaseToStock(id)
     if (tenantId) {
-        if (current.tenantId)
-            throw new AppError('DID já está num tenant: devolva ao estoque antes de atribuir a outro', 409)
+        if (current.tenantId) throw new AppError('did.in_tenant', 409)
         await requireTenant(tenantId)
         await assertDestinationAccount(tenantId, rest.destinationSipAccountId)
     } else {
         const { internalNote: _note, ...destinationFields } = rest
         // DID em estoque aceita só a observação; destino exige tenant
         if (!current.tenantId && Object.keys(destinationFields).length > 0)
-            throw new AppError('DID em estoque não tem destino: atribua a um tenant', 409)
+            throw new AppError('did.stock_no_destination', 409)
         if (current.tenantId) await assertDestinationAccount(current.tenantId, rest.destinationSipAccountId)
     }
     const rows = await db
@@ -149,7 +148,7 @@ export const deleteDid = async (actor: Actor, id: string) => {
     try {
         await db.delete(dids).where(eq(dids.id, id))
     } catch (error) {
-        if (isReferencedRowError(error)) throw new AppError('DID em uso', 409)
+        if (isReferencedRowError(error)) throw new AppError('did.in_use', 409)
         throw error
     }
     // contas que usavam o DID como CallerID padrão ficam sem (FK set null)

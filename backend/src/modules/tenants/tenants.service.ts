@@ -14,8 +14,8 @@ import type { CreateTenantInput, ListTenantsQuery, UpdateTenantInput } from './s
 
 type TenantRow = typeof tenants.$inferSelect
 
-const NOT_FOUND = 'Tenant não encontrado'
-const CONFLICT = 'Já existe um tenant com esse domínio SIP ou contrato IXC'
+const NOT_FOUND = 'tenant.not_found'
+const CONFLICT = 'tenant.conflict'
 
 // listar, criar, editar e apagar tenant é só da equipe: a observação interna sai inteira
 const STAFF = { role: 'super_admin' } as const
@@ -45,7 +45,7 @@ export const requireTenant = async (id: string) => {
 const assertRoutePlan = async (id: string | undefined) => {
     if (!id) return
     const [row] = await db.select({ id: routePlans.id }).from(routePlans).where(eq(routePlans.id, id))
-    if (!row) throw new AppError('Plano de rotas não encontrado', 404)
+    if (!row) throw new AppError('route_plan.not_found', 404)
 }
 
 export const listTenants = async (query: ListTenantsQuery) => {
@@ -97,7 +97,7 @@ export const updateTenant = async (id: string, input: UpdateTenantInput) => {
             .from(sipAccounts)
             .where(eq(sipAccounts.tenantId, id))
             .limit(1)
-        if (account) throw new AppError('Domínio SIP não muda com contas criadas (as senhas dependem dele)', 409)
+        if (account) throw new AppError('tenant.sip_domain_locked', 409)
     }
     // status pelo painel é decisão manual: bloquear marca manual (o IXC não desfaz), ativar limpa a marca
     const blockedBy =
@@ -125,8 +125,7 @@ export const deleteTenant = async (id: string) => {
     try {
         await db.delete(tenants).where(eq(tenants.id, id))
     } catch (error) {
-        if (isReferencedRowError(error))
-            throw new AppError('Tenant ainda tem DIDs: devolva os números antes de apagar', 409)
+        if (isReferencedRowError(error)) throw new AppError('tenant.has_dids', 409)
         throw error
     }
     await requestReload('domain', 'htable', 'permissions')

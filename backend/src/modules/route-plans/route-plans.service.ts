@@ -18,8 +18,8 @@ import type {
 type PlanRow = typeof routePlans.$inferSelect
 type RouteRow = typeof outboundRoutes.$inferSelect
 
-const PLAN_NOT_FOUND = 'Plano de rotas não encontrado'
-const ROUTE_NOT_FOUND = 'Rota não encontrada'
+const PLAN_NOT_FOUND = 'route_plan.not_found'
+const ROUTE_NOT_FOUND = 'route.not_found'
 
 const toPublicPlan = (row: PlanRow) => ({
     id: row.id,
@@ -48,7 +48,7 @@ const requirePlan = async (id: string) => {
 const assertTrunkGroup = async (id: string | undefined) => {
     if (!id) return
     const [row] = await db.select({ id: trunkGroups.id }).from(trunkGroups).where(eq(trunkGroups.id, id))
-    if (!row) throw new AppError('Grupo de tronco não encontrado', 404)
+    if (!row) throw new AppError('trunk_group.not_found', 404)
 }
 
 export const listRoutePlans = async (query: ListRoutePlansQuery) => {
@@ -68,7 +68,7 @@ export const createRoutePlan = async (input: CreateRoutePlanInput) => {
     try {
         return toPublicPlan(requireReturned(await db.insert(routePlans).values(input).returning()))
     } catch (error) {
-        rethrowUniqueConflict(error, 'Já existe um plano de rotas com esse nome')
+        rethrowUniqueConflict(error, 'route_plan.name_conflict')
     }
 }
 
@@ -79,7 +79,7 @@ export const updateRoutePlan = async (id: string, input: CreateRoutePlanInput) =
             requireReturned(await db.update(routePlans).set(input).where(eq(routePlans.id, id)).returning()),
         )
     } catch (error) {
-        rethrowUniqueConflict(error, 'Já existe um plano de rotas com esse nome')
+        rethrowUniqueConflict(error, 'route_plan.name_conflict')
     }
 }
 
@@ -88,7 +88,7 @@ export const deleteRoutePlan = async (id: string) => {
     try {
         await db.delete(routePlans).where(eq(routePlans.id, id))
     } catch (error) {
-        if (isReferencedRowError(error)) throw new AppError('Plano em uso por tenant ou conta SIP', 409)
+        if (isReferencedRowError(error)) throw new AppError('route_plan.in_use', 409)
         throw error
     }
     await requestReload('drouting')
@@ -114,7 +114,7 @@ const requireRoute = async (routePlanId: string, id: string) => {
     return row
 }
 
-const ROUTE_CONFLICT = 'Já existe uma rota com esse prefixo e prioridade no plano'
+const ROUTE_CONFLICT = 'route.conflict'
 
 export const createRoute = async (routePlanId: string, input: CreateOutboundRouteInput) => {
     await requirePlan(routePlanId)

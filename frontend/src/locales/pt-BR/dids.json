@@ -1,0 +1,110 @@
+{
+    "page": {
+        "title": "DIDs",
+        "description": "Números de entrada e o destino de cada um.",
+        "portalDescription": "Números de entrada da sua empresa.",
+        "new": "Novo DID"
+    },
+    "destinationType": {
+        "sip_account": "Conta SIP",
+        "ip": "IP do PABX"
+    },
+    "stockFilter": {
+        "all": "Todos os DIDs",
+        "stock": "Em estoque",
+        "assigned": "Atribuídos"
+    },
+    "validation": {
+        "invalidNumber": "Número E.164 inválido (ex: 5511912345678)",
+        "onlyDigits": "Só dígitos",
+        "portRange": "Porta de 1 a 65535",
+        "chooseAccount": "Escolha a conta SIP",
+        "enterIp": "Informe o IP",
+        "invalidIp": "IP inválido",
+        "chooseTenant": "Escolha o tenant"
+    },
+    "toast": {
+        "creating": "Criando DID...",
+        "created": "DID criado",
+        "createError": "Erro ao criar DID",
+        "saving": "Salvando DID...",
+        "updated": "DID atualizado",
+        "updateError": "Erro ao atualizar DID",
+        "assigning": "Atribuindo DID...",
+        "assigned": "DID atribuído",
+        "assignError": "Erro ao atribuir DID",
+        "releasing": "Devolvendo ao estoque...",
+        "released": "DID devolvido ao estoque",
+        "releaseError": "Erro ao devolver o DID",
+        "deleting": "Apagando DID...",
+        "deleted": "DID apagado",
+        "deleteError": "Erro ao apagar DID",
+        "releasingMany": "Devolvendo números ao estoque...",
+        "releasedOne": "Número devolvido ao estoque",
+        "releasedMany": "Números devolvidos ao estoque",
+        "releaseManyError": "Erro ao devolver os números"
+    },
+    "form": {
+        "create": {
+            "title": "Novo DID",
+            "description": "Número E.164. Sem tenant, o número fica em estoque (livre, sem destino)."
+        },
+        "edit": {
+            "title": "Editar destino do DID",
+            "description": "Só o destino muda. Para outro tenant, devolva o DID ao estoque e atribua de novo."
+        },
+        "assign": {
+            "title": "Atribuir DID a um tenant",
+            "description": "Escolha o tenant e para onde as chamadas vão."
+        },
+        "number": "Número",
+        "numberHint": "E.164 sem o +, com o 55 do país.",
+        "tenant": "Tenant",
+        "stockOption": "Em estoque (sem tenant)",
+        "tenantPlaceholder": "Escolha o tenant",
+        "destination": "Destino",
+        "sipAccount": "Conta SIP",
+        "searchAccount": "Buscar conta SIP...",
+        "noAccountFound": "Nenhuma conta encontrada.",
+        "chooseTenantFirst": "Escolha o tenant antes",
+        "loading": "Carregando...",
+        "chooseAccount": "Escolha a conta",
+        "noAccounts": "Este tenant ainda não tem contas SIP.",
+        "pbxIp": "IP do PABX",
+        "port": "Porta",
+        "internalNote": "Observação interna",
+        "internalNoteHint": "Só a equipe do provedor vê. A empresa cliente não.",
+        "internalNotePlaceholder": "Ex: contrato negociado, contato do responsável...",
+        "cancel": "Cancelar",
+        "saving": "Salvando...",
+        "save": "Salvar"
+    },
+    "filters": {
+        "searchNumber": "Buscar por número",
+        "byTenant": "Filtrar por tenant",
+        "allTenants": "Todos os tenants",
+        "searchTenant": "Buscar tenant...",
+        "byStock": "Filtrar por estoque"
+    },
+    "table": {
+        "emptyTitle": "Nenhum DID encontrado",
+        "emptyHint": "Cadastre o primeiro número.",
+        "number": "Número",
+        "tenant": "Tenant",
+        "destinationType": "Tipo de destino",
+        "destination": "Destino",
+        "inStock": "Em estoque",
+        "release": "Devolver ao estoque",
+        "assign": "Atribuir a um tenant"
+    },
+    "releaseDialog": {
+        "title": "Devolver ao estoque",
+        "description": "Devolver {{number}} ao estoque? Ele deixa de ser do tenant, as chamadas para ele passam a receber \"número inexistente\" e as contas que o usavam como CallerID padrão ficam sem.",
+        "theNumber": "o número",
+        "confirm": "Devolver ao estoque"
+    },
+    "deleteDialog": {
+        "title": "Apagar DID",
+        "description": "Apagar o número {{number}}? Ele sai do cadastro e as chamadas para ele deixam de chegar."
+    }
+}

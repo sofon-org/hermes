@@ -1,0 +1,105 @@
+{
+    "page": {
+        "title": "Troncos",
+        "description": "Operadoras por onde as chamadas saem e chegam.",
+        "new": "Novo tronco"
+    },
+    "authType": {
+        "ip": "Por IP",
+        "register": "REGISTER (usuário e senha)"
+    },
+    "numberFormat": {
+        "e164": "E.164 com + (+5511...)",
+        "e164_no_plus": "E.164 sem + (5511...)",
+        "national": "Nacional, sem o 55 (11...)"
+    },
+    "status": {
+        "active": "Ativo",
+        "inactive": "Inativo",
+        "all": "Todos os status"
+    },
+    "filters": {
+        "searchPlaceholder": "Buscar por nome",
+        "statusLabel": "Filtrar por status"
+    },
+    "table": {
+        "emptyTitle": "Nenhum tronco encontrado",
+        "emptyHint": "Cadastre a primeira operadora.",
+        "name": "Nome",
+        "auth": "Autenticação",
+        "destination": "Destino",
+        "numberFormat": "Formato do número",
+        "status": "Status",
+        "rates": "Tarifas (custo do LCR)",
+        "deactivate": "Inativar",
+        "activate": "Ativar"
+    },
+    "dialog": {
+        "titleEdit": "Editar tronco",
+        "titleNew": "Novo tronco",
+        "descriptionEdit": "Mudar usuário ou realm exige a senha de novo. Senha vazia mantém a atual.",
+        "descriptionNew": "Operadora por onde as chamadas de saída saem e as de entrada chegam.",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando..."
+    },
+    "form": {
+        "name": "Nome",
+        "namePlaceholder": "Ex: Operadora X",
+        "authType": "Autenticação",
+        "host": "Host",
+        "hostPlaceholder": "IP ou hostname",
+        "port": "Porta",
+        "transport": "Transporte",
+        "username": "Usuário",
+        "realm": "Realm",
+        "realmDescription": "Domínio da operadora no desafio de autenticação.",
+        "password": "Senha",
+        "passwordKeep": "Deixe em branco para manter a senha atual.",
+        "numberFormat": "Formato do número",
+        "numberFormatDescription": "Como a operadora espera receber o número de destino.",
+        "techPrefix": "Prefixo técnico",
+        "techPrefixDescription": "Dígitos colados antes do número, se a operadora exigir. Opcional.",
+        "inboundAddress": "IP de entrada",
+        "inboundAddressDescription": "IP de onde a operadora envia as chamadas. Vazio usa o próprio host, quando for IP.",
+        "status": "Status"
+    },
+    "confirm": {
+        "deactivateTitle": "Inativar tronco",
+        "deactivateDescription": "Inativar {{name}}? Ele sai dos grupos de tronco e deixa de receber e enviar chamadas. Dá para ativar depois.",
+        "deactivateFallbackName": "o tronco",
+        "deactivateConfirm": "Inativar",
+        "deleteTitle": "Apagar tronco",
+        "deleteDescription": "Apagar {{name}}? Tronco que está em um grupo não pode ser apagado: tire-o do grupo antes ou inative.",
+        "deleteFallbackName": "o tronco"
+    },
+    "toast": {
+        "creating": "Criando tronco...",
+        "created": "Tronco criado",
+        "createError": "Erro ao criar tronco",
+        "saving": "Salvando tronco...",
+        "updated": "Tronco atualizado",
+        "updateError": "Erro ao atualizar tronco",
+        "statusUpdating": "Atualizando status...",
+        "activated": "Tronco ativado",
+        "deactivated": "Tronco inativado",
+        "statusError": "Erro ao atualizar status",
+        "deleting": "Apagando tronco...",
+        "deleted": "Tronco apagado",
+        "deleteError": "Erro ao apagar tronco"
+    },
+    "validation": {
+        "nameRequired": "Informe o nome",
+        "max100": "Máximo de 100 caracteres",
+        "hostInvalid": "Host inválido (IP ou hostname)",
+        "portRequired": "Informe a porta",
+        "portRange": "Porta de 1 a 65535",
+        "ipInvalid": "IP inválido",
+        "techPrefix": "Só dígitos, até 16",
+        "max128": "Máximo de 128 caracteres",
+        "max255": "Máximo de 255 caracteres",
+        "usernameRequired": "Informe o usuário",
+        "realmRequired": "Informe o realm",
+        "passwordRequired": "Informe a senha"
+    }
+}

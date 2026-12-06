@@ -2,6 +2,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { PageHeader } from "@/components/shared/layout/page-header"
 import { PaginationBar } from "@/components/shared/layout/pagination-bar"
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_app/tenants/")({
 })
 
 function TenantsPage() {
+    const { t } = useTranslation("tenants")
     const tenants = useTenants()
     const plans = useRoutePlanOptions()
     const { new: openNew } = Route.useSearch()
@@ -35,12 +37,12 @@ function TenantsPage() {
     return (
         <>
             <PageHeader
-                title="Tenants"
-                description="Empresas clientes do provedor. Abra um tenant para gerenciar as contas SIP."
+                title={t("list.title")}
+                description={t("list.description")}
                 actions={
                     <Button render={<Link to="/tenants/new" />}>
                         <PlusIcon />
-                        Nova empresa
+                        {t("list.newCompany")}
                     </Button>
                 }
             />
@@ -82,9 +84,9 @@ function TenantsPage() {
             <ConfirmDeleteDialog
                 open={blocking !== null}
                 onOpenChange={(open) => !open && setBlocking(null)}
-                title="Bloquear tenant"
-                description={`Bloquear ${blocking?.name ?? "o tenant"}? Ele deixa de fazer e receber chamadas novas, as em curso continuam e o painel dele perde o acesso. Dá para desbloquear depois.`}
-                confirmLabel="Bloquear"
+                title={t("list.blockTitle")}
+                description={t("list.blockDescription", { name: blocking?.name ?? t("list.blockFallbackName") })}
+                confirmLabel={t("list.blockConfirm")}
                 onConfirm={() =>
                     blocking ? tenants.changeTenantStatus(blocking.id, "blocked") : Promise.resolve(false)
                 }

@@ -7,6 +7,7 @@ import { tenants, trunkRates, trunks } from '../../db/schema'
 import { type Actor, assertTenantAccess, isSuperAdmin } from '../../lib/domain/roles'
 import { loadScope, type UserScope } from '../../lib/domain/scope'
 import { DEFAULT_TIMEZONE } from '../../lib/domain/timezone'
+import type { Locale } from '../../lib/locale'
 import { pageWindow, paginate } from '../../lib/pagination'
 import { escapeLike } from '../../lib/sql'
 import { indexRates, type Rate, rateOfCdr } from '../trunk-rates/trunk-rates.cost'
@@ -74,6 +75,54 @@ export const buildCdrWhere = (actor: Actor, filters: CdrFilters, scope: UserScop
         conditions.push(or(like(cdrs.src, pattern), like(cdrs.dst, pattern), like(cdrs.did, pattern)) as SQL)
     }
     return and(...conditions)
+}
+
+// Até 48 h o gráfico usa baldes de hora; acima disso, de dia no fuso do provedor (o dia do gráfico é o dia da operação).
+const HOURLY_MAX_MS = 48 * 3_600_000
+
+export const cdrTimeseries = async (actor: Actor, filters: CdrFilters) => {
+    const where = buildCdrWhere(actor, filters, await loadScope(actor))
+    const bucket = filters.to.getTime() - filters.from.getTime() <= HOURLY_MAX_MS ? 'hour' : 'day'
+    // literais (não parâmetros): com `$n` diferentes no select e no group by o Postgres vê expressões distintas
+    const tz = sql.raw(`'${DEFAULT_TIMEZONE}'`)
+    const at = sql<Date>`date_trunc(${sql.raw(`'${bucket}'`)}, ${cdrs.startedAt} at time zone ${tz}) at time zone ${tz}`
+    const rows = await db
+        .select({
+            at,
+            answered: sql<number>`count(${cdrs.answeredAt})::int`,
+            failed: sql<number>`count(*) filter (where ${cdrs.answeredAt} is null)::int`,
+        })
+        .from(cdrs)
+        .where(where)
+        .groupBy(at)
+        .orderBy(at)
+    return {
+        bucket,
+        points: rows.map((row) => ({ at: new Date(row.at).toISOString(), answered: row.answered, failed: row.failed })),
+    } as const
+}
+
+// Empresas que mais chamaram no período (mesmos filtros da listagem). Chamada sem empresa identificada fica de fora.
+export const TOP_TENANTS = 5
+
+export const topTenants = async (actor: Actor, filters: CdrFilters) => {
+    const where = buildCdrWhere(actor, filters, await loadScope(actor))
+    const total = sql<number>`count(*)::int`
+    const rows = await db
+        .select({
+            tenantId: cdrs.tenantId,
+            name: tenants.name,
+            total,
+            answered: sql<number>`count(${cdrs.answeredAt})::int`,
+            failed: sql<number>`count(*) filter (where ${cdrs.answeredAt} is null)::int`,
+        })
+        .from(cdrs)
+        .innerJoin(tenants, eq(tenants.id, cdrs.tenantId))
+        .where(where)
+        .groupBy(cdrs.tenantId, tenants.name)
+        .orderBy(desc(total), tenants.name)
+        .limit(TOP_TENANTS)
+    return { tenants: rows.map((row) => ({ ...row, tenantId: row.tenantId as string })) }
 }
 
 // Contar um período inteiro a cada página custa um scan do intervalo (centenas de ms com milhões de linhas, segundos com
@@ -212,11 +261,12 @@ async function* reportBatches(where: SQL | undefined, internal: boolean, limit =
     }
 }
 
-export const exportCdrs = async (actor: Actor, query: ExportCdrsQuery): Promise<CdrExport> => {
+export const exportCdrs = async (actor: Actor, query: ExportCdrsQuery, locale: Locale): Promise<CdrExport> => {
     const { format, ...filters } = query
     const internal = isSuperAdmin(actor)
     const where = buildCdrWhere(actor, filters, await loadScope(actor))
     const meta = {
+        locale,
         timeZone: await reportTimeZone(actor, filters),
         from: filters.from,
         to: filters.to,

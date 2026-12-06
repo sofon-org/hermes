@@ -8,17 +8,17 @@ import { LoginSchema } from './schemas/login.schema'
 export const login = withErrorHandling(async (req, reply) => {
     const { user, tokens } = await AuthService.login(LoginSchema.parse(req.body))
     setAuthCookies(reply, tokens)
-    return reply.send({ success: true, message: 'Login realizado', user })
+    return reply.send({ success: true, message: 'Logged in', user })
 })
 
 // Refresh recusado limpa os cookies para o front cair no login em vez de tentar de novo.
 export const refresh = withErrorHandling(async (req, reply) => {
     try {
         const refreshToken = req.cookies[REFRESH_COOKIE]
-        if (!refreshToken) throw new AppError('Sessão inválida ou expirada', 401)
+        if (!refreshToken) throw new AppError('auth.invalid_session', 401)
         const { user, tokens } = await AuthService.refresh(refreshToken)
         setAuthCookies(reply, tokens)
-        return reply.send({ success: true, message: 'Sessão renovada', user })
+        return reply.send({ success: true, message: 'Session renewed', user })
     } catch (error) {
         clearAuthCookies(reply)
         throw error
@@ -28,15 +28,15 @@ export const refresh = withErrorHandling(async (req, reply) => {
 export const logout = withErrorHandling(async (req, reply) => {
     await AuthService.logout({ accessToken: req.cookies[ACCESS_COOKIE], refreshToken: req.cookies[REFRESH_COOKIE] })
     clearAuthCookies(reply)
-    return reply.send({ success: true, message: 'Logout realizado' })
+    return reply.send({ success: true, message: 'Logged out' })
 })
 
 export const logoutAll = withErrorHandling(async (req, reply) => {
     await AuthService.revokeAllSessions(requireActor(req).id)
     clearAuthCookies(reply)
-    return reply.send({ success: true, message: 'Todas as sessões encerradas' })
+    return reply.send({ success: true, message: 'All sessions ended' })
 })
 
 export const me = withErrorHandling(async (req, reply) =>
-    reply.send({ success: true, message: 'Usuário autenticado', user: requireActor(req) }),
+    reply.send({ success: true, message: 'Authenticated user', user: requireActor(req) }),
 )

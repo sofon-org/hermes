@@ -47,7 +47,7 @@ export async function trunksRoutes(router: FastifyInstance) {
         {
             schema: {
                 tags,
-                summary: 'Cria tronco (por IP ou REGISTER; a senha vira HA1 e não é guardada)',
+                summary: 'Creates a trunk (by IP or REGISTER; the password becomes an HA1 and is not stored)',
                 security,
                 body: createTrunkSchema,
                 response: responses({ 201: TrunkResponse }, [400, 401, 403, 409]),
@@ -60,7 +60,7 @@ export async function trunksRoutes(router: FastifyInstance) {
         {
             schema: {
                 tags,
-                summary: 'Atualiza tronco (mudar usuário ou realm exige a senha de novo)',
+                summary: 'Updates a trunk (changing username or realm requires the password again)',
                 security,
                 params: trunkIdParamsSchema,
                 body: updateTrunkSchema,

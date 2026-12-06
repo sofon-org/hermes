@@ -1,5 +1,6 @@
 // Tabelas só de leitura do portal da empresa: contas SIP, DIDs e chamadas. Sem tronco, tarifa nem custo da operadora.
 import { PhoneCallIcon, PhoneIncomingIcon, UserRoundIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { statusTones, ToneBadge } from "@/components/shared/badges/tone-badge"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
 import { TableSkeletonRows } from "@/components/shared/feedback/table-skeleton-rows"
@@ -13,13 +14,14 @@ import { formatDateTime } from "@/lib/format-datetime"
 type ListProps = { loading: boolean; hasFilters: boolean }
 
 export function PortalSipTable({ accounts, loading, hasFilters }: ListProps & { accounts: SipAccount[] }) {
+    const { t } = useTranslation("portal")
     if (!loading && accounts.length === 0) {
         return (
             <TableEmpty
                 icon={UserRoundIcon}
-                title="Nenhuma conta SIP"
+                title={t("sip.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Você ainda não tem contas SIP liberadas. Fale com o administrador."
+                emptyHint={t("sip.emptyHint")}
             />
         )
     }
@@ -27,10 +29,10 @@ export function PortalSipTable({ accounts, loading, hasFilters }: ListProps & { 
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Conta</TableHead>
-                    <TableHead>Autenticação</TableHead>
-                    <TableHead>DDD</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t("sip.account")}</TableHead>
+                    <TableHead>{t("sip.authType")}</TableHead>
+                    <TableHead>{t("sip.areaCode")}</TableHead>
+                    <TableHead>{t("sip.status")}</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -56,13 +58,14 @@ export function PortalSipTable({ accounts, loading, hasFilters }: ListProps & { 
 }
 
 export function PortalDidsTable({ dids, loading, hasFilters }: ListProps & { dids: Did[] }) {
+    const { t } = useTranslation("portal")
     if (!loading && dids.length === 0) {
         return (
             <TableEmpty
                 icon={PhoneIncomingIcon}
-                title="Nenhum DID"
+                title={t("dids.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Você ainda não tem DIDs liberados. Fale com o administrador."
+                emptyHint={t("dids.emptyHint")}
             />
         )
     }
@@ -70,8 +73,8 @@ export function PortalDidsTable({ dids, loading, hasFilters }: ListProps & { did
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Número</TableHead>
-                    <TableHead>Destino</TableHead>
+                    <TableHead>{t("dids.number")}</TableHead>
+                    <TableHead>{t("dids.destination")}</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -98,13 +101,14 @@ export function PortalCdrsTable({
     hasFilters,
     timeZone,
 }: ListProps & { cdrs: Cdr[]; timeZone: string }) {
+    const { t } = useTranslation("portal")
     if (!loading && cdrs.length === 0) {
         return (
             <TableEmpty
                 icon={PhoneCallIcon}
-                title="Nenhuma chamada no período"
+                title={t("cdrs.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Não houve chamadas dos seus itens entre o início e o fim escolhidos."
+                emptyHint={t("cdrs.emptyHint")}
             />
         )
     }
@@ -112,12 +116,12 @@ export function PortalCdrsTable({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Início</TableHead>
-                    <TableHead>Direção</TableHead>
-                    <TableHead>Origem</TableHead>
-                    <TableHead>Destino</TableHead>
-                    <TableHead>Duração</TableHead>
-                    <TableHead>Resultado</TableHead>
+                    <TableHead>{t("cdrs.start")}</TableHead>
+                    <TableHead>{t("cdrs.direction")}</TableHead>
+                    <TableHead>{t("cdrs.source")}</TableHead>
+                    <TableHead>{t("cdrs.destination")}</TableHead>
+                    <TableHead>{t("cdrs.duration")}</TableHead>
+                    <TableHead>{t("cdrs.result")}</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -138,8 +142,9 @@ export function PortalCdrsTable({
                                 <TableCell>
                                     <ToneBadge tone={answered ? "success" : "danger"}>
                                         {answered
-                                            ? "Atendida"
-                                            : (cdrReasonLabel(cdr.sipCode, cdr.q850Cause) ?? `Falha ${cdr.sipCode}`)}
+                                            ? t("cdrs.answered")
+                                            : (cdrReasonLabel(cdr.sipCode, cdr.q850Cause) ??
+                                              t("cdrs.failure", { code: cdr.sipCode }))}
                                     </ToneBadge>
                                 </TableCell>
                             </TableRow>

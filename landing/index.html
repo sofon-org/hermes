@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="Hermes é uma plataforma de SIP trunking para provedores: Kamailio e RTPengine com painel para empresas, rotas, tarifas, CDR e monitoramento."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Hermes: SIP trunking para provedores" />
+    <meta
+      property="og:description"
+      content="Empresas clientes, rotas com LCR por custo, CDR com fila durável e monitoramento num só painel."
+    />
+    <link rel="icon" type="image/png" href="/logo-mark-light.png" />
+    <title>Hermes: SIP trunking para provedores</title>
+    <script>
+      // Aplica o tema salvo antes da primeira pintura. Padrão: escuro (mesma chave "theme" do painel).
+      ;(function () {
+        try {
+          var stored = localStorage.getItem("theme")
+          var dark = stored === null || stored === "dark" || (stored === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
+          var root = document.documentElement
+          root.classList.remove("light", "dark")
+          root.classList.add(dark ? "dark" : "light")
+        } catch (_) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

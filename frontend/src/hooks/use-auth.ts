@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 import { api } from "@/lib/api"
 import { apiError, apiStatus } from "@/lib/api-error"
+import i18n from "@/lib/i18n"
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone"
 
 export type Role = "user" | "admin" | "super_admin"
@@ -18,8 +19,8 @@ export type AuthUser = {
 
 // Espelha login.schema de backend/src/modules/auth/schemas
 export const loginSchema = z.object({
-    email: z.string().trim().min(1, "Informe o e-mail"),
-    password: z.string().min(1, "Informe a senha"),
+    email: z.string().trim().min(1, "auth:validation.emailRequired"),
+    password: z.string().min(1, "auth:validation.passwordRequired"),
 })
 export type LoginForm = z.infer<typeof loginSchema>
 
@@ -60,7 +61,7 @@ export function useAuth() {
             await loginMutation.mutateAsync(form)
             return true
         } catch (err) {
-            toast.error(apiError(err, "Não foi possível entrar"))
+            toast.error(apiError(err, i18n.t("auth:login.error")))
             return false
         }
     }

@@ -1,8 +1,10 @@
 // "Atualizado há X" com ponto que pulsa enquanto o worker está checando; âmbar quando a última checagem ficou velha.
+import { useTranslation } from "react-i18next"
 import { isStale, sinceShort } from "@/hooks/use-monitoring"
 import { cn } from "@/lib/utils"
 
 export function LiveIndicator({ lastCheckAt }: { lastCheckAt: string | null }) {
+    const { t } = useTranslation("monitoring")
     const stale = isStale(lastCheckAt)
     return (
         <span className="text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs">
@@ -17,7 +19,7 @@ export function LiveIndicator({ lastCheckAt }: { lastCheckAt: string | null }) {
                     )}
                 />
             </span>
-            {lastCheckAt ? `Atualizado ${sinceShort(lastCheckAt)}` : "Sem checagem"}
+            {lastCheckAt ? t("live.updated", { since: sinceShort(lastCheckAt) }) : t("live.none")}
         </span>
     )
 }

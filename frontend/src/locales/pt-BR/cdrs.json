@@ -1,0 +1,89 @@
+{
+    "page": {
+        "title": "Chamadas (CDR)",
+        "description": "Registro das chamadas de um período de até 31 dias.",
+        "portalTitle": "Chamadas",
+        "portalDescription": "Histórico de um período de até 31 dias."
+    },
+    "direction": {
+        "outbound": "Saída",
+        "inbound": "Entrada",
+        "internal": "Interna",
+        "all": "Todas as direções"
+    },
+    "resultFilter": {
+        "all": "Todos os resultados",
+        "answered": "Atendidas",
+        "failed": "Falhas"
+    },
+    "result": {
+        "answered": "Atendida",
+        "failed": "Falha"
+    },
+    "reason": {
+        "480_20": "Conta offline",
+        "486_17": "Ocupado",
+        "404_1": "Número inexistente",
+        "403_21": "Bloqueado",
+        "503_34": "Limite de canais",
+        "503_38": "Operadoras falharam"
+    },
+    "range": {
+        "required": "Informe o início e o fim do período",
+        "startBeforeEnd": "O início precisa ser antes do fim",
+        "max": "Período máximo de {{days}} dias"
+    },
+    "export": {
+        "button": "Exportar",
+        "exporting": "Exportando...",
+        "error": "Erro ao exportar CDRs",
+        "csv": "CSV (para sistemas)",
+        "xlsx": "Excel (.xlsx)",
+        "pdf": "PDF (para imprimir)"
+    },
+    "filters": {
+        "searchNumber": "Buscar por número",
+        "byTenant": "Filtrar por tenant",
+        "allTenants": "Todos os tenants",
+        "searchTenant": "Buscar tenant...",
+        "byTrunk": "Filtrar por tronco",
+        "allTrunks": "Todos os troncos",
+        "searchTrunk": "Buscar tronco...",
+        "byDirection": "Filtrar por direção",
+        "byResult": "Filtrar por resultado",
+        "clear": "Limpar filtros"
+    },
+    "table": {
+        "emptyTitle": "Nenhuma chamada no período",
+        "emptyHint": "Não houve chamadas entre o início e o fim escolhidos.",
+        "start": "Início",
+        "direction": "Direção",
+        "source": "Origem",
+        "destination": "Destino",
+        "tenant": "Tenant",
+        "trunk": "Tronco",
+        "duration": "Duração",
+        "estimatedCostShort": "Custo est.",
+        "estimatedCostHint": "Custo estimado pela tarifa atual do tronco. Se a tarifa mudar, o valor das chamadas antigas muda junto.",
+        "result": "Resultado",
+        "sip": "SIP",
+        "q850": "Causa Q.850",
+        "rejectIp": "IP que recusou",
+        "rateBreakdown": "Tarifa {{prefix}}: {{cost}}/min, cobrança {{billing}}",
+        "rateConnectionFee": ", mais {{fee}} por discagem"
+    },
+    "detail": {
+        "title": "Chamada",
+        "direction": "Direção",
+        "source": "Origem",
+        "destination": "Destino",
+        "tenant": "Tenant",
+        "trunk": "Tronco",
+        "duration": "Duração",
+        "estimatedCost": "Custo estimado",
+        "sipCode": "Código SIP",
+        "q850": "Causa Q.850",
+        "rejectIp": "IP que recusou",
+        "callId": "Call-ID"
+    }
+}

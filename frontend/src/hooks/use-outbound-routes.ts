@@ -4,6 +4,7 @@ import { z } from "zod"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { runWithToast } from "@/lib/mutation-toast"
 
 export type OutboundRoute = ApiGet<"/api/v1/route-plans/{routePlanId}/routes/">["routes"][number]
@@ -11,17 +12,17 @@ export type OutboundRoute = ApiGet<"/api/v1/route-plans/{routePlanId}/routes/">[
 // Espelha createOutboundRouteSchema de backend/src/modules/route-plans/schemas/route-plan.schema.ts. O prefixo (prefixSchema)
 // aceita vazio, que casa com qualquer número. Prioridade e prefixo entram como texto no formulário.
 export const outboundRouteFormSchema = z.object({
-    name: z.string().trim().min(1, "Informe o nome").max(255, "Máximo de 255 caracteres"),
+    name: z.string().trim().min(1, "routePlans:validation.nameRequired").max(255, "routePlans:validation.max255"),
     prefix: z
         .string()
         .trim()
-        .regex(/^\d{0,32}$/, "Só dígitos, até 32 (E.164 sem +)"),
-    trunkGroupId: z.string().min(1, "Escolha o grupo de tronco"),
+        .regex(/^\d{0,32}$/, "routePlans:validation.prefix"),
+    trunkGroupId: z.string().min(1, "routePlans:validation.groupRequired"),
     priority: z
         .string()
         .trim()
-        .regex(/^\d+$/, "Informe a prioridade")
-        .refine((value) => Number(value) <= 1000, "Prioridade de 0 a 1000"),
+        .regex(/^\d+$/, "routePlans:validation.priorityRequired")
+        .refine((value) => Number(value) <= 1000, "routePlans:validation.priorityRange"),
 })
 export type OutboundRouteForm = z.infer<typeof outboundRouteFormSchema>
 
@@ -69,20 +70,33 @@ export function useOutboundRoutes(planId: string) {
     })
 
     const createRoute = async (form: OutboundRouteForm) =>
-        (await runWithToast({ loading: "Criando rota...", success: "Rota criada", error: "Erro ao criar rota" }, () =>
-            createMutation.mutateAsync(toOutboundRoutePayload(form)),
+        (await runWithToast(
+            {
+                loading: i18n.t("routePlans:toast.routeCreating"),
+                success: i18n.t("routePlans:toast.routeCreated"),
+                error: i18n.t("routePlans:toast.routeCreateError"),
+            },
+            () => createMutation.mutateAsync(toOutboundRoutePayload(form)),
         )) !== null
 
     const updateRoute = async (id: string, form: OutboundRouteForm) =>
         (await runWithToast(
-            { loading: "Salvando rota...", success: "Rota atualizada", error: "Erro ao atualizar rota" },
+            {
+                loading: i18n.t("routePlans:toast.routeSaving"),
+                success: i18n.t("routePlans:toast.routeUpdated"),
+                error: i18n.t("routePlans:toast.routeUpdateError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: toOutboundRoutePayload(form) }),
             refreshOnNotFound,
         )) !== null
 
     const deleteRoute = async (id: string) =>
         (await runWithToast(
-            { loading: "Apagando rota...", success: "Rota apagada", error: "Erro ao apagar rota" },
+            {
+                loading: i18n.t("routePlans:toast.routeDeleting"),
+                success: i18n.t("routePlans:toast.routeDeleted"),
+                error: i18n.t("routePlans:toast.routeDeleteError"),
+            },
             () => deleteMutation.mutateAsync(id),
             refreshOnNotFound,
         )) !== null

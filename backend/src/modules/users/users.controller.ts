@@ -6,13 +6,13 @@ import * as UsersService from './users.service'
 
 export const list = withErrorHandling(async (req, reply) => {
     const result = await UsersService.listUsers(requireActor(req), listUsersQuerySchema.parse(req.query))
-    return reply.send({ success: true, message: 'Usuários listados', ...result })
+    return reply.send({ success: true, message: 'Users listed', ...result })
 })
 
 export const get = withErrorHandling(async (req, reply) => {
     const { id } = userIdParamsSchema.parse(req.params)
     const user = await UsersService.getUser(requireActor(req), id)
-    return reply.send({ success: true, message: 'Usuário encontrado', user })
+    return reply.send({ success: true, message: 'User found', user })
 })
 
 export const create = withErrorHandling(async (req, reply) => {
@@ -20,23 +20,23 @@ export const create = withErrorHandling(async (req, reply) => {
     return reply
         .code(201)
         .header('cache-control', 'no-store')
-        .send({ success: true, message: 'Usuário criado', ...result })
+        .send({ success: true, message: 'User created', ...result })
 })
 
 export const update = withErrorHandling(async (req, reply) => {
     const { id } = userIdParamsSchema.parse(req.params)
     const user = await UsersService.updateUser(requireActor(req), id, updateUserSchema.parse(req.body))
-    return reply.send({ success: true, message: 'Usuário atualizado', user })
+    return reply.send({ success: true, message: 'User updated', user })
 })
 
 export const resetPassword = withErrorHandling(async (req, reply) => {
     const { id } = userIdParamsSchema.parse(req.params)
     const result = await UsersService.resetPassword(requireActor(req), id)
-    return reply.header('cache-control', 'no-store').send({ success: true, message: 'Senha redefinida', ...result })
+    return reply.header('cache-control', 'no-store').send({ success: true, message: 'Password reset', ...result })
 })
 
 export const remove = withErrorHandling(async (req, reply) => {
     const { id } = userIdParamsSchema.parse(req.params)
     await UsersService.deleteUser(requireActor(req), id)
-    return reply.send({ success: true, message: 'Usuário apagado' })
+    return reply.send({ success: true, message: 'User deleted' })
 })

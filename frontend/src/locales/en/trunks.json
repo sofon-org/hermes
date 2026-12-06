@@ -1,0 +1,105 @@
+{
+    "page": {
+        "title": "Trunks",
+        "description": "Carriers that calls go out and come in through.",
+        "new": "New trunk"
+    },
+    "authType": {
+        "ip": "By IP",
+        "register": "REGISTER (username and password)"
+    },
+    "numberFormat": {
+        "e164": "E.164 with + (+5511...)",
+        "e164_no_plus": "E.164 without + (5511...)",
+        "national": "National, without the 55 (11...)"
+    },
+    "status": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "all": "All statuses"
+    },
+    "filters": {
+        "searchPlaceholder": "Search by name",
+        "statusLabel": "Filter by status"
+    },
+    "table": {
+        "emptyTitle": "No trunks found",
+        "emptyHint": "Add the first carrier.",
+        "name": "Name",
+        "auth": "Authentication",
+        "destination": "Destination",
+        "numberFormat": "Number format",
+        "status": "Status",
+        "rates": "Rates (LCR cost)",
+        "deactivate": "Deactivate",
+        "activate": "Activate"
+    },
+    "dialog": {
+        "titleEdit": "Edit trunk",
+        "titleNew": "New trunk",
+        "descriptionEdit": "Changing the username or realm requires the password again. An empty password keeps the current one.",
+        "descriptionNew": "Carrier that outbound calls leave through and inbound calls arrive from.",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving..."
+    },
+    "form": {
+        "name": "Name",
+        "namePlaceholder": "E.g. Carrier X",
+        "authType": "Authentication",
+        "host": "Host",
+        "hostPlaceholder": "IP or hostname",
+        "port": "Port",
+        "transport": "Transport",
+        "username": "Username",
+        "realm": "Realm",
+        "realmDescription": "Carrier domain in the authentication challenge.",
+        "password": "Password",
+        "passwordKeep": "Leave blank to keep the current password.",
+        "numberFormat": "Number format",
+        "numberFormatDescription": "How the carrier expects to receive the destination number.",
+        "techPrefix": "Technical prefix",
+        "techPrefixDescription": "Digits prepended to the number, if the carrier requires it. Optional.",
+        "inboundAddress": "Inbound IP",
+        "inboundAddressDescription": "IP the carrier sends calls from. Empty uses the host itself, when it is an IP.",
+        "status": "Status"
+    },
+    "confirm": {
+        "deactivateTitle": "Deactivate trunk",
+        "deactivateDescription": "Deactivate {{name}}? It leaves its trunk groups and stops receiving and sending calls. You can activate it again later.",
+        "deactivateFallbackName": "the trunk",
+        "deactivateConfirm": "Deactivate",
+        "deleteTitle": "Delete trunk",
+        "deleteDescription": "Delete {{name}}? A trunk that belongs to a group cannot be deleted: remove it from the group first or deactivate it.",
+        "deleteFallbackName": "the trunk"
+    },
+    "toast": {
+        "creating": "Creating trunk...",
+        "created": "Trunk created",
+        "createError": "Failed to create trunk",
+        "saving": "Saving trunk...",
+        "updated": "Trunk updated",
+        "updateError": "Failed to update trunk",
+        "statusUpdating": "Updating status...",
+        "activated": "Trunk activated",
+        "deactivated": "Trunk deactivated",
+        "statusError": "Failed to update status",
+        "deleting": "Deleting trunk...",
+        "deleted": "Trunk deleted",
+        "deleteError": "Failed to delete trunk"
+    },
+    "validation": {
+        "nameRequired": "Enter the name",
+        "max100": "Maximum of 100 characters",
+        "hostInvalid": "Invalid host (IP or hostname)",
+        "portRequired": "Enter the port",
+        "portRange": "Port from 1 to 65535",
+        "ipInvalid": "Invalid IP",
+        "techPrefix": "Digits only, up to 16",
+        "max128": "Maximum of 128 characters",
+        "max255": "Maximum of 255 characters",
+        "usernameRequired": "Enter the username",
+        "realmRequired": "Enter the realm",
+        "passwordRequired": "Enter the password"
+    }
+}

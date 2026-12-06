@@ -2,6 +2,7 @@
 // onde o Select comum obriga a rolar. Mesmo contrato do FilterSelect.
 import { ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -21,9 +22,10 @@ export function FilterCombobox<T extends string>({
     onValueChange,
     items,
     label,
-    searchPlaceholder = "Buscar...",
+    searchPlaceholder,
     className,
 }: FilterComboboxProps<T>) {
+    const { t } = useTranslation("shared")
     const [open, setOpen] = useState(false)
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -44,9 +46,9 @@ export function FilterCombobox<T extends string>({
             </PopoverTrigger>
             <PopoverContent align="start" className="w-64 gap-0 p-0">
                 <Command className="gap-1.5 p-1.5">
-                    <CommandInput placeholder={searchPlaceholder} />
+                    <CommandInput placeholder={searchPlaceholder ?? t("filter.searchPlaceholder")} />
                     <CommandList>
-                        <CommandEmpty>Nada encontrado.</CommandEmpty>
+                        <CommandEmpty>{t("filter.empty")}</CommandEmpty>
                         {Object.entries(items).map(([key, text]) => (
                             <CommandItem
                                 key={key}

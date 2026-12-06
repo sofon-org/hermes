@@ -7,6 +7,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { internalNoteField, notePayload, noteToForm } from "@/lib/internal-note"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
@@ -15,19 +16,21 @@ export type User = ApiGet<"/api/v1/users/">["records"][number]
 export type UserSecret = { title: string; account: string; password: string }
 export type UserStatus = User["status"]
 
-export const userStatusLabels: Record<string, string> = { active: "Ativo", blocked: "Bloqueado", inactive: "Inativo" }
-export const userRoleLabels: Record<string, string> = {
-    super_admin: "Equipe interna",
-    admin: "Administrador",
-    user: "Usuário",
-}
+// Rótulos traduzidos na hora do uso (o idioma muda em runtime).
+export const userStatusLabel = (status: string) => i18n.t(`users:status.${status}`)
+export const userRoleLabel = (role: string) => i18n.t(`users:role.${role}`)
+export const userRoleLabels = (): Record<string, string> => ({
+    super_admin: userRoleLabel("super_admin"),
+    admin: userRoleLabel("admin"),
+    user: userRoleLabel("user"),
+})
 
 // Espelha createUserSchema e updateUserSchema de backend/src/modules/users/schemas/user.schema.ts.
 export const userFormSchema = z.object({
     // só o super_admin escolhe; o admin do tenant sempre cria `user` (a API recusa o resto)
     role: z.enum(["admin", "user"]),
-    name: z.string().trim().min(1, "Informe o nome").max(255),
-    email: z.string().trim().toLowerCase().pipe(z.email("E-mail inválido")),
+    name: z.string().trim().min(1, "users:validation.nameRequired").max(255),
+    email: z.string().trim().toLowerCase().pipe(z.email("users:validation.emailInvalid")),
     didIds: z.array(z.string()),
     sipAccountIds: z.array(z.string()),
     internalNote: internalNoteField,
@@ -48,20 +51,27 @@ export const userToForm = (user: User | null, canSeeNote = false): UserForm => (
 const PAGE_SIZE = 20
 
 // `onSecret` recebe a senha gerada (criação e reset): o backend só a devolve nessa resposta.
-export function useUsers(tenantId: string, onSecret: (secret: UserSecret) => void) {
+// `tenantId` null = administradores do sistema (papel super_admin, sem empresa).
+export function useUsers(tenantId: string | null, onSecret: (secret: UserSecret) => void) {
     const qc = useQueryClient()
     const [page, setPage] = useState(1)
     const [search, setSearchState] = useState("")
     const debouncedSearch = useDebouncedValue(search.trim())
-    const params = { tenantId, page, limit: PAGE_SIZE, search: debouncedSearch || undefined }
+    const scopeKey = tenantId ?? "admins"
+    const params = {
+        ...(tenantId ? { tenantId } : { role: "super_admin" }),
+        page,
+        limit: PAGE_SIZE,
+        search: debouncedSearch || undefined,
+    }
 
     const { data, isLoading: loading } = useQuery({
-        queryKey: ["users", tenantId, "list", params],
+        queryKey: ["users", scopeKey, "list", params],
         queryFn: async () => (await api.get<Paginated<User>>("/users", { params })).data,
         placeholderData: keepPreviousData,
     })
 
-    const invalidate = () => qc.invalidateQueries({ queryKey: ["users", tenantId] })
+    const invalidate = () => qc.invalidateQueries({ queryKey: ["users", scopeKey] })
     const refreshOnNotFound = (err: unknown) => {
         if (apiStatus(err) === 404) void invalidate()
     }
@@ -73,11 +83,13 @@ export function useUsers(tenantId: string, onSecret: (secret: UserSecret) => voi
                 await api.post<WithPassword>("/users", {
                     name: form.name,
                     email: form.email,
-                    role: form.role,
+                    role: tenantId ? form.role : "super_admin",
                     tenantId,
                     ...notePayload(form),
                     // escopo só existe para o papel user; admin vê tudo e a API recusaria
-                    ...(form.role === "user" ? { didIds: form.didIds, sipAccountIds: form.sipAccountIds } : {}),
+                    ...(tenantId && form.role === "user"
+                        ? { didIds: form.didIds, sipAccountIds: form.sipAccountIds }
+                        : {}),
                 })
             ).data,
         onSuccess: invalidate,
@@ -103,18 +115,30 @@ export function useUsers(tenantId: string, onSecret: (secret: UserSecret) => voi
 
     const createUser = async (form: UserForm) => {
         const result = await runWithToast(
-            { loading: "Criando usuário...", success: "Usuário criado", error: "Erro ao criar usuário" },
+            {
+                loading: i18n.t("users:toast.creating"),
+                success: i18n.t("users:toast.created"),
+                error: i18n.t("users:toast.createError"),
+            },
             () => createMutation.mutateAsync(form),
         )
         if (!result) return false
-        onSecret({ title: "Usuário criado", account: result.user.email, password: result.generatedPassword })
+        onSecret({
+            title: i18n.t("users:secret.created"),
+            account: result.user.email,
+            password: result.generatedPassword,
+        })
         return true
     }
 
     // O e-mail não muda depois de criado: só nome e escopo vão no PATCH.
     const updateUser = async (target: User, form: UserForm) =>
         (await runWithToast(
-            { loading: "Salvando usuário...", success: "Usuário atualizado", error: "Erro ao atualizar usuário" },
+            {
+                loading: i18n.t("users:toast.saving"),
+                success: i18n.t("users:toast.updated"),
+                error: i18n.t("users:toast.updateError"),
+            },
             () =>
                 updateMutation.mutateAsync({
                     id: target.id,
@@ -134,9 +158,9 @@ export function useUsers(tenantId: string, onSecret: (secret: UserSecret) => voi
     const changeStatus = async (id: string, next: UserStatus) =>
         (await runWithToast(
             {
-                loading: "Atualizando status...",
-                success: next === "active" ? "Usuário desbloqueado" : "Usuário bloqueado",
-                error: "Erro ao atualizar status",
+                loading: i18n.t("users:toast.statusUpdating"),
+                success: i18n.t(next === "active" ? "users:toast.unblocked" : "users:toast.blocked"),
+                error: i18n.t("users:toast.statusError"),
             },
             () => updateMutation.mutateAsync({ id, payload: { status: next } }),
             refreshOnNotFound,
@@ -144,18 +168,30 @@ export function useUsers(tenantId: string, onSecret: (secret: UserSecret) => voi
 
     const resetPassword = async (id: string) => {
         const result = await runWithToast(
-            { loading: "Gerando senha...", success: "Senha gerada", error: "Erro ao gerar senha" },
+            {
+                loading: i18n.t("users:toast.resetting"),
+                success: i18n.t("users:toast.reset"),
+                error: i18n.t("users:toast.resetError"),
+            },
             () => resetMutation.mutateAsync(id),
             refreshOnNotFound,
         )
         if (!result) return false
-        onSecret({ title: "Nova senha gerada", account: result.user.email, password: result.generatedPassword })
+        onSecret({
+            title: i18n.t("users:secret.newPassword"),
+            account: result.user.email,
+            password: result.generatedPassword,
+        })
         return true
     }
 
     const deleteUser = async (id: string) =>
         (await runWithToast(
-            { loading: "Apagando usuário...", success: "Usuário apagado", error: "Erro ao apagar usuário" },
+            {
+                loading: i18n.t("users:toast.deleting"),
+                success: i18n.t("users:toast.deleted"),
+                error: i18n.t("users:toast.deleteError"),
+            },
             () => deleteMutation.mutateAsync(id),
             refreshOnNotFound,
         )) !== null

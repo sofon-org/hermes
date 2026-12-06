@@ -6,6 +6,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { internalNoteField, notePayload, noteToForm } from "@/lib/internal-note"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
@@ -14,12 +15,31 @@ export type SipAccount = ApiGet<"/api/v1/tenants/{tenantId}/sip-accounts/">["rec
 export type GeneratedSecret = { title: string; account: string; password: string }
 
 export const sipAuthTypes = ["digest", "ip"] as const
-export const sipAuthTypeLabels: Record<string, string> = { digest: "Usuário e senha (digest)", ip: "Por IP" }
+// Getters resolvem o idioma no uso (a troca de idioma em runtime não pode ficar presa num valor de módulo).
+export const sipAuthTypeLabels: Record<string, string> = {
+    get digest() {
+        return i18n.t("sipAccounts:authType.digest")
+    },
+    get ip() {
+        return i18n.t("sipAccounts:authType.ip")
+    },
+}
 export const sipStatuses = ["active", "blocked"] as const
 export type SipStatus = (typeof sipStatuses)[number]
 export type SipStatusFilter = SipStatus | "all"
-export const sipStatusLabels: Record<string, string> = { active: "Ativa", blocked: "Bloqueada" }
-export const sipStatusFilterLabels: Record<string, string> = { all: "Todos os status", ...sipStatusLabels }
+export const sipStatusLabels: Record<string, string> = {
+    get active() {
+        return i18n.t("sipAccounts:status.active")
+    },
+    get blocked() {
+        return i18n.t("sipAccounts:status.blocked")
+    },
+}
+export const sipStatusFilterLabels = (): Record<string, string> => ({
+    all: i18n.t("sipAccounts:status.all"),
+    active: sipStatusLabels.active as string,
+    blocked: sipStatusLabels.blocked as string,
+})
 
 // Valor do select para "sem plano" e "sem DID": o Select não aceita string vazia como opção.
 export const NONE = "none"
@@ -30,18 +50,18 @@ export const parseAddresses = (raw: string) => raw.split(/[\s,;]+/).filter(Boole
 const optionalChannels = z
     .string()
     .trim()
-    .regex(/^\d*$/, "Só dígitos")
-    .refine((value) => value === "" || Number(value) <= 10000, "Máximo de 10000")
+    .regex(/^\d*$/, "sipAccounts:validation.onlyDigits")
+    .refine((value) => value === "" || Number(value) <= 10000, "sipAccounts:validation.maxChannels")
 
 export const sipUsernameSchema = z
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9._-]{2,64}$/, "Usuário inválido (2 a 64: letras, dígitos, ponto, hífen, sublinhado)")
+    .regex(/^[a-z0-9._-]{2,64}$/, "sipAccounts:validation.invalidUsername")
 export const sipAreaCodeSchema = z
     .string()
     .trim()
-    .regex(/^[1-9]\d$/, "DDD inválido (2 dígitos, ex: 11)")
+    .regex(/^[1-9]\d$/, "sipAccounts:validation.invalidAreaCode")
 
 // Espelha createSipAccountSchema e updateSipAccountSchema de backend/src/modules/sip-accounts/schemas/sip-account.schema.ts.
 // Os IPs vêm num texto (um por linha ou separados por vírgula) e a conta por IP exige ao menos um.
@@ -62,11 +82,11 @@ export const sipAccountFormSchema = z
         if (form.authType !== "ip") return
         const list = parseAddresses(form.addresses)
         const issue = (message: string) => ctx.addIssue({ code: "custom", path: ["addresses"], message })
-        if (list.length === 0) return issue("Informe ao menos um IP")
-        if (list.length > 20) return issue("Máximo de 20 IPs")
+        if (list.length === 0) return issue("sipAccounts:validation.enterIp")
+        if (list.length > 20) return issue("sipAccounts:validation.maxIps")
         const invalid = list.find((address) => !isIp(address))
-        if (invalid) return issue(`IP inválido: ${invalid}`)
-        if (new Set(list).size !== list.length) issue("IP repetido")
+        if (invalid) return issue("sipAccounts:validation.invalidIp")
+        if (new Set(list).size !== list.length) issue("sipAccounts:validation.duplicateIp")
     })
 export type SipAccountForm = z.infer<typeof sipAccountFormSchema>
 
@@ -161,13 +181,17 @@ export function useSipAccounts(tenantId: string, onSecret: (secret: GeneratedSec
 
     const createSipAccount = async (form: SipAccountForm) => {
         const result = await runWithToast(
-            { loading: "Criando conta SIP...", success: "Conta SIP criada", error: "Erro ao criar conta SIP" },
+            {
+                loading: i18n.t("sipAccounts:toast.creating"),
+                success: i18n.t("sipAccounts:toast.created"),
+                error: i18n.t("sipAccounts:toast.createError"),
+            },
             () => createMutation.mutateAsync(toSipCreatePayload(form)),
         )
         if (!result) return false
         if (result.generatedPassword)
             onSecret({
-                title: "Conta SIP criada",
+                title: i18n.t("sipAccounts:secret.created"),
                 account: result.sipAccount.sipUri,
                 password: result.generatedPassword,
             })
@@ -176,7 +200,11 @@ export function useSipAccounts(tenantId: string, onSecret: (secret: GeneratedSec
 
     const updateSipAccount = async (id: string, form: SipAccountForm) =>
         (await runWithToast(
-            { loading: "Salvando conta SIP...", success: "Conta SIP atualizada", error: "Erro ao atualizar conta SIP" },
+            {
+                loading: i18n.t("sipAccounts:toast.saving"),
+                success: i18n.t("sipAccounts:toast.updated"),
+                error: i18n.t("sipAccounts:toast.updateError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: toSipUpdatePayload(form) }),
             refreshOnNotFound,
         )) !== null
@@ -184,9 +212,9 @@ export function useSipAccounts(tenantId: string, onSecret: (secret: GeneratedSec
     const changeSipStatus = async (id: string, next: SipStatus) =>
         (await runWithToast(
             {
-                loading: "Atualizando status...",
-                success: next === "active" ? "Conta desbloqueada" : "Conta bloqueada",
-                error: "Erro ao atualizar status",
+                loading: i18n.t("sipAccounts:toast.updatingStatus"),
+                success: i18n.t(next === "active" ? "sipAccounts:toast.unblocked" : "sipAccounts:toast.blocked"),
+                error: i18n.t("sipAccounts:toast.statusError"),
             },
             () => updateMutation.mutateAsync({ id, payload: { status: next } }),
             refreshOnNotFound,
@@ -194,20 +222,32 @@ export function useSipAccounts(tenantId: string, onSecret: (secret: GeneratedSec
 
     const resetPassword = async (id: string) => {
         const result = await runWithToast(
-            { loading: "Gerando senha...", success: "Senha gerada", error: "Erro ao gerar senha" },
+            {
+                loading: i18n.t("sipAccounts:toast.generatingPassword"),
+                success: i18n.t("sipAccounts:toast.passwordGenerated"),
+                error: i18n.t("sipAccounts:toast.passwordError"),
+            },
             () => resetMutation.mutateAsync(id),
             refreshOnNotFound,
         )
         if (!result) return false
         if (result.generatedPassword)
-            onSecret({ title: "Nova senha SIP", account: result.sipAccount.sipUri, password: result.generatedPassword })
+            onSecret({
+                title: i18n.t("sipAccounts:secret.newPassword"),
+                account: result.sipAccount.sipUri,
+                password: result.generatedPassword,
+            })
         return true
     }
 
     const deleteSipAccount = async (id: string) => {
         const ok =
             (await runWithToast(
-                { loading: "Apagando conta SIP...", success: "Conta SIP apagada", error: "Erro ao apagar conta SIP" },
+                {
+                    loading: i18n.t("sipAccounts:toast.deleting"),
+                    success: i18n.t("sipAccounts:toast.deleted"),
+                    error: i18n.t("sipAccounts:toast.deleteError"),
+                },
                 () => deleteMutation.mutateAsync(id),
                 refreshOnNotFound,
             )) !== null

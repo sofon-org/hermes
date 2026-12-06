@@ -3,6 +3,6 @@ import { AppError } from './errors'
 
 export const requireReturned = <T>(rows: readonly T[]): T => {
     const [row] = rows
-    if (row === undefined) throw new AppError('A gravação não devolveu a linha esperada', 500)
+    if (row === undefined) throw new AppError('server.write_no_row', 500)
     return row
 }

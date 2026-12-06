@@ -13,7 +13,7 @@ import type { ChannelsQuery, SummaryQuery } from './schemas/metrics.schema'
 const scopeTenant = (actor: Actor, tenantId: string | undefined) => {
     if (isSuperAdmin(actor)) return tenantId ?? null
     if (tenantId) assertTenantAccess(actor, tenantId)
-    if (!actor.tenantId) throw new AppError('Tenant não encontrado', 404)
+    if (!actor.tenantId) throw new AppError('tenant.not_found', 404)
     return actor.tenantId
 }
 

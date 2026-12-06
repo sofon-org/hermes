@@ -1,0 +1,103 @@
+{
+    "list": {
+        "title": "Route plans",
+        "description": "Each tenant uses a plan that defines which trunk group each prefix goes out through.",
+        "new": "New plan",
+        "searchPlaceholder": "Search by name"
+    },
+    "table": {
+        "emptyTitle": "No plans found",
+        "emptyHint": "Create the first route plan.",
+        "name": "Name"
+    },
+    "dialog": {
+        "titleRename": "Rename plan",
+        "titleNew": "New route plan",
+        "descriptionRename": "The plan routes do not change.",
+        "descriptionNew": "After creating it, add the routes in the plan detail.",
+        "name": "Name",
+        "namePlaceholder": "E.g. Default",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving..."
+    },
+    "detail": {
+        "back": "Route plans",
+        "notFound": "Plan not found",
+        "fallbackTitle": "Route plan",
+        "description": "Plan routes: destination prefix and the trunk group it goes out through.",
+        "newRoute": "New route",
+        "hint": "The longest prefix wins. The route <code>19</code> covers emergency numbers (190 to 199), which go out as dialed."
+    },
+    "routes": {
+        "emptyTitle": "No routes in this plan",
+        "emptyHint": "Without a route, no outbound call from this plan completes.",
+        "name": "Name",
+        "prefix": "Prefix",
+        "anyNumber": "(any number)",
+        "group": "Trunk group",
+        "removedGroup": "Removed group",
+        "priority": "Priority"
+    },
+    "routeDialog": {
+        "titleEdit": "Edit route",
+        "titleNew": "New route",
+        "description": "Numbers that start with the prefix go out through the trunk group.",
+        "name": "Name",
+        "namePlaceholder": "E.g. Brazil landline",
+        "prefix": "Prefix",
+        "prefixPlaceholder": "E.g. 5511",
+        "priority": "Priority",
+        "prefixHelpTitle": "Prefix.",
+        "prefixHelp1": "How the number starts, without +.",
+        "prefixHelp2": "E.g. 55 (Brazil), 5511 (SP), 55119 (SP mobiles).",
+        "prefixHelp3": "The longest wins. Empty matches any number.",
+        "priorityHelpTitle": "Priority.",
+        "priorityHelp1": "Breaks ties for the same prefix.",
+        "priorityHelp2": "The highest wins (0 to 1000).",
+        "group": "Trunk group",
+        "createFirstGroup": "Create the first group",
+        "loading": "Loading...",
+        "chooseGroup": "Choose the group",
+        "newGroup": "New trunk group",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving..."
+    },
+    "confirm": {
+        "deleteTitle": "Delete plan",
+        "deleteDescription": "Delete {{name}} and all its routes? A plan in use by any tenant cannot be deleted.",
+        "deleteFallbackName": "the plan",
+        "deleteRouteTitle": "Delete route",
+        "deleteRouteDescription": "Delete the route {{name}}? Numbers with this prefix fall to the next matching route."
+    },
+    "toast": {
+        "creating": "Creating plan...",
+        "created": "Plan created",
+        "createError": "Failed to create plan",
+        "saving": "Saving plan...",
+        "updated": "Plan updated",
+        "updateError": "Failed to update plan",
+        "deleting": "Deleting plan...",
+        "deleted": "Plan deleted",
+        "deleteError": "Failed to delete plan",
+        "routeCreating": "Creating route...",
+        "routeCreated": "Route created",
+        "routeCreateError": "Failed to create route",
+        "routeSaving": "Saving route...",
+        "routeUpdated": "Route updated",
+        "routeUpdateError": "Failed to update route",
+        "routeDeleting": "Deleting route...",
+        "routeDeleted": "Route deleted",
+        "routeDeleteError": "Failed to delete route"
+    },
+    "validation": {
+        "nameRequired": "Enter the name",
+        "max100": "Maximum of 100 characters",
+        "max255": "Maximum of 255 characters",
+        "prefix": "Digits only, up to 32 (E.164 without +)",
+        "groupRequired": "Choose the trunk group",
+        "priorityRequired": "Enter the priority",
+        "priorityRange": "Priority from 0 to 1000"
+    }
+}

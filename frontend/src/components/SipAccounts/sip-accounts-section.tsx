@@ -2,6 +2,7 @@
 // Usada na tela Contas SIP e no detalhe do tenant.
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { SecretRevealDialog } from "@/components/shared/dialogs/secret-reveal-dialog"
 import { PaginationBar } from "@/components/shared/layout/pagination-bar"
@@ -12,6 +13,7 @@ import { SipAccountsFilters } from "./sip-accounts-filters"
 import { SipAccountsTable } from "./sip-accounts-table"
 
 export function SipAccountsSection({ tenantId }: { tenantId: string }) {
+    const { t } = useTranslation("sipAccounts")
     const [secret, setSecret] = useState<GeneratedSecret | null>(null)
     const accounts = useSipAccounts(tenantId, setSecret)
     const [creating, setCreating] = useState(false)
@@ -23,10 +25,10 @@ export function SipAccountsSection({ tenantId }: { tenantId: string }) {
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-                <h2 className="text-sm font-medium">Contas SIP</h2>
+                <h2 className="text-sm font-medium">{t("section.title")}</h2>
                 <Button onClick={() => setCreating(true)}>
                     <PlusIcon />
-                    Nova conta SIP
+                    {t("section.new")}
                 </Button>
             </div>
             <SipAccountsFilters
@@ -75,24 +77,24 @@ export function SipAccountsSection({ tenantId }: { tenantId: string }) {
             <ConfirmDeleteDialog
                 open={blocking !== null}
                 onOpenChange={(open) => !open && setBlocking(null)}
-                title="Bloquear conta SIP"
-                description={`Bloquear ${blocking?.username ?? "a conta"}? O telefone perde o registro e a conta deixa de fazer e receber chamadas. Dá para desbloquear depois.`}
-                confirmLabel="Bloquear"
+                title={t("blockDialog.title")}
+                description={t("blockDialog.description", { name: blocking?.username ?? t("blockDialog.theAccount") })}
+                confirmLabel={t("blockDialog.confirm")}
                 onConfirm={() => (blocking ? accounts.changeSipStatus(blocking.id, "blocked") : Promise.resolve(false))}
             />
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar conta SIP"
-                description={`Apagar ${deleting?.sipUri ?? "a conta"}? Conta usada como destino de um DID não pode ser apagada: troque o destino do DID antes.`}
+                title={t("deleteDialog.title")}
+                description={t("deleteDialog.description", { name: deleting?.sipUri ?? t("blockDialog.theAccount") })}
                 onConfirm={() => (deleting ? accounts.deleteSipAccount(deleting.id) : Promise.resolve(false))}
             />
             <ConfirmDeleteDialog
                 open={resetting !== null}
                 onOpenChange={(open) => !open && setResetting(null)}
-                title="Gerar nova senha"
-                description={`A senha atual de ${resetting?.sipUri ?? "a conta"} deixa de funcionar e o telefone precisa ser reconfigurado. A nova senha aparece uma única vez.`}
-                confirmLabel="Gerar nova senha"
+                title={t("resetDialog.title")}
+                description={t("resetDialog.description", { name: resetting?.sipUri ?? t("blockDialog.theAccount") })}
+                confirmLabel={t("resetDialog.confirm")}
                 onConfirm={() => (resetting ? accounts.resetPassword(resetting.id) : Promise.resolve(false))}
             />
             <SecretRevealDialog

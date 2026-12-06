@@ -1,0 +1,103 @@
+{
+    "list": {
+        "title": "Planos de rota",
+        "description": "Cada tenant usa um plano que define por qual grupo de tronco cada prefixo sai.",
+        "new": "Novo plano",
+        "searchPlaceholder": "Buscar por nome"
+    },
+    "table": {
+        "emptyTitle": "Nenhum plano encontrado",
+        "emptyHint": "Crie o primeiro plano de rotas.",
+        "name": "Nome"
+    },
+    "dialog": {
+        "titleRename": "Renomear plano",
+        "titleNew": "Novo plano de rotas",
+        "descriptionRename": "As rotas do plano não mudam.",
+        "descriptionNew": "Depois de criar, adicione as rotas no detalhe do plano.",
+        "name": "Nome",
+        "namePlaceholder": "Ex: Padrao",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando..."
+    },
+    "detail": {
+        "back": "Planos de rota",
+        "notFound": "Plano não encontrado",
+        "fallbackTitle": "Plano de rota",
+        "description": "Rotas do plano: prefixo de destino e grupo de tronco por onde sai.",
+        "newRoute": "Nova rota",
+        "hint": "O prefixo mais longo vence. A rota <code>19</code> cobre os números de emergência (190 a 199), que saem como discados."
+    },
+    "routes": {
+        "emptyTitle": "Nenhuma rota neste plano",
+        "emptyHint": "Sem rota, nenhuma chamada de saída deste plano completa.",
+        "name": "Nome",
+        "prefix": "Prefixo",
+        "anyNumber": "(qualquer número)",
+        "group": "Grupo de tronco",
+        "removedGroup": "Grupo removido",
+        "priority": "Prioridade"
+    },
+    "routeDialog": {
+        "titleEdit": "Editar rota",
+        "titleNew": "Nova rota",
+        "description": "Números que começam com o prefixo saem pelo grupo de tronco.",
+        "name": "Nome",
+        "namePlaceholder": "Ex: Brasil fixo",
+        "prefix": "Prefixo",
+        "prefixPlaceholder": "Ex: 5511",
+        "priority": "Prioridade",
+        "prefixHelpTitle": "Prefixo.",
+        "prefixHelp1": "Como o número começa, sem +.",
+        "prefixHelp2": "Ex: 55 (Brasil), 5511 (SP), 55119 (celulares de SP).",
+        "prefixHelp3": "O mais longo vence. Vazio vale para qualquer número.",
+        "priorityHelpTitle": "Prioridade.",
+        "priorityHelp1": "Desempata o mesmo prefixo.",
+        "priorityHelp2": "A maior vence (0 a 1000).",
+        "group": "Grupo de tronco",
+        "createFirstGroup": "Criar o primeiro grupo",
+        "loading": "Carregando...",
+        "chooseGroup": "Escolha o grupo",
+        "newGroup": "Novo grupo de tronco",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando..."
+    },
+    "confirm": {
+        "deleteTitle": "Apagar plano",
+        "deleteDescription": "Apagar {{name}} e todas as suas rotas? Plano em uso por algum tenant não pode ser apagado.",
+        "deleteFallbackName": "o plano",
+        "deleteRouteTitle": "Apagar rota",
+        "deleteRouteDescription": "Apagar a rota {{name}}? Os números desse prefixo passam a cair na próxima rota que casar."
+    },
+    "toast": {
+        "creating": "Criando plano...",
+        "created": "Plano criado",
+        "createError": "Erro ao criar plano",
+        "saving": "Salvando plano...",
+        "updated": "Plano atualizado",
+        "updateError": "Erro ao atualizar plano",
+        "deleting": "Apagando plano...",
+        "deleted": "Plano apagado",
+        "deleteError": "Erro ao apagar plano",
+        "routeCreating": "Criando rota...",
+        "routeCreated": "Rota criada",
+        "routeCreateError": "Erro ao criar rota",
+        "routeSaving": "Salvando rota...",
+        "routeUpdated": "Rota atualizada",
+        "routeUpdateError": "Erro ao atualizar rota",
+        "routeDeleting": "Apagando rota...",
+        "routeDeleted": "Rota apagada",
+        "routeDeleteError": "Erro ao apagar rota"
+    },
+    "validation": {
+        "nameRequired": "Informe o nome",
+        "max100": "Máximo de 100 caracteres",
+        "max255": "Máximo de 255 caracteres",
+        "prefix": "Só dígitos, até 32 (E.164 sem +)",
+        "groupRequired": "Escolha o grupo de tronco",
+        "priorityRequired": "Informe a prioridade",
+        "priorityRange": "Prioridade de 0 a 1000"
+    }
+}

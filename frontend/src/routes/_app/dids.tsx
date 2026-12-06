@@ -3,6 +3,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { DidFormDialog } from "@/components/Dids/did-form-dialog"
 import { DidsFilters } from "@/components/Dids/dids-filters"
 import { DidsTable } from "@/components/Dids/dids-table"
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/_app/dids")({
 })
 
 function DidsPage() {
+    const { t } = useTranslation("dids")
     const dids = useDids()
     const tenants = useTenantOptions()
     const accounts = useSipAccountOptions(dids.tenantId === "all" ? null : dids.tenantId)
@@ -39,12 +41,12 @@ function DidsPage() {
     return (
         <>
             <PageHeader
-                title="DIDs"
-                description="Números de entrada e o destino de cada um."
+                title={t("page.title")}
+                description={t("page.description")}
                 actions={
                     <Button onClick={() => setCreating(true)}>
                         <PlusIcon />
-                        Novo DID
+                        {t("page.new")}
                     </Button>
                 }
             />
@@ -101,16 +103,18 @@ function DidsPage() {
             <ConfirmDeleteDialog
                 open={releasing !== null}
                 onOpenChange={(open) => !open && setReleasing(null)}
-                title="Devolver ao estoque"
-                description={`Devolver ${releasing?.number ?? "o número"} ao estoque? Ele deixa de ser do tenant, as chamadas para ele passam a receber "número inexistente" e as contas que o usavam como CallerID padrão ficam sem.`}
-                confirmLabel="Devolver ao estoque"
+                title={t("releaseDialog.title")}
+                description={t("releaseDialog.description", {
+                    number: releasing?.number ?? t("releaseDialog.theNumber"),
+                })}
+                confirmLabel={t("releaseDialog.confirm")}
                 onConfirm={() => (releasing ? dids.releaseDid(releasing.id) : Promise.resolve(false))}
             />
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar DID"
-                description={`Apagar o número ${deleting?.number ?? ""}? Ele sai do cadastro e as chamadas para ele deixam de chegar.`}
+                title={t("deleteDialog.title")}
+                description={t("deleteDialog.description", { number: deleting?.number ?? "" })}
                 onConfirm={() => (deleting ? dids.deleteDid(deleting.id) : Promise.resolve(false))}
             />
         </>

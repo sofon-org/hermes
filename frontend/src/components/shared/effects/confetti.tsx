@@ -3,7 +3,7 @@ import confetti from "canvas-confetti"
 import { useReducedMotion } from "motion/react"
 import { useEffect } from "react"
 
-const COLORS = ["#34d399", "#10b981", "#6ee7b7", "#fbbf24", "#60a5fa", "#f472b6"]
+const COLORS = ["#f4741e", "#dd5400", "#e4572e", "#fdba74", "#fbbf24", "#fde68a"]
 
 export function Confetti({ run }: { run: boolean }) {
     const reduce = useReducedMotion()

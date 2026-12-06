@@ -37,7 +37,7 @@ import { trunksRoutes } from './modules/trunks/trunks.routes'
 import { usersRoutes } from './modules/users/users.routes'
 
 export const rateLimitError = (_req: unknown, context: { ttl: number }) =>
-    new AppError(`Muitas requisições, tente novamente em ${Math.ceil(context.ttl / 1000)} segundos`, 429)
+    new AppError('http.rate_limited', 429, { params: { seconds: Math.ceil(context.ttl / 1000) } })
 
 export async function buildApp() {
     // cuid2 no req.id: com N réplicas o contador padrão do Fastify colidiria no grep por x-request-id.

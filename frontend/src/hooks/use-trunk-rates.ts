@@ -9,6 +9,8 @@ import type { Trunk } from "@/hooks/use-trunks"
 import { api } from "@/lib/api"
 import { apiError, apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
+import { currentLocale } from "@/lib/locale"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
 
@@ -20,19 +22,18 @@ export const MAX_PREFIX_LENGTH = 32
 
 // Exemplo mostrado no dialog de importação (separador ";" e vírgula decimal, como no Excel brasileiro).
 // Colunas: prefixo;custo por minuto;incremento;mínimo;taxa por discagem (as três últimas são opcionais). 30/6 = mínimo 30, incremento 6.
-export const importCsvExample =
-    "prefixo;custo;incremento;minimo;taxa\n5511;0,0450;6;30;0\n5521;0,0520;6;30;0,01\n55119;0,0890;1;0;0"
+export const importCsvExample = () => i18n.t("rates:import.csvExample")
 
-const brl = new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-})
-
-// R$ com 2 casas e até 6 quando o valor precisa (0,045 vira "R$ 0,045"); nulo vira "-".
+// R$ com 2 casas e até 6 quando o valor precisa (0,045 vira "R$ 0,045"); nulo vira "-". O formato segue o idioma ativo.
 export const formatCost = (value: number | null | undefined) =>
-    value === null || value === undefined ? "-" : brl.format(value)
+    value === null || value === undefined
+        ? "-"
+        : value.toLocaleString(currentLocale(), {
+              style: "currency",
+              currency: "BRL",
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 6,
+          })
 
 // Texto digitado para número: aceita "0,05" e "0.05", até 6 casas, sem sinal. Inválido vira NaN.
 export const parseCost = (text: string) => {
@@ -46,29 +47,32 @@ export const trunkRateFormSchema = z.object({
     prefix: z
         .string()
         .trim()
-        .regex(new RegExp(`^\\+?\\d{1,${MAX_PREFIX_LENGTH}}$`), `Só dígitos, de 1 a ${MAX_PREFIX_LENGTH}`),
+        .regex(new RegExp(`^\\+?\\d{1,${MAX_PREFIX_LENGTH}}$`), "rates:validation.prefix"),
     costPerMinute: z
         .string()
         .trim()
-        .refine((value) => !Number.isNaN(parseCost(value)), "Informe o custo (até 6 casas decimais)")
-        .refine((value) => !(parseCost(value) > MAX_COST), "Custo alto demais"),
+        .refine((value) => !Number.isNaN(parseCost(value)), "rates:validation.costRequired")
+        .refine((value) => !(parseCost(value) > MAX_COST), "rates:validation.costTooHigh"),
     incrementSeconds: z
         .string()
         .trim()
-        .refine((value) => value === "" || /^\d+$/.test(value), "Só dígitos")
-        .refine((value) => value === "" || (Number(value) >= 1 && Number(value) <= 3600), "De 1 a 3600 segundos"),
+        .refine((value) => value === "" || /^\d+$/.test(value), "rates:validation.digitsOnly")
+        .refine(
+            (value) => value === "" || (Number(value) >= 1 && Number(value) <= 3600),
+            "rates:validation.incrementRange",
+        ),
     // duração mínima cobrada (o "30" do 30/6); vazio vale 0
     minSeconds: z
         .string()
         .trim()
-        .refine((value) => value === "" || /^\d+$/.test(value), "Só dígitos")
-        .refine((value) => value === "" || Number(value) <= 3600, "De 0 a 3600 segundos"),
+        .refine((value) => value === "" || /^\d+$/.test(value), "rates:validation.digitsOnly")
+        .refine((value) => value === "" || Number(value) <= 3600, "rates:validation.minRange"),
     // taxa fixa por chamada atendida (custo por discagem); vazio vale 0
     connectionFee: z
         .string()
         .trim()
-        .refine((value) => value === "" || !Number.isNaN(parseCost(value)), "Valor inválido (até 6 casas decimais)")
-        .refine((value) => value === "" || !(parseCost(value) > MAX_COST), "Valor alto demais"),
+        .refine((value) => value === "" || !Number.isNaN(parseCost(value)), "rates:validation.feeInvalid")
+        .refine((value) => value === "" || !(parseCost(value) > MAX_COST), "rates:validation.feeTooHigh"),
 })
 export type TrunkRateForm = z.infer<typeof trunkRateFormSchema>
 
@@ -95,14 +99,14 @@ export const trunkRateToForm = (rate: TrunkRate | null): TrunkRateForm => ({
 
 // "30/6" (mínimo/incremento, como na tabela do Magnus); sem mínimo mostra só o incremento.
 export const billingLabel = (minSeconds: number, incrementSeconds: number) =>
-    minSeconds > 0 ? `${minSeconds}/${incrementSeconds}` : `${incrementSeconds} s`
+    minSeconds > 0 ? `${minSeconds}/${incrementSeconds}` : i18n.t("rates:billing.seconds", { value: incrementSeconds })
 
 export type ImportMode = "merge" | "replace"
-export const importModeLabels: Record<string, string> = { merge: "Mesclar", replace: "Substituir" }
-export const importModeHints: Record<ImportMode, string> = {
-    merge: "Cria as tarifas novas e atualiza as que já existem. Não apaga nada.",
-    replace: "O arquivo vira a tabela do tronco: as tarifas que não estiverem nele são apagadas.",
-}
+export const importModeLabels = (): Record<ImportMode, string> => ({
+    merge: i18n.t("rates:importMode.merge"),
+    replace: i18n.t("rates:importMode.replace"),
+})
+export const importModeHint = (mode: ImportMode) => i18n.t(`rates:importModeHint.${mode}`)
 
 export type ImportRow = {
     prefix: string
@@ -129,12 +133,12 @@ const unquote = (cell: string) =>
 // A "linha" que o backend recusa é a posição entre as linhas de dados enviadas, começando em 1.
 export const parseRatesCsv = (text: string): { rows: ImportRow[]; error: string | null } => {
     const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "")
-    if (lines.length === 0) return { rows: [], error: "Cole ou escolha o CSV com as tarifas" }
+    if (lines.length === 0) return { rows: [], error: i18n.t("rates:import.errorEmpty") }
     const separator = text.includes(";") ? ";" : text.includes("\t") ? "\t" : ","
     const rows = lines.map((line) => line.split(separator).map(unquote))
     if (/[a-z]/i.test(rows[0]?.join("") ?? "")) rows.shift()
-    if (rows.length === 0) return { rows: [], error: "O arquivo só tem o cabeçalho" }
-    if (rows.length > MAX_IMPORT_ROWS) return { rows: [], error: `Máximo de ${MAX_IMPORT_ROWS} linhas por arquivo` }
+    if (rows.length === 0) return { rows: [], error: i18n.t("rates:import.errorHeaderOnly") }
+    if (rows.length > MAX_IMPORT_ROWS) return { rows: [], error: i18n.t("rates:import.errorTooMany") }
     return {
         rows: rows.map(([prefix = "", costPerMinute = "", incrementSeconds, minSeconds, connectionFee]) => ({
             prefix,
@@ -207,13 +211,21 @@ export function useTrunkRates(trunkId: string) {
 
     const createRate = async (form: TrunkRateForm) =>
         (await runWithToast(
-            { loading: "Criando tarifa...", success: "Tarifa criada", error: "Erro ao criar tarifa" },
+            {
+                loading: i18n.t("rates:toast.creating"),
+                success: i18n.t("rates:toast.created"),
+                error: i18n.t("rates:toast.createError"),
+            },
             () => createMutation.mutateAsync(toCreateRatePayload(form)),
         )) !== null
 
     const updateRate = async (id: string, form: TrunkRateForm) =>
         (await runWithToast(
-            { loading: "Salvando tarifa...", success: "Tarifa atualizada", error: "Erro ao atualizar tarifa" },
+            {
+                loading: i18n.t("rates:toast.saving"),
+                success: i18n.t("rates:toast.updated"),
+                error: i18n.t("rates:toast.updateError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: toUpdateRatePayload(form) }),
             refreshOnNotFound,
         )) !== null
@@ -221,7 +233,11 @@ export function useTrunkRates(trunkId: string) {
     const deleteRate = async (id: string) => {
         const ok =
             (await runWithToast(
-                { loading: "Apagando tarifa...", success: "Tarifa apagada", error: "Erro ao apagar tarifa" },
+                {
+                    loading: i18n.t("rates:toast.deleting"),
+                    success: i18n.t("rates:toast.deleted"),
+                    error: i18n.t("rates:toast.deleteError"),
+                },
                 () => deleteMutation.mutateAsync(id),
                 refreshOnNotFound,
             )) !== null
@@ -236,7 +252,7 @@ export function useTrunkRates(trunkId: string) {
             setPage(1)
             return result
         } catch (err) {
-            toast.error(apiError(err, "Erro ao importar tarifas"))
+            toast.error(apiError(err, i18n.t("rates:import.failed")))
             return null
         }
     }

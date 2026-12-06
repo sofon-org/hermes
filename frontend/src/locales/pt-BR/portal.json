@@ -1,0 +1,34 @@
+{
+    "sip": {
+        "title": "Contas SIP",
+        "description": "Ramais da sua empresa e o status de cada um.",
+        "emptyTitle": "Nenhuma conta SIP",
+        "emptyHint": "Você ainda não tem contas SIP liberadas. Fale com o administrador.",
+        "account": "Conta",
+        "authType": "Autenticação",
+        "areaCode": "DDD",
+        "status": "Status"
+    },
+    "dids": {
+        "emptyTitle": "Nenhum DID",
+        "emptyHint": "Você ainda não tem DIDs liberados. Fale com o administrador.",
+        "number": "Número",
+        "destination": "Destino"
+    },
+    "cdrs": {
+        "emptyTitle": "Nenhuma chamada no período",
+        "emptyHint": "Não houve chamadas dos seus itens entre o início e o fim escolhidos.",
+        "start": "Início",
+        "direction": "Direção",
+        "source": "Origem",
+        "destination": "Destino",
+        "duration": "Duração",
+        "result": "Resultado",
+        "answered": "Atendida",
+        "failure": "Falha {{code}}"
+    },
+    "users": {
+        "title": "Usuários",
+        "description": "Quem acessa este painel. Cada usuário vê só as contas SIP e os DIDs que você marcar."
+    }
+}

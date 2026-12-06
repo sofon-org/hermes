@@ -1,0 +1,112 @@
+{
+    "groups": {
+        "general": "Geral",
+        "clients": "Clientes",
+        "routing": "Roteamento",
+        "system": "Sistema",
+        "myCompany": "Minha empresa"
+    },
+    "items": {
+        "dashboard": {
+            "label": "Painel",
+            "hint": "o que está acontecendo agora"
+        },
+        "cdrs": {
+            "label": "Chamadas (CDR)",
+            "hint": "histórico e motivo de falha"
+        },
+        "monitoring": {
+            "label": "Monitoramento",
+            "hint": "troncos e ramais no ar ou caídos"
+        },
+        "tenants": {
+            "label": "Tenants",
+            "hint": "empresas clientes"
+        },
+        "sipAccounts": {
+            "label": "Contas SIP",
+            "hint": "ramais de cada empresa"
+        },
+        "users": {
+            "label": "Usuários",
+            "hint": "quem acessa o painel de cada empresa"
+        },
+        "dids": {
+            "label": "DIDs",
+            "hint": "números de entrada"
+        },
+        "trunks": {
+            "label": "Troncos",
+            "hint": "operadoras"
+        },
+        "trunkGroups": {
+            "label": "Grupos de tronco",
+            "hint": "ordem de tentativa das operadoras"
+        },
+        "rates": {
+            "label": "Tarifas",
+            "hint": "custo por minuto de cada operadora"
+        },
+        "routePlans": {
+            "label": "Planos de rota",
+            "hint": "prefixo de destino para grupo"
+        },
+        "blockedDestinations": {
+            "label": "Destinos bloqueados",
+            "hint": "prefixos que ninguém pode discar"
+        },
+        "backup": {
+            "label": "Backup",
+            "hint": "exportar e importar o sistema"
+        },
+        "portalSipAccounts": {
+            "label": "Contas SIP",
+            "hint": "ramais e status"
+        },
+        "portalDids": {
+            "label": "DIDs",
+            "hint": "números de entrada"
+        },
+        "portalCdrs": {
+            "label": "Chamadas",
+            "hint": "histórico de chamadas"
+        },
+        "portalUsers": {
+            "label": "Usuários",
+            "hint": "quem acessa o painel"
+        }
+    },
+    "breadcrumb": {
+        "label": "Navegação",
+        "new": "Novo",
+        "detail": "Detalhe"
+    },
+    "topbar": {
+        "search": "Buscar",
+        "searchAria": "Buscar (Cmd+K)",
+        "useLightTheme": "Usar tema claro",
+        "useDarkTheme": "Usar tema escuro"
+    },
+    "sidebar": {
+        "logout": "Sair",
+        "tagline": "SIP trunking"
+    },
+    "palette": {
+        "title": "Buscar",
+        "description": "Ir para uma tela, tenant ou ação",
+        "placeholder": "Ir para uma tela, abrir um tenant...",
+        "empty": "Nada encontrado.",
+        "tenants": "Tenants",
+        "create": "Criar",
+        "actions": "Ações",
+        "newTrunk": "Novo tronco",
+        "newTrunkSearch": "novo tronco operadora",
+        "newCompany": "Nova empresa (guiado: empresa, ramal e número)",
+        "newCompanySearch": "nova empresa tenant cliente ramal did",
+        "newDid": "Novo DID (em estoque ou atribuído)",
+        "newDidSearch": "novo did numero estoque",
+        "toggleTheme": "Alternar tema",
+        "toggleThemeSearch": "alternar tema claro escuro",
+        "logoutSearch": "sair"
+    }
+}

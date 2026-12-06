@@ -29,9 +29,9 @@ Um painel feito para o vocabulário e para os erros reais de SIP (códigos SIP e
 - O backend limita listas auxiliares a 100 itens; selects maiores precisariam de busca assíncrona.
 
 ## Brand Commitments
-Nome: Hermes. Não há logo, paleta nem guia de marca definidos: o ícone atual (telefone laranja) foi improvisado e pode ser substituído.
+Nome: Hermes. Não há guia de marca escrito, mas há logo: o logo é a cabeça alada do Hermes sobre um sol em listras, em creme e laranja, com versões para tema claro e escuro (`public/logo-mark-light.png` e `logo-mark-dark.png`), e a cor primária da interface vem dele.
 
-Restrições visuais que o usuário tornou obrigatórias (nas palavras dele): estilo "minimalista mas moderno", "nada de borda reta sem radius" (todo elemento, de cartão e botão a tabela, menu, selo e dialog, tem cantos arredondados) e "faz parecido com o Linear". A referência é o Linear (linear.app): sidebar discreta, listas densas em linhas com divisórias finas, cabeçalho com breadcrumb, paleta contida, paleta de comandos (Cmd+K) e teclado em primeiro lugar. O tema de cores foi fornecido pelo usuário (neutros puros e primário esmeralda, valores em `src/index.css`); ele pode mandar outros: a aparência vive em tokens para ajustar sem refazer telas.
+Restrições visuais que o usuário tornou obrigatórias (nas palavras dele): estilo "minimalista mas moderno", "nada de borda reta sem radius" (todo elemento, de cartão e botão a tabela, menu, selo e dialog, tem cantos arredondados) e "faz parecido com o Linear". A referência é o Linear (linear.app): sidebar discreta, listas densas em linhas com divisórias finas, cabeçalho com breadcrumb, paleta contida, paleta de comandos (Cmd+K) e teclado em primeiro lugar. O tema de cores foi fornecido pelo usuário (neutros puros e primário laranja do logo, valores em `src/index.css`); ele pode mandar outros: a aparência vive em tokens para ajustar sem refazer telas.
 
 ## Evidence on Hand
 Dados de desenvolvimento reais no banco local (2 tenants, 2 contas SIP, 1 DID, 4 troncos, grupos, plano de rotas, CDRs de teste). Não há clientes, depoimentos nem métricas de produção para citar: nada disso deve ser inventado nas telas.

@@ -1,4 +1,5 @@
 // Validação do import de tarifas: cada linha é conferida sozinha, a ruim é recusada com o motivo e o resto segue.
+import { isErrorCode } from '../../lib/error-codes'
 import { createTrunkRateSchema, type ImportRow } from './schemas/trunk-rate.schema'
 
 export type ValidRate = {
@@ -8,6 +9,7 @@ export type ValidRate = {
     minSeconds: number
     incrementSeconds: number
 }
+// `reason` é um código de erro (catálogo ou `zod.<code>`), o painel traduz.
 export type RejectedRow = { row: number; prefix: string | null; reason: string }
 
 // CSV vira texto: aceita "0,05" (vírgula decimal) e espaços, mas não vazio nem lixo ("1e3", "abc").
@@ -36,20 +38,22 @@ export const validateImportRows = (rows: ImportRow[]) => {
         if (!parsed.success) {
             const issue = parsed.error.issues[0]
             const typeError: Record<string, string> = {
-                costPerMinute: 'Custo inválido',
-                incrementSeconds: 'Incremento inválido',
-                minSeconds: 'Mínimo inválido',
-                connectionFee: 'Taxa inválida',
+                costPerMinute: 'validation.rate_cost_invalid',
+                incrementSeconds: 'validation.rate_increment_invalid',
+                minSeconds: 'validation.rate_min_invalid',
+                connectionFee: 'validation.rate_fee_invalid',
             }
-            const reason = (issue?.code === 'invalid_type' && typeError[String(issue.path[0])]) || issue?.message
-            rejected.push({ row, prefix: rawPrefix || null, reason: reason ?? 'Linha inválida' })
+            const reason =
+                (issue?.code === 'invalid_type' && typeError[String(issue.path[0])]) ||
+                (issue && (isErrorCode(issue.message) ? issue.message : `zod.${issue.code}`))
+            rejected.push({ row, prefix: rawPrefix || null, reason: reason ?? 'validation.row_invalid' })
             return
         }
         if (seen.has(parsed.data.prefix)) {
             rejected.push({
                 row,
                 prefix: parsed.data.prefix,
-                reason: 'Prefixo repetido no arquivo (vale a primeira linha)',
+                reason: 'validation.duplicate_prefix',
             })
             return
         }

@@ -1,5 +1,6 @@
 // Portal: contas SIP que o usuário pode ver (o admin vê todas as do tenant). Só leitura.
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { PortalSipTable } from "@/components/Portal/portal-tables"
 import { SipAccountsFilters } from "@/components/SipAccounts/sip-accounts-filters"
 import { PageHeader } from "@/components/shared/layout/page-header"
@@ -10,12 +11,13 @@ import { useSipAccounts } from "@/hooks/use-sip-accounts"
 export const Route = createFileRoute("/_app/portal/")({ component: PortalSipPage })
 
 function PortalSipPage() {
+    const { t } = useTranslation("portal")
     const { tenantId } = useAuth()
     const accounts = useSipAccounts(tenantId ?? "", () => undefined)
 
     return (
         <>
-            <PageHeader title="Contas SIP" description="Ramais da sua empresa e o status de cada um." />
+            <PageHeader title={t("sip.title")} description={t("sip.description")} />
             <SipAccountsFilters
                 search={accounts.search}
                 onSearchChange={accounts.setSearch}

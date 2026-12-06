@@ -1,10 +1,11 @@
 // Formata datas ISO do backend no fuso pedido (padrão America/Sao_Paulo; sem lib de fuso, só Intl). O fuso da empresa vem
 // do cadastro dela (tenant.timezone); a equipe do provedor usa o padrão.
+import { currentLocale } from "./locale"
 import { DEFAULT_TIME_ZONE, timeZoneShortName } from "./time-zone"
 
 const cache = new Map<string, Intl.DateTimeFormat>()
 const formatter = (key: string, locale: string, options: Intl.DateTimeFormatOptions) => {
-    const id = `${key}|${options.timeZone}`
+    const id = `${key}|${locale}|${options.timeZone}`
     let format = cache.get(id)
     if (!format) {
         format = new Intl.DateTimeFormat(locale, options)
@@ -15,7 +16,9 @@ const formatter = (key: string, locale: string, options: Intl.DateTimeFormatOpti
 
 export const formatDateTime = (iso: string | null | undefined, timeZone = DEFAULT_TIME_ZONE) =>
     iso
-        ? formatter("dateTime", "pt-BR", { timeZone, dateStyle: "short", timeStyle: "short" }).format(new Date(iso))
+        ? formatter("dateTime", currentLocale(), { timeZone, dateStyle: "short", timeStyle: "short" }).format(
+              new Date(iso),
+          )
         : "-"
 
 // Data sem hora (`YYYY-MM-DD`, como vencimento e nascimento) não passa por fuso, senão voltaria um dia. Com hora, vai para
@@ -23,18 +26,20 @@ export const formatDateTime = (iso: string | null | undefined, timeZone = DEFAUL
 export const formatDate = (iso: string | null | undefined, timeZone = DEFAULT_TIME_ZONE) => {
     if (!iso) return "-"
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
-    return match
-        ? `${match[3]}/${match[2]}/${match[1]}`
-        : formatter("date", "pt-BR", { timeZone, dateStyle: "short" }).format(new Date(iso))
+    // só data: formata como UTC para o dia não andar com o fuso
+    return formatter("date", currentLocale(), {
+        timeZone: match ? "UTC" : timeZone,
+        dateStyle: "short",
+    }).format(new Date(match ? `${iso}T00:00:00Z` : iso))
 }
 
 export const formatTime = (iso: string | null | undefined, timeZone = DEFAULT_TIME_ZONE) =>
-    iso ? formatter("time", "pt-BR", { timeZone, timeStyle: "short" }).format(new Date(iso)) : "-"
+    iso ? formatter("time", currentLocale(), { timeZone, timeStyle: "short" }).format(new Date(iso)) : "-"
 
 // "02/11 13:30": eixo de gráficos de vários dias, onde só a hora repetiria.
 export const formatDayTime = (iso: string | null | undefined, timeZone = DEFAULT_TIME_ZONE) =>
     iso
-        ? formatter("dayTime", "pt-BR", {
+        ? formatter("dayTime", currentLocale(), {
               timeZone,
               day: "2-digit",
               month: "2-digit",

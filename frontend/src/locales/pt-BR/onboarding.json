@@ -1,0 +1,133 @@
+{
+    "steps": {
+        "company": {
+            "label": "Empresa",
+            "title": "Dados da empresa",
+            "hint": "Nome, domínio SIP e limites de canais."
+        },
+        "account": {
+            "label": "Ramal",
+            "title": "Primeiro ramal",
+            "hint": "Os outros ramais você cria depois, na página da empresa."
+        },
+        "number": {
+            "label": "Número",
+            "title": "Número de entrada",
+            "hint": "O número que o cliente divulga. As chamadas tocam no ramal."
+        },
+        "review": {
+            "label": "Revisar",
+            "title": "Revisar e criar",
+            "hint": "Confira tudo. Nada é criado antes do botão final."
+        }
+    },
+    "didMode": {
+        "stock": "Usar um número do estoque",
+        "new": "Cadastrar um número novo",
+        "skip": "Fazer depois"
+    },
+    "progress": {
+        "tenant": "Empresa criada",
+        "account": "Ramal criado",
+        "did": "Número atribuído ao ramal",
+        "caller-id": "Número definido como caller ID do ramal"
+    },
+    "failure": {
+        "tenant": "Não foi possível criar a empresa",
+        "account": "A empresa foi criada, mas o ramal não",
+        "did": "A empresa e o ramal foram criados, mas o número não foi atribuído",
+        "caller-id": "Tudo foi criado, mas o número não virou caller ID do ramal",
+        "unexpected": "erro inesperado"
+    },
+    "validation": {
+        "chooseNumber": "Escolha o número",
+        "invalidE164": "Número E.164 inválido (ex: 5511912345678)",
+        "noteMax": "Máximo de 1000 caracteres",
+        "domainTaken": "Domínio já em uso por {{owner}}",
+        "numberInUse": "Este número já está em uso por outra empresa",
+        "numberInStock": "Este número já está no estoque: escolha \"Número do estoque\""
+    },
+    "wizard": {
+        "back": "Tenants",
+        "title": "Nova empresa",
+        "description": "Cadastro guiado: empresa, ramal e número em um fluxo só. Revise tudo antes de criar.",
+        "stepOf": "Passo {{step}} de {{total}}",
+        "stepsLabel": "Passos",
+        "previous": "Voltar",
+        "next": "Continuar",
+        "checking": "Verificando...",
+        "retry": "Tentar de novo",
+        "create": "Criar empresa",
+        "companyName": "Nome da empresa",
+        "companyNamePlaceholder": "Ex: Empresa X",
+        "sipDomain": "Domínio SIP",
+        "sipDomainPlaceholder": "empresax.sip.exemplo.com.br",
+        "sipDomainDescription": "Os ramais registram neste domínio. Sugerido a partir do nome.",
+        "maxInbound": "Canais de entrada",
+        "maxOutbound": "Canais de saída",
+        "routePlan": "Plano de rotas",
+        "loading": "Carregando...",
+        "routePlanPlaceholder": "Escolha o plano",
+        "routePlanDescription": "Define por onde as chamadas de saída da empresa saem.",
+        "username": "Usuário do ramal",
+        "usernameDescription": "O que o telefone usa para registrar.",
+        "areaCode": "DDD",
+        "allowExternalCallerId": "Permitir caller ID externo (BINA aberta)",
+        "allowExternalCallerIdDescription": "A empresa manda o número que quiser como origem, por exemplo o do cliente final.",
+        "didSource": "De onde vem o número",
+        "stockDid": "Número em estoque",
+        "searchNumber": "Buscar número...",
+        "noNumberFound": "Nenhum número encontrado.",
+        "chooseNumber": "Escolha o número",
+        "stockEmpty": "Não há números em estoque. Cadastre um novo ou faça depois.",
+        "newNumber": "Número (E.164)",
+        "didNote": "Observação (opcional)",
+        "didNotePlaceholder": "Ex: operadora, contrato, quem pediu",
+        "didNoteDescription": "Só a equipe vê. Fica salva no número.",
+        "useAsCallerId": "Usar como caller ID do ramal",
+        "useAsCallerIdDescription": "As chamadas de saída do ramal saem com este número."
+    },
+    "review": {
+        "chipInbound": "{{value}} canais de entrada",
+        "chipOutbound": "{{value}} de saída",
+        "chipPlan": "Plano {{plan}}",
+        "account": "Ramal",
+        "accountDetail": "DDD {{areaCode}}, {{callerId}}, senha gerada ao criar",
+        "externalAllowed": "caller ID externo permitido",
+        "externalDenied": "sem caller ID externo",
+        "number": "Número",
+        "later": "Fica para depois",
+        "laterDetail": "Atribua um número depois, na página da empresa",
+        "numberDetail": "Toca no ramal {{username}}",
+        "numberDetailCallerId": "Toca no ramal {{username}} e vira o caller ID dele",
+        "company": "empresa",
+        "edit": "Editar",
+        "editAria": "Editar {{label}}"
+    },
+    "preview": {
+        "title": "Como vai ficar",
+        "domainFallback": "dominio.da.empresa",
+        "nameFallback": "Nome da empresa",
+        "accountFallback": "ramal",
+        "openCallerId": "BINA aberta",
+        "ownCallerId": "Caller ID do próprio número",
+        "noNumber": "sem número ainda",
+        "ringsOn": "toca no ramal {{username}}",
+        "channels": "{{inbound}} canais de entrada, {{outbound}} de saída"
+    },
+    "success": {
+        "badge": "Cadastro concluído",
+        "title": "{{name}} está pronta",
+        "fallbackName": "Empresa",
+        "subtitle": "O ramal já pode registrar e receber chamadas.",
+        "summary": "Dados da empresa",
+        "company": "Empresa",
+        "sipDomain": "Domínio SIP",
+        "account": "Ramal",
+        "number": "Número",
+        "viewPassword": "Ver senha do ramal",
+        "another": "Cadastrar outra",
+        "open": "Abrir empresa",
+        "secretTitle": "Senha do ramal"
+    }
+}

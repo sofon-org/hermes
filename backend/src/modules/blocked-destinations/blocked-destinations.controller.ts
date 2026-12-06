@@ -5,18 +5,18 @@ import { blockedDestinationIdParamsSchema, createBlockedDestinationSchema } from
 
 export const list = withErrorHandling(async (_req, reply) => {
     const blockedDestinations = await BlockedDestinationsService.listBlockedDestinations()
-    return reply.send({ success: true, message: 'Destinos bloqueados listados', blockedDestinations })
+    return reply.send({ success: true, message: 'Blocked destinations listed', blockedDestinations })
 })
 
 export const create = withErrorHandling(async (req, reply) => {
     const blockedDestination = await BlockedDestinationsService.createBlockedDestination(
         createBlockedDestinationSchema.parse(req.body),
     )
-    return reply.code(201).send({ success: true, message: 'Destino bloqueado', blockedDestination })
+    return reply.code(201).send({ success: true, message: 'Destination blocked', blockedDestination })
 })
 
 export const remove = withErrorHandling(async (req, reply) => {
     const { id } = blockedDestinationIdParamsSchema.parse(req.params)
     await BlockedDestinationsService.deleteBlockedDestination(id)
-    return reply.send({ success: true, message: 'Destino desbloqueado' })
+    return reply.send({ success: true, message: 'Destination unblocked' })
 })

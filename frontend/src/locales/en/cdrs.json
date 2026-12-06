@@ -1,0 +1,89 @@
+{
+    "page": {
+        "title": "Calls (CDR)",
+        "description": "Call records for a period of up to 31 days.",
+        "portalTitle": "Calls",
+        "portalDescription": "History for a period of up to 31 days."
+    },
+    "direction": {
+        "outbound": "Outbound",
+        "inbound": "Inbound",
+        "internal": "Internal",
+        "all": "All directions"
+    },
+    "resultFilter": {
+        "all": "All results",
+        "answered": "Answered",
+        "failed": "Failed"
+    },
+    "result": {
+        "answered": "Answered",
+        "failed": "Failed"
+    },
+    "reason": {
+        "480_20": "Account offline",
+        "486_17": "Busy",
+        "404_1": "Number does not exist",
+        "403_21": "Blocked",
+        "503_34": "Channel limit",
+        "503_38": "Carriers failed"
+    },
+    "range": {
+        "required": "Enter the start and end of the period",
+        "startBeforeEnd": "The start must be before the end",
+        "max": "Maximum period of {{days}} days"
+    },
+    "export": {
+        "button": "Export",
+        "exporting": "Exporting...",
+        "error": "Failed to export CDRs",
+        "csv": "CSV (for systems)",
+        "xlsx": "Excel (.xlsx)",
+        "pdf": "PDF (to print)"
+    },
+    "filters": {
+        "searchNumber": "Search by number",
+        "byTenant": "Filter by tenant",
+        "allTenants": "All tenants",
+        "searchTenant": "Search tenant...",
+        "byTrunk": "Filter by trunk",
+        "allTrunks": "All trunks",
+        "searchTrunk": "Search trunk...",
+        "byDirection": "Filter by direction",
+        "byResult": "Filter by result",
+        "clear": "Clear filters"
+    },
+    "table": {
+        "emptyTitle": "No calls in the period",
+        "emptyHint": "There were no calls between the chosen start and end.",
+        "start": "Start",
+        "direction": "Direction",
+        "source": "Source",
+        "destination": "Destination",
+        "tenant": "Tenant",
+        "trunk": "Trunk",
+        "duration": "Duration",
+        "estimatedCostShort": "Est. cost",
+        "estimatedCostHint": "Cost estimated from the trunk's current rate. If the rate changes, the value of past calls changes with it.",
+        "result": "Result",
+        "sip": "SIP",
+        "q850": "Q.850 cause",
+        "rejectIp": "Rejecting IP",
+        "rateBreakdown": "Rate {{prefix}}: {{cost}}/min, billing {{billing}}",
+        "rateConnectionFee": ", plus {{fee}} per call attempt"
+    },
+    "detail": {
+        "title": "Call",
+        "direction": "Direction",
+        "source": "Source",
+        "destination": "Destination",
+        "tenant": "Tenant",
+        "trunk": "Trunk",
+        "duration": "Duration",
+        "estimatedCost": "Estimated cost",
+        "sipCode": "SIP code",
+        "q850": "Q.850 cause",
+        "rejectIp": "Rejecting IP",
+        "callId": "Call-ID"
+    }
+}

@@ -7,6 +7,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { internalNoteField, notePayload, noteToForm } from "@/lib/internal-note"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
@@ -14,16 +15,24 @@ import type { Paginated } from "@/lib/pagination"
 export type Did = ApiGet<"/api/v1/dids/">["records"][number]
 
 export const didDestinationTypes = ["sip_account", "ip"] as const
-export const didDestinationLabels: Record<string, string> = { sip_account: "Conta SIP", ip: "IP do PABX" }
+// Getters resolvem o idioma no uso (a troca de idioma em runtime não pode ficar presa num valor de módulo).
+export const didDestinationLabels: Record<string, string> = {
+    get sip_account() {
+        return i18n.t("dids:destinationType.sip_account")
+    },
+    get ip() {
+        return i18n.t("dids:destinationType.ip")
+    },
+}
 
 // Valor do select de tenant que significa "sem tenant" (estoque). Não existe como id de tenant.
 export const STOCK = "stock"
 export type DidStockFilter = "all" | "stock" | "assigned"
-export const didStockFilterLabels: Record<string, string> = {
-    all: "Todos os DIDs",
-    stock: "Em estoque",
-    assigned: "Atribuídos",
-}
+export const didStockFilterLabels = (): Record<string, string> => ({
+    all: i18n.t("dids:stockFilter.all"),
+    stock: i18n.t("dids:stockFilter.stock"),
+    assigned: i18n.t("dids:stockFilter.assigned"),
+})
 
 export const isStock = (tenantId: string) => tenantId === "" || tenantId === STOCK
 
@@ -33,7 +42,7 @@ export const didNumberSchema = z
     .string()
     .trim()
     .transform((value) => value.replace(/^\+/, ""))
-    .pipe(z.string().regex(/^[1-9]\d{7,14}$/, "Número E.164 inválido (ex: 5511912345678)"))
+    .pipe(z.string().regex(/^[1-9]\d{7,14}$/, "dids:validation.invalidNumber"))
 
 // Espelha createDidSchema e updateDidSchema de backend/src/modules/dids/schemas/did.schema.ts. O número aceita "+" e
 // sai sem ele (e164Schema). Na edição só o destino muda, então número e tenant são ignorados no payload.
@@ -48,19 +57,26 @@ export const didFormSchema = z
         destinationPort: z
             .string()
             .trim()
-            .regex(/^\d*$/, "Só dígitos")
-            .refine((value) => value === "" || (Number(value) >= 1 && Number(value) <= 65535), "Porta de 1 a 65535"),
+            .regex(/^\d*$/, "dids:validation.onlyDigits")
+            .refine(
+                (value) => value === "" || (Number(value) >= 1 && Number(value) <= 65535),
+                "dids:validation.portRange",
+            ),
         internalNote: internalNoteField,
     })
     .superRefine((form, ctx) => {
         if (isStock(form.tenantId)) return
         if (form.destinationType === "sip_account" && !form.destinationSipAccountId)
-            ctx.addIssue({ code: "custom", path: ["destinationSipAccountId"], message: "Escolha a conta SIP" })
+            ctx.addIssue({
+                code: "custom",
+                path: ["destinationSipAccountId"],
+                message: "dids:validation.chooseAccount",
+            })
         if (form.destinationType === "ip") {
             if (!form.destinationAddress)
-                ctx.addIssue({ code: "custom", path: ["destinationAddress"], message: "Informe o IP" })
+                ctx.addIssue({ code: "custom", path: ["destinationAddress"], message: "dids:validation.enterIp" })
             else if (!isIp(form.destinationAddress))
-                ctx.addIssue({ code: "custom", path: ["destinationAddress"], message: "IP inválido" })
+                ctx.addIssue({ code: "custom", path: ["destinationAddress"], message: "dids:validation.invalidIp" })
         }
     })
 export type DidFormInput = z.input<typeof didFormSchema>
@@ -160,20 +176,33 @@ export function useDids() {
     })
 
     const createDid = async (form: DidForm) =>
-        (await runWithToast({ loading: "Criando DID...", success: "DID criado", error: "Erro ao criar DID" }, () =>
-            createMutation.mutateAsync(toDidCreatePayload(form)),
+        (await runWithToast(
+            {
+                loading: i18n.t("dids:toast.creating"),
+                success: i18n.t("dids:toast.created"),
+                error: i18n.t("dids:toast.createError"),
+            },
+            () => createMutation.mutateAsync(toDidCreatePayload(form)),
         )) !== null
 
     const updateDid = async (id: string, form: DidForm) =>
         (await runWithToast(
-            { loading: "Salvando DID...", success: "DID atualizado", error: "Erro ao atualizar DID" },
+            {
+                loading: i18n.t("dids:toast.saving"),
+                success: i18n.t("dids:toast.updated"),
+                error: i18n.t("dids:toast.updateError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: toDidUpdatePayload(form) }),
             refreshOnNotFound,
         )) !== null
 
     const assignDid = async (id: string, form: DidForm) =>
         (await runWithToast(
-            { loading: "Atribuindo DID...", success: "DID atribuído", error: "Erro ao atribuir DID" },
+            {
+                loading: i18n.t("dids:toast.assigning"),
+                success: i18n.t("dids:toast.assigned"),
+                error: i18n.t("dids:toast.assignError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: toDidAssignPayload(form) }),
             refreshOnNotFound,
         )) !== null
@@ -181,9 +210,9 @@ export function useDids() {
     const releaseDid = async (id: string) =>
         (await runWithToast(
             {
-                loading: "Devolvendo ao estoque...",
-                success: "DID devolvido ao estoque",
-                error: "Erro ao devolver o DID",
+                loading: i18n.t("dids:toast.releasing"),
+                success: i18n.t("dids:toast.released"),
+                error: i18n.t("dids:toast.releaseError"),
             },
             () => updateMutation.mutateAsync({ id, payload: releasePayload }),
             refreshOnNotFound,
@@ -192,7 +221,11 @@ export function useDids() {
     const deleteDid = async (id: string) => {
         const ok =
             (await runWithToast(
-                { loading: "Apagando DID...", success: "DID apagado", error: "Erro ao apagar DID" },
+                {
+                    loading: i18n.t("dids:toast.deleting"),
+                    success: i18n.t("dids:toast.deleted"),
+                    error: i18n.t("dids:toast.deleteError"),
+                },
                 () => deleteMutation.mutateAsync(id),
                 refreshOnNotFound,
             )) !== null
@@ -293,9 +326,9 @@ export function useReleaseDids() {
     return async (ids: string[]) => {
         const result = await runWithToast(
             {
-                loading: "Devolvendo números ao estoque...",
-                success: ids.length === 1 ? "Número devolvido ao estoque" : "Números devolvidos ao estoque",
-                error: "Erro ao devolver os números",
+                loading: i18n.t("dids:toast.releasingMany"),
+                success: i18n.t(ids.length === 1 ? "dids:toast.releasedOne" : "dids:toast.releasedMany"),
+                error: i18n.t("dids:toast.releaseManyError"),
             },
             async () => {
                 for (const id of ids) await api.patch(`/dids/${id}`, releasePayload)

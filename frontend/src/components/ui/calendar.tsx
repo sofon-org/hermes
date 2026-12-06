@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { dateFnsLocale } from "@/lib/date-locale"
 import {
   DayPicker,
   getDefaultClassNames,
@@ -18,7 +19,7 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
-  locale,
+  locale = dateFnsLocale(),
   formatters,
   components,
   ...props

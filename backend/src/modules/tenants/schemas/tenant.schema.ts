@@ -31,7 +31,7 @@ export const createTenantSchema = z.strictObject({
 export const updateTenantSchema = z
     .strictObject({ ...fields, status: z.enum(tenantStatusEnum.enumValues) })
     .partial()
-    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+    .refine((input) => Object.keys(input).length > 0, 'validation.update_empty')
 
 export const tenantIdParamsSchema = z.object({ id: idSchema })
 

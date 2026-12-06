@@ -4,12 +4,24 @@ import { z } from 'zod'
 // reqId não entra aqui, vai só no header x-request-id (ver handleError em src/lib/errors.ts).
 const baseError = z.object({
     success: z.literal(false),
+    // código estável para o painel traduzir; `message` é o texto em inglês (ver lib/error-codes.ts)
+    code: z.string(),
     message: z.string(),
+    params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
 })
 
 export const errors = {
     400: baseError.extend({
-        errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+        errors: z
+            .array(
+                z.object({
+                    path: z.string(),
+                    code: z.string(),
+                    message: z.string(),
+                    params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+                }),
+            )
+            .optional(),
     }),
     401: baseError,
     403: baseError,

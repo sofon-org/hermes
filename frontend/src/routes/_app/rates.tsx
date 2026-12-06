@@ -2,6 +2,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { PlusIcon, UploadIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { PageHeader } from "@/components/shared/layout/page-header"
 import { PaginationBar } from "@/components/shared/layout/pagination-bar"
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/_app/rates")({
 })
 
 function RatesPage() {
+    const { t } = useTranslation("rates")
     const { trunk: selected } = Route.useSearch()
     const navigate = useNavigate({ from: Route.fullPath })
     const { trunks, loading: loadingTrunks } = useAllTrunks()
@@ -38,18 +40,18 @@ function RatesPage() {
     return (
         <>
             <PageHeader
-                title="Tarifas"
-                description="Custo por minuto de cada operadora por prefixo. O grupo em Menor custo usa isso para ordenar."
+                title={t("page.title")}
+                description={t("page.description")}
                 actions={
                     trunkId ? (
                         <>
                             <Button variant="outline" onClick={() => setImporting(true)}>
                                 <UploadIcon />
-                                Importar CSV
+                                {t("page.import")}
                             </Button>
                             <Button onClick={() => setCreating(true)}>
                                 <PlusIcon />
-                                Nova tarifa
+                                {t("page.new")}
                             </Button>
                         </>
                     ) : undefined
@@ -58,16 +60,20 @@ function RatesPage() {
             {loadingTrunks ? (
                 <Skeleton className="h-9 w-full max-w-sm" />
             ) : !trunkId ? (
-                <p className="text-muted-foreground text-sm">Cadastre um tronco para definir tarifas.</p>
+                <p className="text-muted-foreground text-sm">{t("page.noTrunk")}</p>
             ) : notFound ? (
-                <p className="text-muted-foreground text-sm">Tronco não encontrado. Ele pode ter sido apagado.</p>
+                <p className="text-muted-foreground text-sm">{t("page.trunkNotFound")}</p>
             ) : (
                 <>
                     <div className="flex flex-wrap items-center gap-2 pb-3">
-                        <SearchInput value={rates.search} onChange={rates.setSearch} placeholder="Buscar por prefixo" />
+                        <SearchInput
+                            value={rates.search}
+                            onChange={rates.setSearch}
+                            placeholder={t("page.searchPlaceholder")}
+                        />
                         <FilterCombobox
-                            label="Operadora"
-                            searchPlaceholder="Buscar operadora..."
+                            label={t("page.carrierLabel")}
+                            searchPlaceholder={t("page.carrierSearch")}
                             className="w-56"
                             items={trunkItems}
                             value={trunkId}
@@ -107,8 +113,8 @@ function RatesPage() {
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar tarifa"
-                description={`Apagar a tarifa do prefixo ${deleting?.prefix ?? ""}? Destinos com esse prefixo passam a usar a tarifa mais curta que casar, ou ficam sem custo.`}
+                title={t("confirm.deleteTitle")}
+                description={t("confirm.deleteDescription", { prefix: deleting?.prefix ?? "" })}
                 onConfirm={() => (deleting ? rates.deleteRate(deleting.id) : Promise.resolve(false))}
             />
         </>

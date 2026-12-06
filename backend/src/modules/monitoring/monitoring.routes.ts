@@ -27,7 +27,7 @@ export async function monitoringRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Troncos (no ar ou caídos) e total de ramais online e offline',
+                summary: 'Trunks (up or down) and total of online and offline extensions',
                 security,
                 response: responses({ 200: OverviewResponse }, [401, 403]),
             },
@@ -40,7 +40,7 @@ export async function monitoringRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Contas SIP com senha e se estão registradas (offline primeiro)',
+                summary: 'SIP accounts with a password and whether they are registered (offline first)',
                 security,
                 querystring: listExtensionsQuerySchema,
                 response: responses({ 200: ExtensionListResponse }, [400, 401, 403]),
@@ -68,7 +68,7 @@ export async function monitoringRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Histórico de quedas e voltas de troncos e ramais',
+                summary: 'History of trunk and extension drops and recoveries',
                 security,
                 querystring: listEventsQuerySchema,
                 response: responses({ 200: MonitorEventListResponse }, [400, 401, 403]),
@@ -82,7 +82,7 @@ export async function monitoringRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Saúde da infraestrutura: serviços, fila de CDR, tráfego SIP, IPs banidos e memória',
+                summary: 'Infrastructure health: services, CDR queue, SIP traffic, banned IPs and memory',
                 security,
                 response: responses({ 200: InfraResponse }, [401, 403]),
             },
@@ -95,7 +95,7 @@ export async function monitoringRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Libera um IP banido por flood ou por falhas de autenticação',
+                summary: 'Unbans an IP banned for flooding or authentication failures',
                 security,
                 body: unbanIpBodySchema,
                 response: responses(
@@ -111,7 +111,7 @@ export async function monitoringRoutes(router: FastifyInstance) {
         {
             schema: {
                 tags,
-                summary: 'Métricas no formato Prometheus (Authorization: Bearer METRICS_TOKEN)',
+                summary: 'Metrics in Prometheus format (Authorization: Bearer METRICS_TOKEN)',
                 hide: false,
             },
         },

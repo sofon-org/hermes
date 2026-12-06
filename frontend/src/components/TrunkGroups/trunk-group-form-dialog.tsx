@@ -1,6 +1,7 @@
 // Dialog de criar e editar grupo de tronco (react-hook-form + zod): nome e troncos em ordem de failover.
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormSelectField } from "@/components/form/form-select-field"
 import { FormTextField } from "@/components/form/form-text-field"
 import { DialogScrollArea } from "@/components/shared/dialogs/dialog-scroll-area"
@@ -27,14 +28,13 @@ import type { TrunkGroupFormDialogProps } from "./types"
 
 export function TrunkGroupFormDialog(props: TrunkGroupFormDialogProps) {
     const { open, onOpenChange, group } = props
+    const { t } = useTranslation("trunkGroups")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden! sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>{group ? "Editar grupo" : "Novo grupo de tronco"}</DialogTitle>
-                    <DialogDescription>
-                        A chamada tenta os troncos em ordem e passa ao próximo se um falhar.
-                    </DialogDescription>
+                    <DialogTitle>{group ? t("dialog.titleEdit") : t("dialog.titleNew")}</DialogTitle>
+                    <DialogDescription>{t("dialog.description")}</DialogDescription>
                 </DialogHeader>
                 <TrunkGroupFormBody {...props} />
             </DialogContent>
@@ -45,6 +45,7 @@ export function TrunkGroupFormDialog(props: TrunkGroupFormDialogProps) {
 // Montado só com o dialog aberto, então cada abertura começa com o formulário limpo.
 function TrunkGroupFormBody(props: TrunkGroupFormDialogProps) {
     const { onOpenChange, group } = props
+    const { t } = useTranslation("trunkGroups")
     const { trunks, loading } = useAllTrunks()
     const {
         control,
@@ -64,21 +65,26 @@ function TrunkGroupFormBody(props: TrunkGroupFormDialogProps) {
         <form onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
             <DialogScrollArea>
                 <FieldGroup className="in-data-[has-overflow-y]:pr-3">
-                    <FormTextField control={control} name="name" label="Nome" placeholder="Ex: Fixo BR" />
+                    <FormTextField
+                        control={control}
+                        name="name"
+                        label={t("form.name")}
+                        placeholder={t("form.namePlaceholder")}
+                    />
                     <FormSelectField
                         control={control}
                         name="ordering"
-                        label="Ordenação"
+                        label={t("form.ordering")}
                         options={trunkGroupOrderings}
-                        labels={trunkGroupOrderingLabels}
-                        description="Ordem manual segue a lista abaixo. Menor custo ordena pela tarifa do destino: troncos sem tarifa vão para o fim, na ordem manual. Aleatório sorteia a ordem a cada chamada."
+                        labels={trunkGroupOrderingLabels()}
+                        description={t("form.orderingDescription")}
                     />
                     <Controller
                         control={control}
                         name="trunkIds"
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel>Troncos</FieldLabel>
+                                <FieldLabel>{t("form.trunks")}</FieldLabel>
                                 <TrunkOrderPicker
                                     value={field.value}
                                     onChange={field.onChange}
@@ -86,9 +92,7 @@ function TrunkGroupFormBody(props: TrunkGroupFormDialogProps) {
                                     loading={loading}
                                     invalid={fieldState.invalid}
                                 />
-                                <FieldDescription>
-                                    De 1 a 20 troncos. Na ordem manual, o primeiro da lista é tentado antes.
-                                </FieldDescription>
+                                <FieldDescription>{t("form.trunksDescription")}</FieldDescription>
                                 {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
                             </Field>
                         )}
@@ -97,10 +101,10 @@ function TrunkGroupFormBody(props: TrunkGroupFormDialogProps) {
             </DialogScrollArea>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                    Cancelar
+                    {t("dialog.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar"}
+                    {isSubmitting ? t("dialog.saving") : t("dialog.save")}
                 </Button>
             </DialogFooter>
         </form>

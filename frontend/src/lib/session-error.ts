@@ -2,7 +2,7 @@
 // sessão encerrada: quem chama mantém o usuário logado e tenta de novo depois.
 export class SessionEndedError extends Error {
     constructor() {
-        super("Sessão encerrada")
+        super("Session ended")
         this.name = "SessionEndedError"
     }
 }

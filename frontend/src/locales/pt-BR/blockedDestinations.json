@@ -1,0 +1,45 @@
+{
+    "page": {
+        "title": "Destinos bloqueados",
+        "description": "Prefixos para os quais nenhuma chamada de saída completa, em todos os tenants.",
+        "new": "Bloquear destino",
+        "searchPlaceholder": "Buscar por prefixo ou descrição"
+    },
+    "table": {
+        "emptyTitle": "Nenhum destino bloqueado",
+        "emptyHint": "Bloqueie um prefixo para nenhuma chamada sair para ele.",
+        "prefix": "Prefixo",
+        "description": "Descrição",
+        "blockedAt": "Bloqueado em"
+    },
+    "dialog": {
+        "title": "Bloquear destino",
+        "description": "Nenhuma chamada de saída completa para números com este prefixo.",
+        "prefix": "Prefixo",
+        "prefixPlaceholder": "Ex: 55900",
+        "prefixDescription": "E.164 sem o +, só dígitos.",
+        "descriptionField": "Descrição",
+        "descriptionPlaceholder": "Ex: Serviços premium",
+        "cancel": "Cancelar",
+        "submit": "Bloquear",
+        "saving": "Salvando..."
+    },
+    "confirm": {
+        "unblockTitle": "Desbloquear destino",
+        "unblockDescription": "Desbloquear o prefixo {{prefix}}? Chamadas para ele voltam a completar.",
+        "unblockConfirm": "Desbloquear"
+    },
+    "toast": {
+        "blocking": "Bloqueando destino...",
+        "blocked": "Destino bloqueado",
+        "blockError": "Erro ao bloquear destino",
+        "unblocking": "Desbloqueando...",
+        "unblocked": "Destino desbloqueado",
+        "unblockError": "Erro ao desbloquear destino"
+    },
+    "validation": {
+        "prefix": "Só dígitos, de 1 a 32 (E.164 sem +)",
+        "descriptionRequired": "Informe a descrição",
+        "max255": "Máximo de 255 caracteres"
+    }
+}

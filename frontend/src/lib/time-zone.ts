@@ -1,20 +1,27 @@
 // Fuso horário: o padrão do sistema (São Paulo), a lista para escolher no cadastro da empresa e a conversão entre texto
 // local ("2026-12-05T14:25", o que o seletor de data mostra) e o instante real. O Brasil não tem horário de verão, mas a
 // conversão por Intl vale para qualquer fuso IANA.
+import i18n from "@/lib/i18n"
+
 export const DEFAULT_TIME_ZONE = "America/Sao_Paulo"
 
-// Fusos brasileiros primeiro, com o nome que o usuário conhece; o resto vem da lista do navegador.
+// Fusos brasileiros primeiro, com o nome que o usuário conhece (texto em `shared:timeZone.*`); o resto vem da lista do navegador.
 const BRAZIL_ZONES: Record<string, string> = {
-    "America/Sao_Paulo": "Brasília (São Paulo, Rio, Belo Horizonte)",
-    "America/Bahia": "Bahia",
-    "America/Fortaleza": "Fortaleza, Recife, Belém",
-    "America/Cuiaba": "Cuiabá",
-    "America/Campo_Grande": "Campo Grande",
-    "America/Manaus": "Manaus",
-    "America/Porto_Velho": "Porto Velho",
-    "America/Boa_Vista": "Boa Vista",
-    "America/Rio_Branco": "Rio Branco",
-    "America/Noronha": "Fernando de Noronha",
+    "America/Sao_Paulo": "saoPaulo",
+    "America/Bahia": "bahia",
+    "America/Fortaleza": "fortaleza",
+    "America/Cuiaba": "cuiaba",
+    "America/Campo_Grande": "campoGrande",
+    "America/Manaus": "manaus",
+    "America/Porto_Velho": "portoVelho",
+    "America/Boa_Vista": "boaVista",
+    "America/Rio_Branco": "rioBranco",
+    "America/Noronha": "noronha",
+}
+
+const brazilName = (zone: string) => {
+    const key = BRAZIL_ZONES[zone]
+    return key ? i18n.t(`shared:timeZone.${key}`) : undefined
 }
 
 const otherZones = () => {
@@ -27,13 +34,16 @@ export const timeZoneIds = () => [...Object.keys(BRAZIL_ZONES), ...otherZones()]
 
 export const timeZoneLabels = (): Record<string, string> => {
     const labels: Record<string, string> = {}
-    for (const zone of timeZoneIds()) labels[zone] = BRAZIL_ZONES[zone] ? `${BRAZIL_ZONES[zone]} (${zone})` : zone
+    for (const zone of timeZoneIds()) {
+        const name = brazilName(zone)
+        labels[zone] = name ? `${name} (${zone})` : zone
+    }
     return labels
 }
 
 // Fuso curto para mostrar ao lado do horário: "Manaus", "Cuiabá".
 export const timeZoneShortName = (zone: string) =>
-    (BRAZIL_ZONES[zone] ?? zone.split("/").pop() ?? zone).replace(/\s*\(.*\)$/, "").replaceAll("_", " ")
+    (brazilName(zone) ?? zone.split("/").pop() ?? zone).replace(/\s*\(.*\)$/, "").replaceAll("_", " ")
 
 const PARTS = ["year", "month", "day", "hour", "minute", "second"] as const
 

@@ -157,7 +157,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Se o servidor ainda precisa do primeiro acesso (nenhum usuário cadastrado) */
+        /** Whether the server still needs the first access (no user registered) */
         get: {
             parameters: {
                 query?: never;
@@ -203,7 +203,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Primeiro acesso: cria o super_admin, o plano de rotas inicial e o domínio SIP base (header x-bootstrap-token quando exigido) */
+        /** First access: creates the super_admin, the initial route plan and the base SIP domain (x-bootstrap-token header when required) */
         post: {
             parameters: {
                 query?: never;
@@ -256,10 +256,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -273,7 +281,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -286,7 +298,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -299,7 +315,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -312,7 +332,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -325,7 +349,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -394,10 +422,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -411,7 +447,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -424,7 +464,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -437,7 +481,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -458,7 +506,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Renova o par de tokens pelo cookie de refresh (rotação, cada refresh vale uma vez) */
+        /** Renews the token pair from the refresh cookie (rotation, each refresh is single use) */
         post: {
             parameters: {
                 query?: never;
@@ -499,7 +547,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -512,7 +564,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -533,7 +589,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Encerra a sessão: revoga o access token, invalida o refresh e limpa os cookies */
+        /** Ends the session: revokes the access token, invalidates the refresh and clears the cookies */
         post: {
             parameters: {
                 query?: never;
@@ -573,7 +629,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Encerra todas as sessões do usuário, em todos os dispositivos */
+        /** Ends all user sessions, on every device */
         post: {
             parameters: {
                 query?: never;
@@ -605,7 +661,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -624,7 +684,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Usuário da sessão atual */
+        /** Current session user */
         get: {
             parameters: {
                 query?: never;
@@ -665,7 +725,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -686,7 +750,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista usuários (super_admin vê todos, os demais só o próprio tenant) */
+        /** Lists users (super_admin sees all, others only their own tenant) */
         get: {
             parameters: {
                 query?: {
@@ -743,10 +807,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -760,14 +832,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
             };
         };
         put?: never;
-        /** Cria usuário com senha gerada (devolvida uma única vez) */
+        /** Creates a user with a generated password (returned only once) */
         post: {
             parameters: {
                 query?: never;
@@ -831,10 +907,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -848,7 +932,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -861,7 +949,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -874,7 +966,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -887,7 +983,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -906,7 +1006,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Busca um usuário */
+        /** Gets a user */
         get: {
             parameters: {
                 query?: never;
@@ -956,10 +1056,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -973,7 +1081,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -986,7 +1098,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -994,7 +1110,7 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        /** Apaga usuário e derruba as sessões */
+        /** Deletes a user and ends the sessions */
         delete: {
             parameters: {
                 query?: never;
@@ -1028,10 +1144,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1045,7 +1169,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1058,7 +1186,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1071,7 +1203,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1142,10 +1278,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1159,7 +1303,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1172,7 +1320,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1185,7 +1337,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1202,7 +1358,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Gera senha nova (devolvida uma vez) e derruba as sessões da conta */
+        /** Generates a new password (returned once) and ends the account sessions */
         post: {
             parameters: {
                 query?: never;
@@ -1253,10 +1409,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1270,7 +1434,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1283,7 +1451,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1296,7 +1468,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1315,7 +1491,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista tenants com busca, filtro de status e paginação */
+        /** Lists tenants with search, status filter and pagination */
         get: {
             parameters: {
                 query?: {
@@ -1372,10 +1548,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1389,7 +1573,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1402,14 +1590,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
             };
         };
         put?: never;
-        /** Cria tenant (domínio SIP próprio, limites de canais e plano de rotas) */
+        /** Creates a tenant (own SIP domain, channel limits and route plan) */
         post: {
             parameters: {
                 query?: never;
@@ -1473,10 +1665,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1490,7 +1690,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1503,7 +1707,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1516,7 +1724,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1529,7 +1741,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1548,7 +1764,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Busca um tenant (membros do tenant leem o próprio) */
+        /** Gets a tenant (tenant members read their own) */
         get: {
             parameters: {
                 query?: never;
@@ -1599,10 +1815,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1616,7 +1840,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1629,7 +1857,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1637,7 +1869,7 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        /** Apaga tenant com contas e usuários (409 se ainda tiver DIDs) */
+        /** Deletes a tenant with its accounts and users (409 if it still has DIDs) */
         delete: {
             parameters: {
                 query?: never;
@@ -1671,10 +1903,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1688,7 +1928,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1701,7 +1945,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1714,7 +1962,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1727,7 +1979,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1801,10 +2057,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1818,7 +2082,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1831,7 +2099,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1844,7 +2116,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1857,7 +2133,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1934,10 +2214,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -1951,7 +2239,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -1964,14 +2256,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
             };
         };
         put?: never;
-        /** Cria conta SIP (digest: senha gerada e devolvida uma vez; IP: lista de endereços) */
+        /** Creates a SIP account (digest: password generated and returned once; IP: address list) */
         post: {
             parameters: {
                 query?: never;
@@ -2051,10 +2347,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2068,7 +2372,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2081,7 +2389,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2094,7 +2406,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2107,7 +2423,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2181,10 +2501,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2198,7 +2526,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2211,7 +2543,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2254,10 +2590,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2271,7 +2615,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2284,7 +2632,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2297,7 +2649,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2310,7 +2666,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2390,10 +2750,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2407,7 +2775,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2420,7 +2792,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2433,7 +2809,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2446,7 +2826,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2519,10 +2903,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2536,7 +2928,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2549,7 +2945,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2562,7 +2962,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2581,7 +2985,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista DIDs (super_admin filtra por tenant e por estoque; os demais veem só os do tenant) */
+        /** Lists DIDs (super_admin filters by tenant and by stock; others see only their tenant DIDs) */
         get: {
             parameters: {
                 query?: {
@@ -2635,10 +3039,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2652,7 +3064,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2724,10 +3140,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2741,7 +3165,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2754,7 +3182,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2767,7 +3199,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2780,7 +3216,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2846,10 +3286,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2863,7 +3311,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2876,7 +3328,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2918,10 +3374,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -2935,7 +3399,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2948,7 +3416,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2961,7 +3433,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -2974,7 +3450,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3041,10 +3521,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -3058,7 +3546,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3071,7 +3563,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3084,7 +3580,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3097,7 +3597,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3173,10 +3677,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -3190,7 +3702,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3203,14 +3719,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
             };
         };
         put?: never;
-        /** Cria tronco (por IP ou REGISTER; a senha vira HA1 e não é guardada) */
+        /** Creates a trunk (by IP or REGISTER; the password becomes an HA1 and is not stored) */
         post: {
             parameters: {
                 query?: never;
@@ -3294,10 +3814,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -3311,7 +3839,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3324,7 +3856,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3337,7 +3873,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3411,10 +3951,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -3428,7 +3976,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3441,7 +3993,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3454,7 +4010,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3496,10 +4056,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -3513,7 +4081,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3526,7 +4098,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3539,7 +4115,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3552,7 +4132,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3560,7 +4144,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Atualiza tronco (mudar usuário ou realm exige a senha de novo) */
+        /** Updates a trunk (changing username or realm requires the password again) */
         patch: {
             parameters: {
                 query?: never;
@@ -3636,10 +4220,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -3653,7 +4245,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3666,7 +4262,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3679,7 +4279,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3692,7 +4296,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3759,10 +4367,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -3776,7 +4392,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3789,7 +4409,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3802,7 +4426,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3867,10 +4495,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -3884,7 +4520,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3897,7 +4537,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3910,7 +4554,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -3923,7 +4571,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4000,10 +4652,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4017,7 +4677,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4030,7 +4694,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4043,7 +4711,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4100,10 +4772,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4117,7 +4797,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4130,7 +4814,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4143,7 +4831,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4207,10 +4899,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4224,7 +4924,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4237,7 +4941,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4250,7 +4958,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4263,7 +4975,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4330,10 +5046,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4347,7 +5071,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4360,14 +5088,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
             };
         };
         put?: never;
-        /** Cria grupo de tronco (trunkIds na ordem de failover; ordering manual por padrão) */
+        /** Creates a trunk group (trunkIds in failover order; manual ordering by default) */
         post: {
             parameters: {
                 query?: never;
@@ -4424,10 +5156,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4441,7 +5181,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4454,7 +5198,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4467,7 +5215,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4480,7 +5232,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4546,10 +5302,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4563,7 +5327,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4576,7 +5344,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4589,7 +5361,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4631,10 +5407,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4648,7 +5432,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4661,7 +5449,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4674,7 +5466,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4687,7 +5483,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4695,7 +5495,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Atualiza nome, ordenação (manual ou lowest_cost) ou substitui a lista ordenada de troncos */
+        /** Updates the name, ordering (manual or lowest_cost) or replaces the ordered trunk list */
         patch: {
             parameters: {
                 query?: never;
@@ -4751,10 +5551,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4768,7 +5576,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4781,7 +5593,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4794,7 +5610,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4807,7 +5627,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4867,10 +5691,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4884,7 +5716,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4897,7 +5733,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4948,10 +5788,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -4965,7 +5813,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4978,7 +5830,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -4991,7 +5847,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5050,10 +5910,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5067,7 +5935,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5080,7 +5952,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5093,7 +5969,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5135,10 +6015,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5152,7 +6040,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5165,7 +6057,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5178,7 +6074,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5191,7 +6091,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5245,10 +6149,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5262,7 +6174,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5275,7 +6191,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5288,7 +6208,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5301,7 +6225,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5360,10 +6288,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5377,7 +6313,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5390,7 +6330,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5403,7 +6347,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5464,10 +6412,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5481,7 +6437,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5494,7 +6454,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5507,7 +6471,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5520,7 +6488,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5577,10 +6549,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5594,7 +6574,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5607,7 +6591,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5620,7 +6608,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5682,10 +6674,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5699,7 +6699,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5712,7 +6716,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5725,7 +6733,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5738,7 +6750,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5791,7 +6807,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5804,7 +6824,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5856,10 +6880,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5873,7 +6905,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5886,7 +6922,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5899,7 +6939,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5955,10 +6999,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -5972,7 +7024,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5985,7 +7041,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -5998,7 +7058,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6064,10 +7128,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -6081,7 +7153,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6094,7 +7170,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6115,7 +7195,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista CDRs de um período (máximo 31 dias) com filtros */
+        /** Lists CDRs of a period (up to 31 days) with filters */
         get: {
             parameters: {
                 query: {
@@ -6190,10 +7270,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -6207,7 +7295,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6220,7 +7312,243 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cdrs/timeseries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chamadas atendidas e com falha por hora ou dia, com os mesmos filtros da listagem */
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    tenantId?: string;
+                    sipAccountId?: string;
+                    trunkId?: string;
+                    direction?: "outbound" | "inbound" | "internal";
+                    answered?: boolean | ("true" | "false");
+                    sipCode?: number;
+                    number?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            message: string;
+                            /** @enum {string} */
+                            bucket: "hour" | "day";
+                            points: {
+                                at: string;
+                                answered: number;
+                                failed: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                            errors?: {
+                                path: string;
+                                code: string;
+                                message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cdrs/top-tenants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Top 5 tenants by call count in the period (answered and failed), same filters as the list */
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    tenantId?: string;
+                    sipAccountId?: string;
+                    trunkId?: string;
+                    direction?: "outbound" | "inbound" | "internal";
+                    answered?: boolean | ("true" | "false");
+                    sipCode?: number;
+                    number?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            message: string;
+                            tenants: {
+                                tenantId: string;
+                                name: string;
+                                total: number;
+                                answered: number;
+                                failed: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                            errors?: {
+                                path: string;
+                                code: string;
+                                message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            code: string;
+                            message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6241,7 +7569,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Exporta CDRs do período (format=csv|xlsx|pdf; CSV e XLSX em streaming sem teto de linhas (XLSX até o limite do Excel), PDF até 5 mil) */
+        /** Exports CDRs of the period (format=csv|xlsx|pdf; CSV and XLSX stream with no row cap (XLSX up to the Excel limit), PDF up to 5 thousand). XLSX and PDF follow the Accept-Language header (en or pt-BR) */
         get: {
             parameters: {
                 query: {
@@ -6280,10 +7608,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -6297,7 +7633,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6310,7 +7650,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6323,7 +7667,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6344,7 +7692,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Canais ativos agora (entrada e saída do tenant, ou total do sistema) */
+        /** Active channels right now (tenant inbound and outbound, or system total) */
         get: {
             parameters: {
                 query?: {
@@ -6384,10 +7732,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -6401,7 +7757,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6414,7 +7774,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6427,7 +7791,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6448,7 +7816,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Resumo do período: tentativas, ASR, ACD e minutos, por direção, operadora e código SIP */
+        /** Period summary: attempts, ASR, ACD and minutes, by direction, carrier and SIP code */
         get: {
             parameters: {
                 query: {
@@ -6515,10 +7883,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -6532,7 +7908,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6545,7 +7925,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6566,7 +7950,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Troncos (no ar ou caídos) e total de ramais online e offline */
+        /** Trunks (up or down) and total of online and offline extensions */
         get: {
             parameters: {
                 query?: never;
@@ -6628,7 +8012,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6641,7 +8029,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6662,7 +8054,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Contas SIP com senha e se estão registradas (offline primeiro) */
+        /** SIP accounts with a password and whether they are registered (offline first) */
         get: {
             parameters: {
                 query?: {
@@ -6715,10 +8107,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -6732,7 +8132,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6745,7 +8149,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6813,10 +8221,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -6830,7 +8246,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6843,7 +8263,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6864,7 +8288,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Histórico de quedas e voltas de troncos e ramais */
+        /** History of trunk and extension drops and recoveries */
         get: {
             parameters: {
                 query?: {
@@ -6916,10 +8340,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -6933,7 +8365,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6946,7 +8382,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -6967,7 +8407,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Saúde da infraestrutura: serviços, fila de CDR, tráfego SIP, IPs banidos e memória */
+        /** Infrastructure health: services, CDR queue, SIP traffic, banned IPs and memory */
         get: {
             parameters: {
                 query?: never;
@@ -6995,6 +8435,9 @@ export interface paths {
                                     status: "up" | "degraded" | "down" | "disabled";
                                     latencyMs: number | null;
                                     detail: string | null;
+                                    detailParams?: {
+                                        [key: string]: number;
+                                    };
                                 }[];
                                 cdrQueue: {
                                     /** @enum {string} */
@@ -7089,7 +8532,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7102,7 +8549,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7125,7 +8576,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Libera um IP banido por flood ou por falhas de autenticação */
+        /** Unbans an IP banned for flooding or authentication failures */
         post: {
             parameters: {
                 query?: never;
@@ -7163,10 +8614,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -7180,7 +8639,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7193,7 +8656,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7206,7 +8673,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7225,7 +8696,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Métricas no formato Prometheus (Authorization: Bearer METRICS_TOKEN) */
+        /** Metrics in Prometheus format (Authorization: Bearer METRICS_TOKEN) */
         get: {
             parameters: {
                 query?: never;
@@ -7300,7 +8771,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7313,7 +8788,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7326,7 +8805,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7339,7 +8822,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7352,7 +8839,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7371,7 +8862,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Se o sistema está vazio (pronto para importar) e se há export ou import em andamento */
+        /** Whether the system is empty (ready to import) and whether an export or import is running */
         get: {
             parameters: {
                 query?: never;
@@ -7407,7 +8898,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7420,7 +8915,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7468,10 +8967,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -7485,7 +8992,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7498,7 +9009,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7511,7 +9026,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7524,7 +9043,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7578,10 +9101,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -7595,7 +9126,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7608,7 +9143,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7621,7 +9160,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7634,7 +9177,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7653,7 +9200,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Configurações globais do servidor (domínio SIP base e plano de rotas padrão) */
+        /** Global server settings (base SIP domain and default route plan) */
         get: {
             parameters: {
                 query?: never;
@@ -7689,7 +9236,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7702,7 +9253,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7713,7 +9268,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Altera o domínio SIP base e o plano de rotas padrão */
+        /** Changes the base SIP domain and the default route plan */
         patch: {
             parameters: {
                 query?: never;
@@ -7756,10 +9311,18 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                             errors?: {
                                 path: string;
+                                code: string;
                                 message: string;
+                                params?: {
+                                    [key: string]: string | number;
+                                };
                             }[];
                         };
                     };
@@ -7773,7 +9336,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7786,7 +9353,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };
@@ -7799,7 +9370,11 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             success: false;
+                            code: string;
                             message: string;
+                            params?: {
+                                [key: string]: string | number;
+                            };
                         };
                     };
                 };

@@ -2,6 +2,7 @@
 // Substituir apaga o que não veio no arquivo e pede confirmação num ConfirmDeleteDialog irmão: o dialog de importação
 // some enquanto a confirmação está aberta (um por vez) e volta com o texto como estava.
 import { useRef, useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { DialogScrollArea } from "@/components/shared/dialogs/dialog-scroll-area"
 import { FilterSelect } from "@/components/shared/pickers/filter-select"
@@ -20,13 +21,15 @@ import {
     type ImportMode,
     type ImportResult,
     importCsvExample,
-    importModeHints,
+    importModeHint,
     importModeLabels,
     parseRatesCsv,
 } from "@/hooks/use-trunk-rates"
+import i18n from "@/lib/i18n"
 import type { TrunkRatesImportDialogProps } from "./types"
 
 export function TrunkRatesImportDialog({ open, onOpenChange, onImport }: TrunkRatesImportDialogProps) {
+    const { t } = useTranslation("rates")
     const [text, setText] = useState("")
     const [mode, setMode] = useState<ImportMode>("merge")
     const [error, setError] = useState<string | null>(null)
@@ -70,16 +73,13 @@ export function TrunkRatesImportDialog({ open, onOpenChange, onImport }: TrunkRa
             <Dialog open={open && !confirming} onOpenChange={onOpenChange}>
                 <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden! sm:max-w-xl">
                     <DialogHeader>
-                        <DialogTitle>Importar tarifas (CSV)</DialogTitle>
-                        <DialogDescription>
-                            Uma tarifa por linha: prefixo, custo por minuto, incremento, mínimo e taxa por discagem (as
-                            três últimas são opcionais).
-                        </DialogDescription>
+                        <DialogTitle>{t("import.title")}</DialogTitle>
+                        <DialogDescription>{t("import.description")}</DialogDescription>
                     </DialogHeader>
                     <DialogScrollArea>
                         <FieldGroup className="in-data-[has-overflow-y]:pr-3">
                             <Field data-invalid={error !== null}>
-                                <FieldLabel htmlFor="rates-csv">CSV</FieldLabel>
+                                <FieldLabel htmlFor="rates-csv">{t("import.csv")}</FieldLabel>
                                 <Textarea
                                     id="rates-csv"
                                     value={text}
@@ -87,19 +87,17 @@ export function TrunkRatesImportDialog({ open, onOpenChange, onImport }: TrunkRa
                                         setText(event.target.value)
                                         setResult(null)
                                     }}
-                                    placeholder={importCsvExample}
+                                    placeholder={importCsvExample()}
                                     rows={8}
                                     className="max-h-60 overflow-auto font-mono text-xs"
                                     aria-invalid={error !== null}
                                     spellCheck={false}
                                 />
                                 <FieldDescription>
-                                    Separador <code>;</code> (ou tab), vírgula decimal e <code>+</code> no prefixo são
-                                    aceitos. Incremento vazio vale 1 s, mínimo e taxa vazios valem 0 (30/6 é mínimo 30,
-                                    incremento 6). Cabeçalho opcional, até 10 mil linhas. Exemplo:
+                                    <Trans t={t} i18nKey="import.csvHelp" components={{ code: <code /> }} />
                                 </FieldDescription>
                                 <pre className="bg-muted/50 rounded-md border px-3 py-2 font-mono text-xs">
-                                    {importCsvExample}
+                                    {importCsvExample()}
                                 </pre>
                                 {error ? <FieldError errors={[{ message: error }]} /> : null}
                                 <div>
@@ -116,30 +114,30 @@ export function TrunkRatesImportDialog({ open, onOpenChange, onImport }: TrunkRa
                                         size="sm"
                                         onClick={() => fileRef.current?.click()}
                                     >
-                                        Escolher arquivo
+                                        {t("import.chooseFile")}
                                     </Button>
                                 </div>
                             </Field>
                             <Field>
-                                <FieldLabel>Modo</FieldLabel>
+                                <FieldLabel>{t("import.mode")}</FieldLabel>
                                 <FilterSelect
-                                    label="Modo de importação"
+                                    label={t("import.modeLabel")}
                                     value={mode}
                                     onValueChange={setMode}
-                                    items={importModeLabels}
+                                    items={importModeLabels()}
                                     className="w-full"
                                 />
-                                <FieldDescription>{importModeHints[mode]}</FieldDescription>
+                                <FieldDescription>{importModeHint(mode)}</FieldDescription>
                             </Field>
                             {result ? <ImportResultView result={result} /> : null}
                         </FieldGroup>
                     </DialogScrollArea>
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
-                            {result ? "Fechar" : "Cancelar"}
+                            {result ? t("import.close") : t("import.cancel")}
                         </Button>
                         <Button type="button" onClick={submit} disabled={busy}>
-                            {busy ? "Importando..." : "Importar"}
+                            {busy ? t("import.importing") : t("import.submit")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -147,9 +145,9 @@ export function TrunkRatesImportDialog({ open, onOpenChange, onImport }: TrunkRa
             <ConfirmDeleteDialog
                 open={open && confirming}
                 onOpenChange={(next) => !next && setConfirming(false)}
-                title="Substituir as tarifas do tronco"
-                description="As tarifas deste tronco que não estiverem no arquivo serão apagadas. Não dá para desfazer. Para só criar e atualizar, use o modo Mesclar."
-                confirmLabel="Substituir"
+                title={t("import.replaceTitle")}
+                description={t("import.replaceDescription")}
+                confirmLabel={t("import.replaceConfirm")}
                 onConfirm={run}
             />
         </>
@@ -157,18 +155,31 @@ export function TrunkRatesImportDialog({ open, onOpenChange, onImport }: TrunkRa
 }
 
 function ImportResultView({ result }: { result: ImportResult }) {
+    const { t } = useTranslation("rates")
     return (
         <div className="flex flex-col gap-2 rounded-md border px-3 py-2 text-sm" role="status">
             <p>
-                <strong>{result.created}</strong> criadas, <strong>{result.updated}</strong> atualizadas,{" "}
-                <strong>{result.removed}</strong> apagadas, <strong>{result.rejected.length}</strong> recusadas.
+                <Trans
+                    t={t}
+                    i18nKey="import.summary"
+                    values={{
+                        created: result.created,
+                        updated: result.updated,
+                        removed: result.removed,
+                        rejected: result.rejected.length,
+                    }}
+                    components={{ strong: <strong /> }}
+                />
             </p>
             {result.rejected.length > 0 ? (
                 <ul className="text-muted-foreground flex max-h-40 flex-col gap-1 overflow-auto text-xs">
                     {result.rejected.map((item) => (
                         <li key={`${item.row}-${item.prefix}`}>
-                            Linha {item.row}
-                            {item.prefix ? ` (${item.prefix})` : ""}: {item.reason}
+                            {t(item.prefix ? "import.rejectedRowPrefix" : "import.rejectedRow", {
+                                row: item.row,
+                                prefix: item.prefix,
+                                reason: i18n.t(`errors:${item.reason}`, { defaultValue: item.reason }),
+                            })}
                         </li>
                     ))}
                 </ul>

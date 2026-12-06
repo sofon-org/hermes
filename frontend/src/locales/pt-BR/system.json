@@ -1,0 +1,47 @@
+{
+    "page": {
+        "title": "Backup",
+        "description": "Exporte o sistema inteiro para guardar ou migrar de servidor, e restaure num sistema vazio."
+    },
+    "validation": {
+        "passwordMin": "Use pelo menos 12 caracteres",
+        "passwordMismatch": "As senhas não conferem",
+        "fileRequired": "Escolha o arquivo .hbk"
+    },
+    "toast": {
+        "generating": "Gerando o backup. Em bancos grandes isso leva alguns minutos...",
+        "downloaded": "Backup baixado. Guarde o arquivo e a senha em lugares separados.",
+        "exportFailed": "Não foi possível gerar o backup",
+        "importFailed": "Não foi possível restaurar o backup"
+    },
+    "export": {
+        "title": "Exportar backup",
+        "description": "Baixa o banco inteiro (empresas, contas SIP, DIDs, troncos, tarifas, usuários e CDRs) num arquivo cifrado. Serve para backup e para migrar de servidor.",
+        "password": "Senha do arquivo",
+        "passwordHint": "Mínimo de {{min}} caracteres. Sem ela o arquivo não abre, e não há como recuperar.",
+        "confirm": "Repita a senha",
+        "busy": "Gerando...",
+        "submit": "Baixar backup"
+    },
+    "import": {
+        "title": "Importar backup",
+        "description": "Restaura um arquivo exportado por aqui. Só funciona em sistema vazio (sem empresas), por exemplo num servidor novo que acabou de rodar as migrations.",
+        "notEmptyTitle": "Este sistema já tem dados",
+        "notEmptyBefore": "Para não apagar nada por engano, a importação só roda quando não existe nenhuma empresa. Use um servidor novo, ou restaure com ",
+        "notEmptyAfter": " (veja o deploy/README).",
+        "file": "Arquivo (.hbk)",
+        "password": "Senha do arquivo",
+        "uploading": "Enviando o arquivo: {{progress}}%",
+        "processing": "Arquivo recebido. O servidor está decifrando e restaurando, não feche esta página.",
+        "busy": "Restaurando...",
+        "submit": "Restaurar backup",
+        "confirmTitle": "Restaurar este backup?",
+        "confirmDescription": "O banco será substituído pelo conteúdo do arquivo, inclusive os usuários do painel: depois você entra com o login que estava no backup. Se algo falhar, o banco fica como estava.",
+        "confirmLabel": "Restaurar"
+    },
+    "done": {
+        "title": "Backup restaurado",
+        "restart": "Reinicie a API e o worker para limpar conexões antigas do banco, e depois entre de novo.",
+        "login": "Ir para o login"
+    }
+}

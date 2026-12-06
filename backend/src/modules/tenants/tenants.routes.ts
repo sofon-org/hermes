@@ -20,7 +20,7 @@ export async function tenantsRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Lista tenants com busca, filtro de status e paginação',
+                summary: 'Lists tenants with search, status filter and pagination',
                 security,
                 querystring: listTenantsQuerySchema,
                 response: responses({ 200: TenantListResponse }, [400, 401, 403]),
@@ -34,7 +34,7 @@ export async function tenantsRoutes(router: FastifyInstance) {
             onRequest: [authenticate],
             schema: {
                 tags,
-                summary: 'Busca um tenant (membros do tenant leem o próprio)',
+                summary: 'Gets a tenant (tenant members read their own)',
                 security,
                 params: tenantIdParamsSchema,
                 response: responses({ 200: TenantResponse }, [400, 401, 404]),
@@ -48,7 +48,7 @@ export async function tenantsRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Cria tenant (domínio SIP próprio, limites de canais e plano de rotas)',
+                summary: 'Creates a tenant (own SIP domain, channel limits and route plan)',
                 security,
                 body: createTenantSchema,
                 response: responses({ 201: TenantResponse }, [400, 401, 403, 404, 409]),
@@ -77,7 +77,7 @@ export async function tenantsRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Apaga tenant com contas e usuários (409 se ainda tiver DIDs)',
+                summary: 'Deletes a tenant with its accounts and users (409 if it still has DIDs)',
                 security,
                 params: tenantIdParamsSchema,
                 response: responses({ 200: messageResponse }, [400, 401, 403, 404, 409]),

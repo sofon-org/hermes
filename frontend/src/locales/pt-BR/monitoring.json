@@ -1,0 +1,171 @@
+{
+    "page": {
+        "title": "Monitoramento",
+        "description": "Telefonia: troncos e ramais. Infraestrutura: serviços, fila de CDR, tráfego SIP e bloqueios de rede."
+    },
+    "tabs": {
+        "telephony": "Telefonia",
+        "infra": "Infraestrutura",
+        "extensions": "Ramais",
+        "events": "Histórico"
+    },
+    "trunksTitle": "Troncos",
+    "searchTenant": "Buscar empresa",
+    "onlyProblems": "Só com problema",
+    "filterType": "Filtrar por tipo",
+    "eventTypes": {
+        "all": "Troncos e ramais",
+        "trunk": "Só troncos",
+        "extension": "Só ramais"
+    },
+    "eventState": {
+        "up": "voltou",
+        "down": "caiu",
+        "online": "registrou",
+        "offline": "caiu"
+    },
+    "block": {
+        "up": "no ar",
+        "down": "caído",
+        "unknown": "sem dado"
+    },
+    "ago": "há {{span}}",
+    "issues": {
+        "trunkDown": {
+            "title": "{{name}} fora do ar",
+            "detail": "Não responde ao teste em {{host}}:{{port}} {{since}}. As chamadas passam para o próximo tronco do grupo."
+        }
+    },
+    "live": {
+        "updated": "Atualizado {{since}}",
+        "none": "Sem checagem"
+    },
+    "events": {
+        "emptyTitle": "Nenhum evento ainda",
+        "emptyHint": "Quando um tronco ou ramal cair ou voltar, aparece aqui.",
+        "wasDown": " (ficou fora {{span}})"
+    },
+    "groups": {
+        "emptyTitle": "Nenhuma empresa encontrada",
+        "emptyHint": "Ainda não há contas SIP com senha monitoradas. Elas aparecem aqui na próxima checagem.",
+        "massDrop": "Queda em massa",
+        "barLabel": "{{online}} online e {{offline}} offline",
+        "ofTotal": "de {{total}} online",
+        "online": "online {{since}}",
+        "offline": "offline {{since}}"
+    },
+    "summary": {
+        "stale": "Sem checagem {{since}}. O worker pode estar parado, então os estados abaixo podem estar velhos.",
+        "neverChecked": "Nenhuma checagem ainda. Suba o worker (bun run worker) para monitorar.",
+        "trunksUp": "Troncos no ar",
+        "trunksDown": "{{count}} fora do ar",
+        "allResponding": "todos respondendo",
+        "extOnline": "Ramais online",
+        "extOnlineHint": "de {{total}} contas com senha",
+        "extOffline": "Ramais offline",
+        "extOfflineHint": "sem registro agora"
+    },
+    "trunk": {
+        "empty": "Nenhum tronco ativo.",
+        "register": "Cadastre uma operadora",
+        "down": "Caído",
+        "up": "No ar",
+        "waiting": "Aguardando",
+        "hoursAgo": "24 h atrás",
+        "now": "agora",
+        "available": "{{percent}} disponível",
+        "downSince": "Caído desde",
+        "failures24h": "Falhas em 24 h",
+        "reason": "Motivo",
+        "noOptionsReply": "Sem resposta ao teste OPTIONS",
+        "failoverNote": "As chamadas seguem para o próximo tronco do grupo: o failover por timeout continua valendo.",
+        "viewCalls": "Ver chamadas deste tronco",
+        "recentChanges": "Últimas mudanças",
+        "wentDown": "Caiu às",
+        "cameBack": "Voltou às",
+        "wasUp": "estava no ar",
+        "wasDownState": "estava caído"
+    },
+    "uptime": {
+        "label": "Disponibilidade nas últimas 24 horas"
+    },
+    "infra": {
+        "failed": "A API não respondeu à leitura da infraestrutura.",
+        "services": "Serviços",
+        "load": "Carga e capacidade",
+        "network": "Tráfego de rede",
+        "blocks": "Bloqueios"
+    },
+    "service": {
+        "responding": "Respondendo",
+        "status": {
+            "up": "Saudável",
+            "degraded": "Degradado",
+            "down": "Fora do ar",
+            "disabled": "Desligado"
+        }
+    },
+    "metrics": {
+        "queue": "CDRs na fila",
+        "noConsumer": "Sem worker consumindo: o CDR espera na fila",
+        "queueHigh": "Acima de {{warnAt}}: gravação atrasada",
+        "consumers_one": "{{count}} consumidor",
+        "consumers_other": "{{count}} consumidores",
+        "channels": "Canais ativos",
+        "channelsHint": "Chamadas em andamento agora",
+        "sipPerSecond": "SIP por segundo",
+        "requestsSinceBoot": "{{value}} requisições desde o boot",
+        "kamailioMemory": "Memória do Kamailio",
+        "memoryOf": "{{used}} de {{total}}",
+        "kamailioUptime": "Kamailio ligado há",
+        "droppedErrors": "{{dropped}} descartadas, {{errors}} com erro",
+        "apiP95": "API: latência p95",
+        "apiLatencyHint": "p50 {{p50}} ms, máx {{max}} ms",
+        "api5xx": "API: erros 5xx",
+        "apiMemory": "API: memória",
+        "apiUptime": "Ligada há {{span}}"
+    },
+    "net": {
+        "media": "Mídia (RTP)",
+        "mediaHint": "{{packets}} pacotes/s, {{sessions}} sessões",
+        "mediaNoReply": "RTPengine sem resposta na porta de controle",
+        "relayed": "Mídia retransmitida",
+        "relayedHint": "{{packets}} pacotes desde o boot",
+        "lost": "Perda e erros de mídia",
+        "lostHint": "{{errors}} erros de envio desde o boot",
+        "nic": "Placa de rede",
+        "nicHint": "↑ {{tx}} enviado, {{rxBytes}} recebido e {{txBytes}} enviado desde o boot",
+        "nicOnlyLinux": "Só disponível no servidor Linux (nesta máquina não há /proc/net/dev)",
+        "note": "A mídia mostra o que o RTPengine retransmite: cada pacote entra e sai uma vez, então recebido e enviado são iguais. A placa de rede soma o servidor todo (SIP, API, banco), sem loopback nem interfaces do Docker."
+    },
+    "security": {
+        "banned": "IPs banidos",
+        "bannedHint": "Flood de requisições: o IP fica 5 min sem resposta. Também cai aqui quem passou do limite de senha errada.",
+        "bannedEmpty": "Nenhum IP banido agora",
+        "authFailures": "Falhas de autenticação",
+        "authHint": "Senha errada por IP nos últimos 15 min. Passou de {{limit}}, o IP fica bloqueado até a contagem expirar.",
+        "authEmpty": "Nenhuma falha recente",
+        "traffic": "Tráfego por IP",
+        "trafficHint": "Requisições SIP por IP de cliente na janela atual. O limite é {{limit}} a cada 2 s; acima disso o IP é banido.",
+        "trafficEmpty": "Sem tráfego de clientes agora",
+        "release": "Liberar",
+        "blocked": "Bloqueado",
+        "warning": "Atenção",
+        "bannedBadge": "Banido",
+        "confirmTitle": "Liberar {{ip}}?",
+        "confirmDescription": "O IP volta a ser atendido e as falhas de autenticação dele são zeradas. Se for um ataque, ele será banido de novo.",
+        "unbanning": "Liberando IP...",
+        "unbanned": "{{ip}} liberado",
+        "unbanFailed": "Não foi possível liberar o IP"
+    },
+    "detail": {
+        "trunk_no_options": "Sem resposta à sonda OPTIONS",
+        "postgres_down": "Não responde à consulta",
+        "redis_down": "Não responde ao ping",
+        "kamailio_down": "RPC não responde",
+        "rabbitmq_down": "Broker não responde",
+        "worker_stale": "Sem checagem recente: CDR, reload e monitoramento param",
+        "rtpengine_partial": "{{active}} de {{total}} instâncias respondem",
+        "rtpengine_none": "Sem instância configurada"
+    }
+}

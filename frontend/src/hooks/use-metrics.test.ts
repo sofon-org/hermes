@@ -17,8 +17,8 @@ describe("periodRange", () => {
 })
 
 describe("formatação", () => {
-    it("percentual com vírgula e duração em m:ss ou h:mm:ss", () => {
-        expect(formatPercent(0.6543)).toBe("65,4%")
+    it("percentual com o formato do idioma e duração em m:ss ou h:mm:ss", () => {
+        expect(formatPercent(0.6543)).toBe("65.4%")
         expect(formatDuration(75)).toBe("1:15")
         expect(formatDuration(3725)).toBe("1:02:05")
     })

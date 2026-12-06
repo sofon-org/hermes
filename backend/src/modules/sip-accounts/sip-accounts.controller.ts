@@ -17,13 +17,13 @@ export const list = withErrorHandling(async (req, reply) => {
         tenantId,
         listSipAccountsQuerySchema.parse(req.query),
     )
-    return reply.send({ success: true, message: 'Contas SIP listadas', ...result })
+    return reply.send({ success: true, message: 'SIP accounts listed', ...result })
 })
 
 export const get = withErrorHandling(async (req, reply) => {
     const { tenantId, id } = sipAccountParamsSchema.parse(req.params)
     const sipAccount = await SipAccountsService.getSipAccount(requireActor(req), tenantId, id)
-    return reply.send({ success: true, message: 'Conta SIP encontrada', sipAccount })
+    return reply.send({ success: true, message: 'SIP account found', sipAccount })
 })
 
 export const create = withErrorHandling(async (req, reply) => {
@@ -36,7 +36,7 @@ export const create = withErrorHandling(async (req, reply) => {
     return reply
         .code(201)
         .header('cache-control', 'no-store')
-        .send({ success: true, message: 'Conta SIP criada', ...result })
+        .send({ success: true, message: 'SIP account created', ...result })
 })
 
 export const update = withErrorHandling(async (req, reply) => {
@@ -47,17 +47,17 @@ export const update = withErrorHandling(async (req, reply) => {
         id,
         updateSipAccountSchema.parse(req.body),
     )
-    return reply.send({ success: true, message: 'Conta SIP atualizada', sipAccount })
+    return reply.send({ success: true, message: 'SIP account updated', sipAccount })
 })
 
 export const resetPassword = withErrorHandling(async (req, reply) => {
     const { tenantId, id } = sipAccountParamsSchema.parse(req.params)
     const result = await SipAccountsService.resetSipPassword(requireActor(req), tenantId, id)
-    return reply.header('cache-control', 'no-store').send({ success: true, message: 'Senha SIP redefinida', ...result })
+    return reply.header('cache-control', 'no-store').send({ success: true, message: 'SIP password reset', ...result })
 })
 
 export const remove = withErrorHandling(async (req, reply) => {
     const { tenantId, id } = sipAccountParamsSchema.parse(req.params)
     await SipAccountsService.deleteSipAccount(requireActor(req), tenantId, id)
-    return reply.send({ success: true, message: 'Conta SIP apagada' })
+    return reply.send({ success: true, message: 'SIP account deleted' })
 })

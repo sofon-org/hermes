@@ -1,0 +1,116 @@
+{
+    "page": {
+        "title": "SIP accounts",
+        "description": "Each company's extensions: create, block, change password and limits.",
+        "chooseCompany": "Choose company",
+        "chooseCompanyOption": "Choose the company",
+        "searchCompany": "Search company...",
+        "emptyTitle": "Choose a company",
+        "emptyDescription": "Select one above to view and create its SIP accounts."
+    },
+    "authType": {
+        "digest": "Username and password (digest)",
+        "ip": "By IP"
+    },
+    "status": {
+        "active": "Active",
+        "blocked": "Blocked",
+        "all": "All statuses"
+    },
+    "validation": {
+        "onlyDigits": "Digits only",
+        "maxChannels": "Maximum of 10000",
+        "invalidUsername": "Invalid username (2 to 64: letters, digits, dot, hyphen, underscore)",
+        "invalidAreaCode": "Invalid area code (2 digits, e.g. 11)",
+        "enterIp": "Enter at least one IP",
+        "maxIps": "Maximum of 20 IPs",
+        "invalidIp": "Invalid IP",
+        "duplicateIp": "Duplicate IP"
+    },
+    "toast": {
+        "creating": "Creating SIP account...",
+        "created": "SIP account created",
+        "createError": "Failed to create SIP account",
+        "saving": "Saving SIP account...",
+        "updated": "SIP account updated",
+        "updateError": "Failed to update SIP account",
+        "updatingStatus": "Updating status...",
+        "unblocked": "Account unblocked",
+        "blocked": "Account blocked",
+        "statusError": "Failed to update status",
+        "generatingPassword": "Generating password...",
+        "passwordGenerated": "Password generated",
+        "passwordError": "Failed to generate password",
+        "deleting": "Deleting SIP account...",
+        "deleted": "SIP account deleted",
+        "deleteError": "Failed to delete SIP account"
+    },
+    "secret": {
+        "created": "SIP account created",
+        "newPassword": "New SIP password"
+    },
+    "form": {
+        "newTitle": "New SIP account",
+        "editTitle": "Edit SIP account",
+        "newDescription": "With username and password authentication, the password is generated and shown only once.",
+        "editDescription": "Username and authentication type do not change. To change them, delete the account and create it again.",
+        "username": "Username",
+        "areaCode": "Area code",
+        "authentication": "Authentication",
+        "addresses": "Allowed IPs",
+        "addressesHint": "One per line or comma-separated. The whole list is replaced on save.",
+        "maxInbound": "Inbound channels",
+        "maxOutbound": "Outbound channels",
+        "tenantDefault": "Tenant default",
+        "routePlan": "Route plan",
+        "routePlanHint": "Empty uses the tenant's plan.",
+        "tenantPlan": "Tenant plan",
+        "callerIdDid": "Caller ID DID",
+        "callerIdDidHint": "Number shown as the source on outbound calls.",
+        "noDid": "None",
+        "allowExternalCallerId": "Allow external caller ID",
+        "allowExternalCallerIdHint": "Lets the account send a source number that is not one of the tenant's DIDs.",
+        "internalNote": "Internal note",
+        "internalNoteHint": "Only the provider team sees this. The customer company does not.",
+        "internalNotePlaceholder": "E.g. negotiated contract, contact person...",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "save": "Save"
+    },
+    "filters": {
+        "searchUser": "Search by username",
+        "byStatus": "Filter by status"
+    },
+    "section": {
+        "title": "SIP accounts",
+        "new": "New SIP account"
+    },
+    "table": {
+        "emptyTitle": "No SIP accounts found",
+        "emptyHint": "Create this tenant's first SIP account.",
+        "account": "Account",
+        "authentication": "Authentication",
+        "areaCode": "Area code",
+        "channels": "Channels (inbound / outbound)",
+        "status": "Status",
+        "defaultLimit": "default",
+        "resetPassword": "Generate new password",
+        "block": "Block",
+        "unblock": "Unblock"
+    },
+    "blockDialog": {
+        "title": "Block SIP account",
+        "description": "Block {{name}}? The phone loses its registration and the account stops making and receiving calls. You can unblock it later.",
+        "theAccount": "the account",
+        "confirm": "Block"
+    },
+    "deleteDialog": {
+        "title": "Delete SIP account",
+        "description": "Delete {{name}}? An account used as a DID destination cannot be deleted: change the DID destination first."
+    },
+    "resetDialog": {
+        "title": "Generate new password",
+        "description": "The current password of {{name}} stops working and the phone must be reconfigured. The new password is shown only once.",
+        "confirm": "Generate new password"
+    }
+}

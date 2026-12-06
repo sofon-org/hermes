@@ -18,7 +18,7 @@ let live: ChannelModel | null = null
 
 const open = async () => {
     const url = env.RABBITMQ_URL
-    if (!url) throw new AppError('Fila de mensagens não configurada (RABBITMQ_URL)', 503)
+    if (!url) throw new AppError('server.queue_not_configured', 503)
     // timeout: sem ele, broker subindo (porta aberta, handshake mudo) pendura o connect para sempre e o worker nunca sai nem consome
     const conn = await amqp.connect(url, { timeout: 10_000 })
     conn.on('error', (err) => logger.error({ event: 'rabbitmq.connection_error', err }))

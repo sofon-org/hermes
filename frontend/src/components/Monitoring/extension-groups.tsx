@@ -1,6 +1,7 @@
 // Ramais agrupados por empresa: barra online/offline, selo de queda em massa e a lista de ramais carregada só ao abrir o grupo.
 import { ChevronRightIcon, PhoneOffIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ToneBadge } from "@/components/shared/badges/tone-badge"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
 import { Card } from "@/components/ui/card"
@@ -11,6 +12,7 @@ import { cardDanger } from "./card-styles"
 import type { ExtensionGroupProps, ExtensionGroupsProps } from "./types"
 
 function GroupExtensions({ tenantId }: { tenantId: string }) {
+    const { t } = useTranslation("monitoring")
     const { extensions, loading } = useTenantExtensions(tenantId, true)
     if (loading) {
         return (
@@ -38,7 +40,9 @@ function GroupExtensions({ tenantId }: { tenantId: string }) {
                     <span className="text-muted-foreground hidden truncate sm:block">{extension.userAgent ?? "-"}</span>
                     <span className="text-muted-foreground hidden font-mono sm:block">{extension.address ?? "-"}</span>
                     <span className="text-muted-foreground whitespace-nowrap">
-                        {extension.state === "online" ? "online" : "offline"} {since(extension.since)}
+                        {t(extension.state === "online" ? "groups.online" : "groups.offline", {
+                            since: since(extension.since),
+                        })}
                     </span>
                 </li>
             ))}
@@ -47,6 +51,7 @@ function GroupExtensions({ tenantId }: { tenantId: string }) {
 }
 
 function ExtensionGroup({ group }: ExtensionGroupProps) {
+    const { t } = useTranslation("monitoring")
     const [open, setOpen] = useState(false)
     const massDrop = isMassDrop(group)
     const onlinePercent = group.total === 0 ? 0 : (group.online / group.total) * 100
@@ -62,16 +67,17 @@ function ExtensionGroup({ group }: ExtensionGroupProps) {
                     className={cn("text-muted-foreground size-4 shrink-0 transition-transform", open && "rotate-90")}
                 />
                 <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{group.tenantName}</span>
-                {massDrop ? <ToneBadge tone="danger">Queda em massa</ToneBadge> : null}
+                {massDrop ? <ToneBadge tone="danger">{t("groups.massDrop")}</ToneBadge> : null}
                 <div
                     className="hidden h-1.5 w-28 shrink-0 overflow-hidden rounded-full bg-red-500 sm:block"
                     role="img"
-                    aria-label={`${group.online} online e ${group.offline} offline`}
+                    aria-label={t("groups.barLabel", { online: group.online, offline: group.offline })}
                 >
                     <div className="h-full bg-emerald-500" style={{ width: `${onlinePercent}%` }} />
                 </div>
                 <span className="text-muted-foreground w-24 shrink-0 text-right text-xs tabular-nums">
-                    <span className="text-foreground font-medium">{group.online}</span> de {group.total} online
+                    <span className="text-foreground font-medium">{group.online}</span>{" "}
+                    {t("groups.ofTotal", { total: group.total })}
                 </span>
             </button>
             {open ? <GroupExtensions tenantId={group.tenantId} /> : null}
@@ -80,6 +86,7 @@ function ExtensionGroup({ group }: ExtensionGroupProps) {
 }
 
 export function ExtensionGroups({ groups, loading, hasFilters }: ExtensionGroupsProps) {
+    const { t } = useTranslation("monitoring")
     if (loading) {
         return (
             <div className="space-y-2">
@@ -93,9 +100,9 @@ export function ExtensionGroups({ groups, loading, hasFilters }: ExtensionGroups
         return (
             <TableEmpty
                 icon={PhoneOffIcon}
-                title="Nenhuma empresa encontrada"
+                title={t("groups.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Ainda não há contas SIP com senha monitoradas. Elas aparecem aqui na próxima checagem."
+                emptyHint={t("groups.emptyHint")}
             />
         )
     }

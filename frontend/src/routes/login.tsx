@@ -5,8 +5,13 @@ import { AlertCircleIcon, EyeIcon, EyeOffIcon } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
+import { AuthShell } from "@/components/Login/auth-shell"
 import { LoginShowcase } from "@/components/Login/login-showcase"
+import { AppPending } from "@/components/shared/feedback/app-pending"
 import { BrandMark } from "@/components/shared/layout/brand-mark"
+import { LanguageSwitcher } from "@/components/shared/layout/language-switcher"
+import { ThemeToggle } from "@/components/shared/layout/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -15,6 +20,7 @@ import { type LoginForm, loadSession, loginSchema, useAuth } from "@/hooks/use-a
 import { fetchBootstrapStatus } from "@/hooks/use-bootstrap"
 
 export const Route = createFileRoute("/login")({
+    pendingComponent: AppPending,
     beforeLoad: async ({ context }) => {
         // API fora: mostra o formulário mesmo assim (o login dá o erro ao enviar)
         const user = await loadSession(context.queryClient, { renew: false }).catch(() => null)
@@ -27,6 +33,7 @@ export const Route = createFileRoute("/login")({
 })
 
 function LoginPage() {
+    const { t } = useTranslation("auth")
     const { login, loggingIn } = useAuth()
     const navigate = useNavigate()
     const reduce = useReducedMotion()
@@ -46,7 +53,11 @@ function LoginPage() {
 
     return (
         <div className="grid min-h-svh gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            <main className="flex items-center justify-center p-4 sm:p-8">
+            <div className="fixed top-4 right-4 z-20 flex items-center gap-1 lg:top-9 lg:right-9">
+                <LanguageSwitcher />
+                <ThemeToggle />
+            </div>
+            <AuthShell>
                 <motion.div
                     className="w-full max-w-sm"
                     initial={{ opacity: 0, y: reduce ? 0 : 12 }}
@@ -58,8 +69,8 @@ function LoginPage() {
                             <BrandMark className="size-8" />
                             Hermes
                         </div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Entrar</h1>
-                        <p className="text-muted-foreground text-sm">Painel de administração do SIP trunking.</p>
+                        <h1 className="text-2xl font-semibold tracking-tight">{t("login.title")}</h1>
+                        <p className="text-muted-foreground text-sm">{t("login.subtitle")}</p>
                     </div>
                     {failed ? (
                         <p
@@ -67,17 +78,17 @@ function LoginPage() {
                             className="bg-destructive/10 text-destructive mb-4 flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
                         >
                             <AlertCircleIcon className="size-4 shrink-0" />
-                            Não foi possível entrar. Confira o e-mail e a senha.
+                            {t("login.failed")}
                         </p>
                     ) : null}
                     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
                         <Field data-invalid={!!errors.email}>
-                            <FieldLabel htmlFor="email">E-mail</FieldLabel>
+                            <FieldLabel htmlFor="email">{t("login.email")}</FieldLabel>
                             <Input
                                 id="email"
                                 type="email"
                                 autoComplete="username"
-                                placeholder="voce@empresa.com"
+                                placeholder={t("login.emailPlaceholder")}
                                 className="h-10"
                                 autoFocus
                                 {...register("email")}
@@ -85,7 +96,7 @@ function LoginPage() {
                             <FieldError errors={[errors.email]} />
                         </Field>
                         <Field data-invalid={!!errors.password}>
-                            <FieldLabel htmlFor="password">Senha</FieldLabel>
+                            <FieldLabel htmlFor="password">{t("login.password")}</FieldLabel>
                             <div className="relative">
                                 <Input
                                     id="password"
@@ -99,7 +110,7 @@ function LoginPage() {
                                     variant="ghost"
                                     size="icon"
                                     className="text-muted-foreground absolute inset-y-0 right-1.5 my-auto"
-                                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                                    aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
                                     onClick={() => setShowPassword((v) => !v)}
                                 >
                                     {showPassword ? <EyeOffIcon /> : <EyeIcon />}
@@ -109,11 +120,11 @@ function LoginPage() {
                         </Field>
                         <Button type="submit" size="lg" className="mt-2 h-10" disabled={loggingIn}>
                             {loggingIn && <Spinner />}
-                            {loggingIn ? "Entrando..." : "Entrar"}
+                            {loggingIn ? t("login.submitting") : t("login.submit")}
                         </Button>
                     </form>
                 </motion.div>
-            </main>
+            </AuthShell>
             <LoginShowcase />
         </div>
     )

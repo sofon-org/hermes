@@ -1,0 +1,67 @@
+{
+    "page": {
+        "title": "Grupos de tronco",
+        "description": "Lista ordenada de troncos: a chamada tenta um por vez, na ordem.",
+        "new": "Novo grupo",
+        "searchPlaceholder": "Buscar por nome"
+    },
+    "ordering": {
+        "manual": "Ordem manual",
+        "lowest_cost": "Menor custo",
+        "random": "Aleatório"
+    },
+    "table": {
+        "emptyTitle": "Nenhum grupo encontrado",
+        "emptyHint": "Crie o primeiro grupo de troncos.",
+        "name": "Nome",
+        "ordering": "Ordenação",
+        "trunks": "Troncos (ordem de tentativa)"
+    },
+    "dialog": {
+        "titleEdit": "Editar grupo",
+        "titleNew": "Novo grupo de tronco",
+        "description": "A chamada tenta os troncos em ordem e passa ao próximo se um falhar.",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando..."
+    },
+    "form": {
+        "name": "Nome",
+        "namePlaceholder": "Ex: Fixo BR",
+        "ordering": "Ordenação",
+        "orderingDescription": "Ordem manual segue a lista abaixo. Menor custo ordena pela tarifa do destino: troncos sem tarifa vão para o fim, na ordem manual. Aleatório sorteia a ordem a cada chamada.",
+        "trunks": "Troncos",
+        "trunksDescription": "De 1 a 20 troncos. Na ordem manual, o primeiro da lista é tentado antes."
+    },
+    "picker": {
+        "none": "Nenhum tronco escolhido.",
+        "removed": "Tronco removido",
+        "moveUp": "Subir {{name}}",
+        "moveDown": "Descer {{name}}",
+        "remove": "Remover {{name}}",
+        "add": "Adicionar tronco"
+    },
+    "confirm": {
+        "deleteTitle": "Apagar grupo",
+        "deleteDescription": "Apagar {{name}}? Grupo usado por alguma rota não pode ser apagado.",
+        "deleteFallbackName": "o grupo"
+    },
+    "toast": {
+        "creating": "Criando grupo...",
+        "created": "Grupo criado",
+        "createError": "Erro ao criar grupo",
+        "saving": "Salvando grupo...",
+        "updated": "Grupo atualizado",
+        "updateError": "Erro ao atualizar grupo",
+        "deleting": "Apagando grupo...",
+        "deleted": "Grupo apagado",
+        "deleteError": "Erro ao apagar grupo"
+    },
+    "validation": {
+        "nameRequired": "Informe o nome",
+        "max100": "Máximo de 100 caracteres",
+        "trunksMin": "Escolha ao menos um tronco",
+        "trunksMax": "Máximo de 20 troncos",
+        "trunksDuplicate": "Tronco repetido no grupo"
+    }
+}

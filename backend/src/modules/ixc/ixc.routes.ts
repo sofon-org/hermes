@@ -20,12 +20,12 @@ const SyncResponse = z.object({
 })
 
 const sync = withErrorHandling(async (_req, reply) => {
-    if (!ixcConfigured()) throw new AppError('Integração IXC não configurada (IXC_BASE_URL e IXC_TOKEN)', 422)
+    if (!ixcConfigured()) throw new AppError('ixc.not_configured', 422)
     const result = await syncTenants()
-    if (!result) throw new AppError('Sincronização já em andamento, tente de novo em instantes', 409)
+    if (!result) throw new AppError('ixc.sync_running', 409)
     return reply.send({
         success: true,
-        message: result.aborted ? 'Sincronização abortada pela trava de segurança' : 'Sincronizado',
+        message: result.aborted ? 'Sync aborted by the safety lock' : 'Synced',
         result,
     })
 })

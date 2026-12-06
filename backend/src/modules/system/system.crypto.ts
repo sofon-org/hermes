@@ -44,7 +44,7 @@ export const createEncryptStream = async (password: string) => {
     })
 }
 
-const BAD_FILE = 'Arquivo de backup inválido, corrompido ou senha incorreta'
+const BAD_FILE = 'system.bad_file'
 
 // Decifra `source` para `target` (arquivo temporário). Senha errada ou arquivo alterado: erro 400, nada de útil sai.
 export const decryptFile = async (source: string, target: string, password: string) => {

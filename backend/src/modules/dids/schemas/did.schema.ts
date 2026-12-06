@@ -30,9 +30,9 @@ const destinationIsConsistent = (input: Destination) =>
         ? Boolean(input.destinationSipAccountId)
         : Boolean(input.destinationAddress))
 
-const DESTINATION_MESSAGE = 'Destino sip_account exige destinationSipAccountId; destino ip exige destinationAddress'
-const STOCK_MESSAGE = 'DID em estoque (sem tenant) não tem destino'
-const ASSIGNED_MESSAGE = 'DID de um tenant exige o destino (destinationType)'
+const DESTINATION_MESSAGE = 'validation.did_destination'
+const STOCK_MESSAGE = 'validation.did_stock'
+const ASSIGNED_MESSAGE = 'validation.did_assigned'
 
 export const createDidSchema = z
     .strictObject({
@@ -66,7 +66,7 @@ export const updateDidSchema = z
         (input) => input.tenantId !== null || (input.destinationType === undefined && !hasTarget(input)),
         STOCK_MESSAGE,
     )
-    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+    .refine((input) => Object.keys(input).length > 0, 'validation.update_empty')
 
 export const didIdParamsSchema = z.object({ id: idSchema })
 

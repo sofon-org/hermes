@@ -1,6 +1,7 @@
 // Dialog de bloquear um destino (react-hook-form + zod): prefixo e descrição. Não há edição, a API só cria e apaga.
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormTextField } from "@/components/form/form-text-field"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,14 +22,13 @@ import type { BlockedDestinationFormDialogProps } from "./types"
 
 export function BlockedDestinationFormDialog(props: BlockedDestinationFormDialogProps) {
     const { open, onOpenChange } = props
+    const { t } = useTranslation("blockedDestinations")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Bloquear destino</DialogTitle>
-                    <DialogDescription>
-                        Nenhuma chamada de saída completa para números com este prefixo.
-                    </DialogDescription>
+                    <DialogTitle>{t("dialog.title")}</DialogTitle>
+                    <DialogDescription>{t("dialog.description")}</DialogDescription>
                 </DialogHeader>
                 <BlockedDestinationFormBody {...props} />
             </DialogContent>
@@ -37,6 +37,7 @@ export function BlockedDestinationFormDialog(props: BlockedDestinationFormDialog
 }
 
 function BlockedDestinationFormBody({ onOpenChange, onCreate }: BlockedDestinationFormDialogProps) {
+    const { t } = useTranslation("blockedDestinations")
     const {
         control,
         handleSubmit,
@@ -56,24 +57,24 @@ function BlockedDestinationFormBody({ onOpenChange, onCreate }: BlockedDestinati
                 <FormTextField
                     control={control}
                     name="prefix"
-                    label="Prefixo"
+                    label={t("dialog.prefix")}
                     inputMode="numeric"
-                    placeholder="Ex: 55900"
-                    description="E.164 sem o +, só dígitos."
+                    placeholder={t("dialog.prefixPlaceholder")}
+                    description={t("dialog.prefixDescription")}
                 />
                 <FormTextField
                     control={control}
                     name="description"
-                    label="Descrição"
-                    placeholder="Ex: Serviços premium"
+                    label={t("dialog.descriptionField")}
+                    placeholder={t("dialog.descriptionPlaceholder")}
                 />
             </FieldGroup>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                    Cancelar
+                    {t("dialog.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Bloquear"}
+                    {isSubmitting ? t("dialog.saving") : t("dialog.submit")}
                 </Button>
             </DialogFooter>
         </form>

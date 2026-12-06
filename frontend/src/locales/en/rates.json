@@ -1,0 +1,105 @@
+{
+    "page": {
+        "title": "Rates",
+        "description": "Cost per minute of each carrier by prefix. Groups set to Lowest cost use this to sort.",
+        "import": "Import CSV",
+        "new": "New rate",
+        "searchPlaceholder": "Search by prefix",
+        "carrierLabel": "Carrier",
+        "carrierSearch": "Search carrier...",
+        "noTrunk": "Add a trunk to define rates.",
+        "trunkNotFound": "Trunk not found. It may have been deleted."
+    },
+    "table": {
+        "emptyTitle": "No rates found",
+        "emptyHint": "Without a rate, the trunk goes to the end of the order in a lowest-cost group. Add a rate or import a CSV.",
+        "prefix": "Prefix",
+        "costPerMinute": "Cost per minute",
+        "connectionFee": "Per dial",
+        "billing": "Billing (min/incr)",
+        "rowLabel": "prefix {{prefix}}"
+    },
+    "billing": {
+        "seconds": "{{value}} s"
+    },
+    "dialog": {
+        "titleEdit": "Edit rate",
+        "titleNew": "New rate",
+        "description": "The longest prefix that matches the call destination applies.",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving..."
+    },
+    "form": {
+        "prefix": "Prefix",
+        "prefixPlaceholder": "E.g. 5511",
+        "prefixDescription": "Destination digits in E.164, without the +.",
+        "costPerMinute": "Cost per minute (R$)",
+        "costPerMinutePlaceholder": "E.g. 0.045",
+        "costPerMinuteDescription": "Up to 6 decimal places.",
+        "connectionFee": "Cost per dial (R$)",
+        "connectionFeePlaceholder": "E.g. 0.01",
+        "connectionFeeDescription": "Fixed fee per answered call, added to the cost per minute. 0 if none.",
+        "minSeconds": "Minimum (seconds)",
+        "minSecondsDescription": "Bills at least this much. 0 = no minimum.",
+        "incrementSeconds": "Increment (seconds)",
+        "incrementSecondsDescription": "After the minimum, how often it bills."
+    },
+    "import": {
+        "title": "Import rates (CSV)",
+        "description": "One rate per line: prefix, cost per minute, increment, minimum and per-dial fee (the last three are optional).",
+        "csv": "CSV",
+        "csvHelp": "Separator <code>;</code> (or tab), decimal comma and <code>+</code> in the prefix are accepted. An empty increment is 1 s, an empty minimum and fee are 0 (30/6 is minimum 30, increment 6). Optional header, up to 10,000 lines. Example:",
+        "chooseFile": "Choose file",
+        "mode": "Mode",
+        "modeLabel": "Import mode",
+        "close": "Close",
+        "cancel": "Cancel",
+        "importing": "Importing...",
+        "submit": "Import",
+        "csvExample": "prefix;cost;increment;minimum;fee\n5511;0.0450;6;30;0\n5521;0.0520;6;30;0.01\n55119;0.0890;1;0;0",
+        "replaceTitle": "Replace the trunk rates",
+        "replaceDescription": "Rates of this trunk that are not in the file will be deleted. This cannot be undone. To only create and update, use Merge mode.",
+        "replaceConfirm": "Replace",
+        "summary": "<strong>{{created}}</strong> created, <strong>{{updated}}</strong> updated, <strong>{{removed}}</strong> deleted, <strong>{{rejected}}</strong> rejected.",
+        "rejectedRow": "Row {{row}}: {{reason}}",
+        "rejectedRowPrefix": "Row {{row}} ({{prefix}}): {{reason}}",
+        "errorEmpty": "Paste or choose the CSV with the rates",
+        "errorHeaderOnly": "The file only has the header",
+        "errorTooMany": "Maximum of 10000 rows per file",
+        "failed": "Failed to import rates"
+    },
+    "importMode": {
+        "merge": "Merge",
+        "replace": "Replace"
+    },
+    "importModeHint": {
+        "merge": "Creates new rates and updates existing ones. Deletes nothing.",
+        "replace": "The file becomes the trunk table: rates that are not in it are deleted."
+    },
+    "confirm": {
+        "deleteTitle": "Delete rate",
+        "deleteDescription": "Delete the rate for prefix {{prefix}}? Destinations with this prefix use the next shorter matching rate, or have no cost."
+    },
+    "toast": {
+        "creating": "Creating rate...",
+        "created": "Rate created",
+        "createError": "Failed to create rate",
+        "saving": "Saving rate...",
+        "updated": "Rate updated",
+        "updateError": "Failed to update rate",
+        "deleting": "Deleting rate...",
+        "deleted": "Rate deleted",
+        "deleteError": "Failed to delete rate"
+    },
+    "validation": {
+        "prefix": "Digits only, 1 to 32",
+        "costRequired": "Enter the cost (up to 6 decimal places)",
+        "costTooHigh": "Cost too high",
+        "digitsOnly": "Digits only",
+        "incrementRange": "From 1 to 3600 seconds",
+        "minRange": "From 0 to 3600 seconds",
+        "feeInvalid": "Invalid value (up to 6 decimal places)",
+        "feeTooHigh": "Value too high"
+    }
+}

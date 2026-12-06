@@ -23,7 +23,7 @@ export const updateOutboundRouteSchema = z
         priority: z.number().int().min(0).max(1000),
     })
     .partial()
-    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+    .refine((input) => Object.keys(input).length > 0, 'validation.update_empty')
 
 export const routePlanScopeParamsSchema = z.object({ routePlanId: idSchema })
 export const outboundRouteParamsSchema = z.object({ routePlanId: idSchema, id: idSchema })

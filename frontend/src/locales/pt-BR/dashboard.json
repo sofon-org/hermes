@@ -1,0 +1,120 @@
+{
+    "page": {
+        "title": "Painel",
+        "description": "O que está acontecendo na operação agora"
+    },
+    "periodSelect": "Período do resumo",
+    "periods": {
+        "today": "Hoje",
+        "24h": "Últimas 24 horas",
+        "7d": "Últimos 7 dias"
+    },
+    "attention": {
+        "allClear": "Nenhuma operadora ou chamada com problema agora.",
+        "viewMonitoring": "Ver monitoramento",
+        "viewCalls": "Ver chamadas"
+    },
+    "issues": {
+        "recentFailures": {
+            "title": "As últimas {{count}} chamadas falharam",
+            "detail": "Motivo mais comum: {{reason}}. Veja o detalhe no CDR.",
+            "noReason": "sem motivo"
+        },
+        "lowAsr": {
+            "title": "{{name}} com poucas chamadas completando",
+            "fallbackName": "Operadora",
+            "detail": "Taxa de atendimento de {{asr}} em {{attempts}} tentativas no período."
+        }
+    },
+    "metrics": {
+        "channelsNow": "Canais agora",
+        "ongoing": "Chamadas em andamento",
+        "split": "{{inbound}} entrada, {{outbound}} saída",
+        "attempts": "Tentativas",
+        "answeredCount": "{{count}} atendidas",
+        "asr": "ASR",
+        "asrHint": "Taxa de atendimento",
+        "acd": "ACD",
+        "acdHint": "Duração média das atendidas",
+        "minutes": "Minutos",
+        "minutesHint": "Minutos das atendidas"
+    },
+    "operators": {
+        "title": "Operadoras",
+        "manage": "Gerenciar",
+        "empty": "Nenhuma operadora cadastrada.",
+        "noCalls": "sem chamadas",
+        "asr": "ASR {{value}}",
+        "state": {
+            "active": "Ativa",
+            "failing": "Falhando",
+            "inactive": "Inativa",
+            "down": "Fora do ar"
+        }
+    },
+    "recent": {
+        "title": "Chamadas recentes",
+        "last7": "últimos 7 dias",
+        "viewAll": "Ver todas",
+        "empty": "Nenhuma chamada nos últimos 7 dias. A primeira aparece aqui.",
+        "answered": "Atendida",
+        "failure": "Falha {{code}}"
+    },
+    "setup": {
+        "title": "Montar um cliente",
+        "progress": "{{done}} de {{total}}",
+        "error": "Não foi possível montar o checklist agora.",
+        "allDone": "Tudo configurado. Falta só a primeira chamada de teste.",
+        "steps": {
+            "trunk": {
+                "label": "Cadastrar uma operadora",
+                "hint": "Um tronco ativo, por IP ou REGISTER"
+            },
+            "route": {
+                "label": "Criar uma rota de saída",
+                "hint": "Prefixo apontando para um grupo de tronco"
+            },
+            "tenant": {
+                "label": "Criar um tenant",
+                "hint": "A empresa cliente, com domínio SIP próprio"
+            },
+            "account": {
+                "label": "Criar uma conta SIP",
+                "hint": "O ramal que o telefone vai registrar"
+            },
+            "did": {
+                "label": "Atribuir um DID",
+                "hint": "O número de entrada com destino"
+            }
+        }
+    },
+    "summary": {
+        "byDirection": "Por direção",
+        "direction": "Direção",
+        "byTrunk": "Por operadora",
+        "trunk": "Operadora",
+        "bySip": "Por código SIP",
+        "sip": "SIP",
+        "q850": "Causa Q.850",
+        "reason": "Motivo",
+        "calls": "Chamadas",
+        "attempts": "Tentativas",
+        "answered": "Atendidas",
+        "asr": "ASR",
+        "acd": "ACD",
+        "minutes": "Minutos",
+        "empty": "Sem chamadas no período",
+        "answeredReason": "Atendida"
+    },
+    "chart": {
+        "perDay": "Chamadas por dia",
+        "perHour": "Chamadas por hora",
+        "answered": "Atendidas",
+        "failed": "Falhas",
+        "empty": "Sem chamadas no período"
+    },
+    "topTenants": {
+        "title": "Top 5 empresas por chamadas",
+        "empty": "Nenhuma chamada no período"
+    }
+}

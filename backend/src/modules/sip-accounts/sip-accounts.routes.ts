@@ -53,7 +53,7 @@ export async function sipAccountsRoutes(router: FastifyInstance) {
             onRequest: tenantAdminOnly,
             schema: {
                 tags,
-                summary: 'Cria conta SIP (digest: senha gerada e devolvida uma vez; IP: lista de endereços)',
+                summary: 'Creates a SIP account (digest: password generated and returned once; IP: address list)',
                 security,
                 params: tenantScopeParams,
                 body: createSipAccountSchema,

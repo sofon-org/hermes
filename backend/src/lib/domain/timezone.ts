@@ -13,4 +13,4 @@ export const isValidTimeZone = (value: string) => {
     }
 }
 
-export const timeZoneSchema = z.string().trim().max(64).refine(isValidTimeZone, 'Fuso horário inválido')
+export const timeZoneSchema = z.string().trim().max(64).refine(isValidTimeZone, 'validation.time_zone_invalid')

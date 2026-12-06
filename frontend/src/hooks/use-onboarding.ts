@@ -9,14 +9,16 @@ import { tenantFormSchema } from "@/hooks/use-tenants"
 import { api } from "@/lib/api"
 import { apiError } from "@/lib/api-error"
 import type { ApiBody, ApiRes } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { INTERNAL_NOTE_MAX } from "@/lib/internal-note"
 
 export const didModes = ["stock", "new", "skip"] as const
-export const didModeLabels: Record<string, string> = {
-    stock: "Usar um número do estoque",
-    new: "Cadastrar um número novo",
-    skip: "Fazer depois",
-}
+// Rótulos traduzidos na hora do uso (o idioma muda em runtime).
+export const didModeLabels = (): Record<string, string> => ({
+    stock: i18n.t("onboarding:didMode.stock"),
+    new: i18n.t("onboarding:didMode.new"),
+    skip: i18n.t("onboarding:didMode.skip"),
+})
 
 export const onboardingSchema = z
     .object({
@@ -31,14 +33,14 @@ export const onboardingSchema = z
         didMode: z.enum(didModes),
         stockDidId: z.string(),
         newNumber: z.string(),
-        didNote: z.string().trim().max(INTERNAL_NOTE_MAX, `Máximo de ${INTERNAL_NOTE_MAX} caracteres`),
+        didNote: z.string().trim().max(INTERNAL_NOTE_MAX, "onboarding:validation.noteMax"),
         useAsCallerId: z.boolean(),
     })
     .superRefine((form, ctx) => {
         if (form.didMode === "stock" && !form.stockDidId)
-            ctx.addIssue({ code: "custom", path: ["stockDidId"], message: "Escolha o número" })
+            ctx.addIssue({ code: "custom", path: ["stockDidId"], message: "onboarding:validation.chooseNumber" })
         if (form.didMode === "new" && !didNumberSchema.safeParse(form.newNumber).success)
-            ctx.addIssue({ code: "custom", path: ["newNumber"], message: "Número E.164 inválido (ex: 5511912345678)" })
+            ctx.addIssue({ code: "custom", path: ["newNumber"], message: "onboarding:validation.invalidE164" })
     })
 export type OnboardingForm = z.infer<typeof onboardingSchema>
 
@@ -86,19 +88,8 @@ export const suggestDomain = (name: string, existingDomains: string[], baseDomai
 }
 
 export type OnboardingStep = "tenant" | "account" | "did" | "caller-id"
-export const onboardingStepLabels: Record<OnboardingStep, string> = {
-    tenant: "Empresa criada",
-    account: "Ramal criado",
-    did: "Número atribuído ao ramal",
-    "caller-id": "Número definido como caller ID do ramal",
-}
-
-const onboardingFailureLabels: Record<OnboardingStep, string> = {
-    tenant: "Não foi possível criar a empresa",
-    account: "A empresa foi criada, mas o ramal não",
-    did: "A empresa e o ramal foram criados, mas o número não foi atribuído",
-    "caller-id": "Tudo foi criado, mas o número não virou caller ID do ramal",
-}
+export const onboardingSteps: OnboardingStep[] = ["tenant", "account", "did", "caller-id"]
+export const onboardingStepLabel = (step: OnboardingStep) => i18n.t(`onboarding:progress.${step}`)
 
 export type OnboardingResult = {
     tenantId: string
@@ -205,7 +196,9 @@ export function useOnboarding() {
             })
         } catch (err) {
             // o que já foi criado fica guardado: tentar de novo continua do passo que falhou
-            setError(`${onboardingFailureLabels[current]}: ${apiError(err, "erro inesperado")}`)
+            setError(
+                `${i18n.t(`onboarding:failure.${current}`)}: ${apiError(err, i18n.t("onboarding:failure.unexpected"))}`,
+            )
             void qc.invalidateQueries()
         } finally {
             setRunning(false)

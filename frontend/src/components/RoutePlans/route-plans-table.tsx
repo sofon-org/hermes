@@ -1,6 +1,7 @@
 // Tabela de planos de rota (presentacional): nome com link para o detalhe e menu de ações.
 import { Link } from "@tanstack/react-router"
 import { RouteIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
 import { TableSkeletonRows } from "@/components/shared/feedback/table-skeleton-rows"
 import { RowActions } from "@/components/shared/layout/row-actions"
@@ -8,13 +9,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { RoutePlansTableProps } from "./types"
 
 export function RoutePlansTable({ plans, loading, hasFilters, onEdit, onDelete }: RoutePlansTableProps) {
+    const { t } = useTranslation("routePlans")
     if (!loading && plans.length === 0) {
         return (
             <TableEmpty
                 icon={RouteIcon}
-                title="Nenhum plano encontrado"
+                title={t("table.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Crie o primeiro plano de rotas."
+                emptyHint={t("table.emptyHint")}
             />
         )
     }
@@ -23,7 +25,7 @@ export function RoutePlansTable({ plans, loading, hasFilters, onEdit, onDelete }
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Nome</TableHead>
+                    <TableHead>{t("table.name")}</TableHead>
                     <TableHead className="w-10" />
                 </TableRow>
             </TableHeader>

@@ -1,5 +1,6 @@
 // Cartões de números do painel (rótulo, valor grande e dica embaixo): canais ao vivo e o
 // resumo do período. O ASR ganha cor de estado quando há chamadas suficientes; a quebra de canais fica no tooltip.
+import { useTranslation } from "react-i18next"
 import { Skeleton } from "@/components/ui/skeleton"
 import { asrTone, formatDuration, formatMinutes, formatPercent, type MetricTone } from "@/hooks/use-metrics"
 import { cn } from "@/lib/utils"
@@ -15,30 +16,39 @@ const toneClass: Record<MetricTone, string> = {
 
 export function MetricsStrip({ channels, summary, loading }: MetricsStripProps) {
     const totals = summary?.totals
+    const { t } = useTranslation("dashboard")
     const split =
         channels?.inbound !== null && channels?.inbound !== undefined && channels.outbound !== null
-            ? `${channels.inbound} entrada, ${channels.outbound} saída`
+            ? t("metrics.split", { inbound: channels.inbound, outbound: channels.outbound })
             : undefined
     const cells: Cell[] = [
         {
-            label: "Canais agora",
+            label: t("metrics.channelsNow"),
             value: channels ? String(channels.total) : "-",
-            hint: split ?? "Chamadas em andamento",
+            hint: split ?? t("metrics.ongoing"),
             live: true,
         },
-        { label: "Tentativas", value: String(totals?.attempts ?? 0), hint: `${totals?.answered ?? 0} atendidas` },
         {
-            label: "ASR",
+            label: t("metrics.attempts"),
+            value: String(totals?.attempts ?? 0),
+            hint: t("metrics.answeredCount", { count: totals?.answered ?? 0 }),
+        },
+        {
+            label: t("metrics.asr"),
             value: formatPercent(totals?.asr ?? 0),
-            hint: "Taxa de atendimento",
+            hint: t("metrics.asrHint"),
             tone: asrTone(totals?.asr ?? 0, totals?.attempts ?? 0),
         },
-        { label: "ACD", value: formatDuration(totals?.acdSeconds ?? 0), hint: "Duração média das atendidas" },
-        { label: "Minutos", value: formatMinutes(totals?.minutes ?? 0), hint: "Minutos das atendidas" },
+        { label: t("metrics.acd"), value: formatDuration(totals?.acdSeconds ?? 0), hint: t("metrics.acdHint") },
+        {
+            label: t("metrics.minutes"),
+            value: formatMinutes(totals?.minutes ?? 0),
+            hint: t("metrics.minutesHint"),
+        },
     ]
 
     return (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&>div:last-child]:col-span-2 sm:[&>div:last-child]:col-span-1">
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 [&>div:last-child]:col-span-2 sm:[&>div:last-child]:col-span-1">
             {cells.map((cell) => (
                 <div
                     key={cell.label}
@@ -47,7 +57,7 @@ export function MetricsStrip({ channels, summary, loading }: MetricsStripProps) 
                 >
                     <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                         {cell.live ? (
-                            <span className="bg-primary size-1.5 animate-pulse rounded-full motion-reduce:animate-none" />
+                            <span className="size-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />
                         ) : null}
                         {cell.label}
                     </dt>

@@ -1,0 +1,35 @@
+{
+    "language": {
+        "label": "Idioma",
+        "en": "English",
+        "pt-BR": "Português (Brasil)"
+    },
+    "loading": "Carregando...",
+    "close": "Fechar",
+    "more": "Mais",
+    "value": "Valor",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "toggleTheme": "Alternar tema",
+    "sidebar": {
+        "title": "Menu lateral",
+        "description": "Mostra o menu lateral no celular.",
+        "toggle": "Alternar menu lateral"
+    },
+    "pagination": {
+        "previous": "Anterior",
+        "next": "Próxima",
+        "goPrevious": "Ir para a página anterior",
+        "goNext": "Ir para a próxima página",
+        "morePages": "Mais páginas"
+    },
+    "root": {
+        "notFound": "Página não encontrada",
+        "backHome": "Voltar ao início",
+        "serverDown": "Não foi possível falar com o servidor",
+        "serverDownHint": "Sua sessão continua ativa. Tentando reconectar sozinho.",
+        "retry": "Tentar de novo",
+        "notFoundHint": "O endereço pode estar errado ou a página mudou de lugar.",
+        "goBack": "Voltar"
+    }
+}

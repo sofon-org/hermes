@@ -1,10 +1,12 @@
 // Monitoramento: troncos no ar ou caídos (sonda OPTIONS do Kamailio), ramais registrados e histórico de quedas.
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { formatDistanceToNowStrict } from "date-fns"
-import { ptBR } from "date-fns/locale"
+import { enUS, ptBR } from "date-fns/locale"
 import { useState } from "react"
 import { api } from "@/lib/api"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
+import { formatNumber } from "@/lib/locale"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
 import { useDebouncedValue } from "./use-debounced-value"
@@ -18,33 +20,38 @@ export type InfraHealth = ApiGet<"/api/v1/monitoring/infra">["infra"]
 export type InfraService = InfraHealth["services"][number]
 
 export const BLOCK_MINUTES = 30
-export const blockLabels = { up: "no ar", down: "caído", unknown: "sem dado" } as const
+export const blockLabel = (state: "up" | "down" | "unknown") => i18n.t(`monitoring:block.${state}`)
 
 export const MONITORING_REFRESH_MS = 10_000
 // O worker confere a cada 15 s por padrão: sem checagem há mais de 1 min ele provavelmente está parado.
 export const STALE_AFTER_MS = 60_000
 
-export const eventTypeFilterLabels: Record<string, string> = {
-    all: "Troncos e ramais",
-    trunk: "Só troncos",
-    extension: "Só ramais",
-}
+export const eventTypeFilterLabels = (): Record<string, string> => ({
+    all: i18n.t("monitoring:eventTypes.all"),
+    trunk: i18n.t("monitoring:eventTypes.trunk"),
+    extension: i18n.t("monitoring:eventTypes.extension"),
+})
 export type EventTypeFilter = "all" | "trunk" | "extension"
 
-export const eventStateLabels: Record<MonitorEvent["state"], string> = {
-    up: "voltou",
-    down: "caiu",
-    online: "registrou",
-    offline: "caiu",
-}
+export const eventStateLabel = (state: MonitorEvent["state"]) => i18n.t(`monitoring:eventState.${state}`)
 
 // "há 3 min", "há 2 horas": quanto tempo faz desde uma data.
 export const since = (iso: string | null) =>
-    iso ? formatDistanceToNowStrict(new Date(iso), { locale: ptBR, addSuffix: true }) : "-"
+    iso
+        ? formatDistanceToNowStrict(new Date(iso), { locale: i18n.language === "pt-BR" ? ptBR : enUS, addSuffix: true })
+        : "-"
 
 // "há 8 min", "há 45 s": curto, para cartões e linhas onde o texto por extenso não cabe.
 export const sinceShort = (iso: string | null, now = Date.now()) =>
-    iso ? `há ${formatSpan(Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000)))}` : "-"
+    iso
+        ? i18n.t("monitoring:ago", {
+              span: formatSpan(Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000))),
+          })
+        : "-"
+
+// `detail` do backend é um código (ex: `redis_down`) com parâmetros opcionais; linhas antigas guardam texto livre, que passa direto.
+export const translateDetail = (detail: string, params?: Record<string, number>) =>
+    i18n.t(`monitoring:detail.${detail}`, { ...params, defaultValue: detail })
 
 // Troncos que a sonda deu como caídos viram aviso no painel (o estado real, não a dedução pelo ASR).
 export const findTrunksDown = (overview: MonitoringOverview | null) =>
@@ -52,8 +59,12 @@ export const findTrunksDown = (overview: MonitoringOverview | null) =>
         .filter((trunk) => trunk.state === "down")
         .map((trunk) => ({
             id: `down-${trunk.id}`,
-            title: `${trunk.name} fora do ar`,
-            detail: `Não responde ao teste em ${trunk.host}:${trunk.port} ${since(trunk.since)}. As chamadas passam para o próximo tronco do grupo.`,
+            title: i18n.t("monitoring:issues.trunkDown.title", { name: trunk.name }),
+            detail: i18n.t("monitoring:issues.trunkDown.detail", {
+                host: trunk.host,
+                port: trunk.port,
+                since: since(trunk.since),
+            }),
         }))
 
 // Duração em segundos por extenso curto: "45 s", "2 min", "3 h", "2 d".
@@ -84,9 +95,9 @@ export const MASS_DROP_MIN = 3
 export const isMassDrop = (group: Pick<TenantGroup, "offline" | "total">) =>
     group.offline >= MASS_DROP_MIN && group.offline * 2 >= group.total
 
-// Disponibilidade em texto: "99,9%", ou "-" quando ainda não há dado.
+// Disponibilidade em texto: "99,9%" (pt-BR) ou "99.9%" (en), ou "-" quando ainda não há dado.
 export const formatAvailability = (percent: number | null) =>
-    percent === null ? "-" : `${percent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`
+    percent === null ? "-" : `${formatNumber(percent, { maximumFractionDigits: 1 })}%`
 
 // Tom da disponibilidade: abaixo de 95% é problema, abaixo de 99,5% é atenção.
 export const availabilityTone = (percent: number | null): "success" | "warning" | "danger" | "neutral" =>
@@ -196,22 +207,21 @@ export function useUnbanIp() {
     })
     return (ip: string) =>
         runWithToast(
-            { loading: "Liberando IP...", success: `${ip} liberado`, error: "Não foi possível liberar o IP" },
+            {
+                loading: i18n.t("monitoring:security.unbanning"),
+                success: i18n.t("monitoring:security.unbanned", { ip }),
+                error: i18n.t("monitoring:security.unbanFailed"),
+            },
             () => mutation.mutateAsync(ip),
         ).then((result) => result !== null)
 }
 
-export const serviceStatusLabels: Record<InfraService["status"], string> = {
-    up: "Saudável",
-    degraded: "Degradado",
-    down: "Fora do ar",
-    disabled: "Desligado",
-}
+export const serviceStatusLabel = (status: InfraService["status"]) => i18n.t(`monitoring:service.status.${status}`)
 
 // Bytes em MB ou GB legíveis: "4,8 MB".
 export const formatBytes = (bytes: number) => {
     const mb = bytes / 1048576
     return mb >= 1024
-        ? `${(mb / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} GB`
-        : `${mb.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`
+        ? `${formatNumber(mb / 1024, { maximumFractionDigits: 1 })} GB`
+        : `${formatNumber(mb, { maximumFractionDigits: 1 })} MB`
 }

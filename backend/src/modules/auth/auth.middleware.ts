@@ -19,10 +19,10 @@ declare module 'fastify' {
 export const resolveSession = async (req: FastifyRequest) => {
     const token = req.cookies[ACCESS_COOKIE]
     const claims = token ? await verifyToken(token, 'access') : null
-    if (!claims) throw new AppError('Não autenticado', 401)
-    if (await AuthCache.isRevoked(claims)) throw new AppError('Não autenticado', 401)
+    if (!claims) throw new AppError('auth.unauthenticated', 401)
+    if (await AuthCache.isRevoked(claims)) throw new AppError('auth.unauthenticated', 401)
     const user = await AuthService.findActiveUser(claims.userId)
-    if (!user) throw new AppError('Não autenticado', 401)
+    if (!user) throw new AppError('auth.unauthenticated', 401)
     return { user, claims }
 }
 
@@ -34,13 +34,13 @@ export const authenticate = async (req: FastifyRequest, _reply: FastifyReply) =>
 
 // Usuário da sessão para os controllers. O `authenticate` do onRequest já garante `req.user`, aqui só estreita o tipo.
 export const requireActor = (req: FastifyRequest): AuthService.AuthUser => {
-    if (!req.user) throw new AppError('Não autenticado', 401)
+    if (!req.user) throw new AppError('auth.unauthenticated', 401)
     return req.user
 }
 
 export const requireRole = (...roles: AuthService.AuthUser['role'][]) => {
     return async (req: FastifyRequest, _reply: FastifyReply) => {
-        if (!req.user || !roles.includes(req.user.role)) throw new AppError('Sem permissão', 403)
+        if (!req.user || !roles.includes(req.user.role)) throw new AppError('auth.forbidden', 403)
     }
 }
 

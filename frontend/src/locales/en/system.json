@@ -1,0 +1,47 @@
+{
+    "page": {
+        "title": "Backup",
+        "description": "Export the whole system to keep it or move to another server, and restore it on an empty system."
+    },
+    "validation": {
+        "passwordMin": "Use at least 12 characters",
+        "passwordMismatch": "Passwords do not match",
+        "fileRequired": "Choose the .hbk file"
+    },
+    "toast": {
+        "generating": "Generating the backup. On large databases this takes a few minutes...",
+        "downloaded": "Backup downloaded. Keep the file and the password in separate places.",
+        "exportFailed": "Could not generate the backup",
+        "importFailed": "Could not restore the backup"
+    },
+    "export": {
+        "title": "Export backup",
+        "description": "Downloads the whole database (companies, SIP accounts, DIDs, trunks, rates, users and CDRs) as an encrypted file. Use it for backups and to move to another server.",
+        "password": "File password",
+        "passwordHint": "At least {{min}} characters. Without it the file cannot be opened, and there is no way to recover it.",
+        "confirm": "Repeat the password",
+        "busy": "Generating...",
+        "submit": "Download backup"
+    },
+    "import": {
+        "title": "Import backup",
+        "description": "Restores a file exported from here. Only works on an empty system (no companies), for example a new server that just ran the migrations.",
+        "notEmptyTitle": "This system already has data",
+        "notEmptyBefore": "To avoid erasing anything by mistake, the import only runs when there are no companies. Use a new server, or restore with ",
+        "notEmptyAfter": " (see deploy/README).",
+        "file": "File (.hbk)",
+        "password": "File password",
+        "uploading": "Uploading the file: {{progress}}%",
+        "processing": "File received. The server is decrypting and restoring, do not close this page.",
+        "busy": "Restoring...",
+        "submit": "Restore backup",
+        "confirmTitle": "Restore this backup?",
+        "confirmDescription": "The database will be replaced by the contents of the file, including the panel users: afterwards you sign in with the login that was in the backup. If anything fails, the database stays as it was.",
+        "confirmLabel": "Restore"
+    },
+    "done": {
+        "title": "Backup restored",
+        "restart": "Restart the API and the worker to clear old database connections, then sign in again.",
+        "login": "Go to login"
+    }
+}

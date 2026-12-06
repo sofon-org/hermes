@@ -9,7 +9,7 @@ const trunkIds = z
     .array(idSchema)
     .min(1)
     .max(20)
-    .refine((ids) => new Set(ids).size === ids.length, 'Tronco repetido no grupo')
+    .refine((ids) => new Set(ids).size === ids.length, 'validation.trunk_duplicate')
 
 const name = z.string().trim().min(1).max(100)
 const ordering = z.enum(trunkGroupOrderingEnum.enumValues)
@@ -20,7 +20,7 @@ export const createTrunkGroupSchema = z.strictObject({ name, trunkIds, ordering:
 export const updateTrunkGroupSchema = z
     .strictObject({ name, trunkIds, ordering })
     .partial()
-    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+    .refine((input) => Object.keys(input).length > 0, 'validation.update_empty')
 
 export const trunkGroupIdParamsSchema = z.object({ id: idSchema })
 export const listTrunkGroupsQuerySchema = z.object({

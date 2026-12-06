@@ -1,5 +1,8 @@
 // Tabela de CDRs (presentacional): início, direção, origem, destino, tenant, tronco, duração, resultado e motivo SIP/Q.850.
+
+import type { TFunction } from "i18next"
 import { PhoneCallIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ToneBadge } from "@/components/shared/badges/tone-badge"
 import { Hint } from "@/components/shared/feedback/hint"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
@@ -14,10 +17,12 @@ import type { CdrsTableProps } from "./types"
 const COLUMNS = 12
 
 // Detalhe do custo estimado: tarifa que casou com o destino (prefixo mais longo) e a regra de cobrança.
-const rateBreakdown = (rate: NonNullable<CdrsTableProps["cdrs"][number]["appliedRate"]>) =>
-    `Tarifa ${rate.prefix}: ${formatCost(rate.costPerMinute)}/min, cobrança ${billingLabel(rate.minSeconds, rate.incrementSeconds)}${
-        rate.connectionFee > 0 ? `, mais ${formatCost(rate.connectionFee)} por discagem` : ""
-    }`
+const rateBreakdown = (rate: NonNullable<CdrsTableProps["cdrs"][number]["appliedRate"]>, t: TFunction<"cdrs">) =>
+    t("table.rateBreakdown", {
+        prefix: rate.prefix,
+        cost: formatCost(rate.costPerMinute),
+        billing: billingLabel(rate.minSeconds, rate.incrementSeconds),
+    }) + (rate.connectionFee > 0 ? t("table.rateConnectionFee", { fee: formatCost(rate.connectionFee) }) : "")
 
 export function CdrsTable({
     onSelect,
@@ -28,13 +33,14 @@ export function CdrsTable({
     tenantZones,
     trunkNames,
 }: CdrsTableProps) {
+    const { t } = useTranslation("cdrs")
     if (!loading && cdrs.length === 0) {
         return (
             <TableEmpty
                 icon={PhoneCallIcon}
-                title="Nenhuma chamada no período"
+                title={t("table.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Não houve chamadas entre o início e o fim escolhidos."
+                emptyHint={t("table.emptyHint")}
             />
         )
     }
@@ -43,22 +49,22 @@ export function CdrsTable({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Início</TableHead>
-                    <TableHead>Direção</TableHead>
-                    <TableHead>Origem</TableHead>
-                    <TableHead>Destino</TableHead>
-                    <TableHead>Tenant</TableHead>
-                    <TableHead>Tronco</TableHead>
-                    <TableHead>Duração</TableHead>
+                    <TableHead>{t("table.start")}</TableHead>
+                    <TableHead>{t("table.direction")}</TableHead>
+                    <TableHead>{t("table.source")}</TableHead>
+                    <TableHead>{t("table.destination")}</TableHead>
+                    <TableHead>{t("table.tenant")}</TableHead>
+                    <TableHead>{t("table.trunk")}</TableHead>
+                    <TableHead>{t("table.duration")}</TableHead>
                     <TableHead>
-                        <Hint label="Custo estimado pela tarifa atual do tronco. Se a tarifa mudar, o valor das chamadas antigas muda junto.">
-                            <span className="cursor-help">Custo est.</span>
+                        <Hint label={t("table.estimatedCostHint")}>
+                            <span className="cursor-help">{t("table.estimatedCostShort")}</span>
                         </Hint>
                     </TableHead>
-                    <TableHead>Resultado</TableHead>
-                    <TableHead>SIP</TableHead>
-                    <TableHead>Causa Q.850</TableHead>
-                    <TableHead>IP que recusou</TableHead>
+                    <TableHead>{t("table.result")}</TableHead>
+                    <TableHead>{t("table.sip")}</TableHead>
+                    <TableHead>{t("table.q850")}</TableHead>
+                    <TableHead>{t("table.rejectIp")}</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -79,12 +85,12 @@ export function CdrsTable({
                                 <TableCell>{cdr.tenantId ? (tenantNames.get(cdr.tenantId) ?? "-") : "-"}</TableCell>
                                 <TableCell>{cdr.trunkId ? (trunkNames.get(cdr.trunkId) ?? "-") : "-"}</TableCell>
                                 <TableCell className="font-mono text-xs">{formatDuration(cdr.duration)}</TableCell>
-                                <Hint label={cdr.appliedRate ? rateBreakdown(cdr.appliedRate) : undefined}>
+                                <Hint label={cdr.appliedRate ? rateBreakdown(cdr.appliedRate, t) : undefined}>
                                     <TableCell className="font-mono text-xs">{formatCost(cdr.estimatedCost)}</TableCell>
                                 </Hint>
                                 <TableCell>
                                     <ToneBadge tone={answered ? "success" : "danger"}>
-                                        {answered ? "Atendida" : "Falha"}
+                                        {answered ? t("result.answered") : t("result.failed")}
                                     </ToneBadge>
                                 </TableCell>
                                 <TableCell className="font-mono text-xs">{cdr.sipCode}</TableCell>

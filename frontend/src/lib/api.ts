@@ -1,5 +1,6 @@
 // Instância axios única da API: cookie de sessão, refresh serializado em 401 e aviso ao app quando a sessão acaba.
 import axios, { type AxiosError, isAxiosError } from "axios"
+import i18n from "@/lib/i18n"
 import { localStore } from "@/lib/local-store"
 import { SessionEndedError } from "@/lib/session-error"
 
@@ -16,6 +17,12 @@ declare module "axios" {
 export const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL ?? "/api/v1",
     withCredentials: true,
+})
+
+// o backend ainda não traduz nada, mas o cabeçalho deixa o idioma disponível para e-mails e relatórios futuros
+api.interceptors.request.use((config) => {
+    config.headers.set("Accept-Language", i18n.language)
+    return config
 })
 
 let onSessionExpired: (() => void) | null = null

@@ -6,6 +6,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { internalNoteField, notePayload, noteToForm } from "@/lib/internal-note"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
@@ -17,38 +18,43 @@ export const tenantStatuses = ["active", "blocked"] as const
 export type TenantStatus = (typeof tenantStatuses)[number]
 export type TenantStatusFilter = TenantStatus | "all"
 
-export const tenantStatusLabels: Record<string, string> = { active: "Ativo", blocked: "Bloqueado" }
-export const tenantStatusFilterLabels: Record<string, string> = { all: "Todos os status", ...tenantStatusLabels }
-export const blockSourceLabels: Record<string, string> = { manual: "pelo painel", ixc: "pelo IXC" }
+// Rótulos traduzidos na hora do uso (o idioma muda em runtime).
+export const tenantStatusLabel = (status: string) => i18n.t(`tenants:status.${status}`)
+export const tenantStatusFilterLabels = (): Record<string, string> => ({
+    all: i18n.t("tenants:status.all"),
+    active: tenantStatusLabel("active"),
+    blocked: tenantStatusLabel("blocked"),
+})
+export const blockSourceLabel = (source: string) => i18n.t(`tenants:blockSource.${source}`)
 
 const channels = z
     .string()
     .trim()
-    .regex(/^\d+$/, "Informe um número")
-    .refine((value) => Number(value) <= 10000, "Máximo de 10000")
+    .regex(/^\d+$/, "tenants:validation.channelsNumber")
+    .refine((value) => Number(value) <= 10000, "tenants:validation.channelsMax")
 
 // Espelha createTenantSchema e updateTenantSchema de backend/src/modules/tenants/schemas/tenant.schema.ts (o domínio usa
 // a regex de sipDomainSchema em lib/domain/sip.ts). Status não entra: bloquear e desbloquear é ação da linha.
 export const tenantFormSchema = z.object({
-    name: z.string().trim().min(1, "Informe o nome").max(255, "Máximo de 255 caracteres"),
+    name: z.string().trim().min(1, "tenants:validation.nameRequired").max(255, "tenants:validation.nameMax"),
     sipDomain: z
         .string()
         .trim()
         .toLowerCase()
         .regex(
             /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/,
-            "Domínio SIP inválido (ex: empresa.sip.exemplo.com.br)",
+            "tenants:validation.sipDomainInvalid",
         ),
     maxInbound: channels,
     maxOutbound: channels,
-    routePlanId: z.string().min(1, "Escolha o plano de rotas"),
-    timezone: z.string().min(1, "Escolha o fuso horário"),
+    routePlanId: z.string().min(1, "tenants:validation.routePlanRequired"),
+    timezone: z.string().min(1, "tenants:validation.timezoneRequired"),
     internalNote: internalNoteField,
     ixcContractId: z
         .string()
         .trim()
-        .regex(/^(\d+)?$/, "Só dígitos")
-        .refine((value) => value === "" || Number(value) > 0, "Informe um contrato válido"),
+        .regex(/^(\d+)?$/, "tenants:validation.digitsOnly")
+        .refine((value) => value === "" || Number(value) > 0, "tenants:validation.contractInvalid"),
 })
 export type TenantForm = z.infer<typeof tenantFormSchema>
 
@@ -107,13 +113,21 @@ export function useTenantMutations() {
 
     const createTenant = async (form: TenantForm) =>
         (await runWithToast(
-            { loading: "Criando tenant...", success: "Tenant criado", error: "Erro ao criar tenant" },
+            {
+                loading: i18n.t("tenants:toast.creating"),
+                success: i18n.t("tenants:toast.created"),
+                error: i18n.t("tenants:toast.createError"),
+            },
             () => createMutation.mutateAsync(toTenantPayload(form)),
         )) !== null
 
     const updateTenant = async (id: string, form: TenantForm) =>
         (await runWithToast(
-            { loading: "Salvando tenant...", success: "Tenant atualizado", error: "Erro ao atualizar tenant" },
+            {
+                loading: i18n.t("tenants:toast.saving"),
+                success: i18n.t("tenants:toast.updated"),
+                error: i18n.t("tenants:toast.updateError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: toTenantPayload(form) }),
             refreshOnNotFound,
         )) !== null
@@ -121,9 +135,9 @@ export function useTenantMutations() {
     const changeTenantStatus = async (id: string, next: TenantStatus) =>
         (await runWithToast(
             {
-                loading: "Atualizando status...",
-                success: next === "active" ? "Tenant desbloqueado" : "Tenant bloqueado",
-                error: "Erro ao atualizar status",
+                loading: i18n.t("tenants:toast.statusUpdating"),
+                success: i18n.t(next === "active" ? "tenants:toast.unblocked" : "tenants:toast.blocked"),
+                error: i18n.t("tenants:toast.statusError"),
             },
             () => updateMutation.mutateAsync({ id, payload: { status: next } }),
             refreshOnNotFound,
@@ -131,7 +145,11 @@ export function useTenantMutations() {
 
     const deleteTenant = async (id: string) =>
         (await runWithToast(
-            { loading: "Apagando tenant...", success: "Tenant apagado", error: "Erro ao apagar tenant" },
+            {
+                loading: i18n.t("tenants:toast.deleting"),
+                success: i18n.t("tenants:toast.deleted"),
+                error: i18n.t("tenants:toast.deleteError"),
+            },
             () => deleteMutation.mutateAsync(id),
             refreshOnNotFound,
         )) !== null

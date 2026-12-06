@@ -8,6 +8,7 @@ import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiBody, ApiGet, ApiRes } from "@/lib/api-schema"
 import { fetchAllPages } from "@/lib/fetch-all-pages"
+import i18n from "@/lib/i18n"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
 
@@ -16,19 +17,19 @@ export type TrunkGroup = ApiGet<"/api/v1/trunk-groups/">["records"][number]
 // Espelha createTrunkGroupSchema de backend/src/modules/trunk-groups/schemas/trunk-group.schema.ts. A ordem de
 // `trunkIds` é a ordem de failover e o PATCH substitui a lista inteira.
 export const trunkGroupOrderings = ["manual", "lowest_cost", "random"] as const
-export const trunkGroupOrderingLabels: Record<string, string> = {
-    manual: "Ordem manual",
-    lowest_cost: "Menor custo",
-    random: "Aleatório",
-}
+export const trunkGroupOrderingLabels = () =>
+    Object.fromEntries(trunkGroupOrderings.map((key) => [key, i18n.t(`trunkGroups:ordering.${key}`)])) as Record<
+        (typeof trunkGroupOrderings)[number],
+        string
+    >
 
 export const trunkGroupFormSchema = z.object({
-    name: z.string().trim().min(1, "Informe o nome").max(100, "Máximo de 100 caracteres"),
+    name: z.string().trim().min(1, "trunkGroups:validation.nameRequired").max(100, "trunkGroups:validation.max100"),
     trunkIds: z
         .array(z.string())
-        .min(1, "Escolha ao menos um tronco")
-        .max(20, "Máximo de 20 troncos")
-        .refine((ids) => new Set(ids).size === ids.length, "Tronco repetido no grupo"),
+        .min(1, "trunkGroups:validation.trunksMin")
+        .max(20, "trunkGroups:validation.trunksMax")
+        .refine((ids) => new Set(ids).size === ids.length, "trunkGroups:validation.trunksDuplicate"),
     ordering: z.enum(trunkGroupOrderings),
 })
 export type TrunkGroupForm = z.infer<typeof trunkGroupFormSchema>
@@ -90,8 +91,13 @@ export function useCreateTrunkGroup() {
         onSuccess: () => qc.invalidateQueries({ queryKey: ["trunk-groups"] }),
     })
     return (form: TrunkGroupForm) =>
-        runWithToast({ loading: "Criando grupo...", success: "Grupo criado", error: "Erro ao criar grupo" }, () =>
-            mutation.mutateAsync(form),
+        runWithToast(
+            {
+                loading: i18n.t("trunkGroups:toast.creating"),
+                success: i18n.t("trunkGroups:toast.created"),
+                error: i18n.t("trunkGroups:toast.createError"),
+            },
+            () => mutation.mutateAsync(form),
         )
 }
 
@@ -131,13 +137,21 @@ export function useTrunkGroups() {
 
     const createGroup = async (form: TrunkGroupForm) =>
         (await runWithToast(
-            { loading: "Criando grupo...", success: "Grupo criado", error: "Erro ao criar grupo" },
+            {
+                loading: i18n.t("trunkGroups:toast.creating"),
+                success: i18n.t("trunkGroups:toast.created"),
+                error: i18n.t("trunkGroups:toast.createError"),
+            },
             () => createMutation.mutateAsync(toTrunkGroupPayload(form)),
         )) !== null
 
     const updateGroup = async (id: string, form: TrunkGroupForm) =>
         (await runWithToast(
-            { loading: "Salvando grupo...", success: "Grupo atualizado", error: "Erro ao atualizar grupo" },
+            {
+                loading: i18n.t("trunkGroups:toast.saving"),
+                success: i18n.t("trunkGroups:toast.updated"),
+                error: i18n.t("trunkGroups:toast.updateError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: toTrunkGroupPayload(form) }),
             refreshOnNotFound,
         )) !== null
@@ -146,7 +160,11 @@ export function useTrunkGroups() {
     const deleteGroup = async (id: string) => {
         const ok =
             (await runWithToast(
-                { loading: "Apagando grupo...", success: "Grupo apagado", error: "Erro ao apagar grupo" },
+                {
+                    loading: i18n.t("trunkGroups:toast.deleting"),
+                    success: i18n.t("trunkGroups:toast.deleted"),
+                    error: i18n.t("trunkGroups:toast.deleteError"),
+                },
                 () => deleteMutation.mutateAsync(id),
                 refreshOnNotFound,
             )) !== null

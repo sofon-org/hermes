@@ -1,0 +1,113 @@
+{
+    "status": {
+        "active": "Ativo",
+        "blocked": "Bloqueado",
+        "inactive": "Inativo"
+    },
+    "role": {
+        "super_admin": "Administrador do sistema",
+        "admin": "Administrador",
+        "user": "Usuário"
+    },
+    "validation": {
+        "nameRequired": "Informe o nome",
+        "emailInvalid": "E-mail inválido"
+    },
+    "secret": {
+        "created": "Usuário criado",
+        "newPassword": "Nova senha gerada"
+    },
+    "toast": {
+        "creating": "Criando usuário...",
+        "created": "Usuário criado",
+        "createError": "Erro ao criar usuário",
+        "saving": "Salvando usuário...",
+        "updated": "Usuário atualizado",
+        "updateError": "Erro ao atualizar usuário",
+        "statusUpdating": "Atualizando status...",
+        "unblocked": "Usuário desbloqueado",
+        "blocked": "Usuário bloqueado",
+        "statusError": "Erro ao atualizar status",
+        "resetting": "Gerando senha...",
+        "reset": "Senha gerada",
+        "resetError": "Erro ao gerar senha",
+        "deleting": "Apagando usuário...",
+        "deleted": "Usuário apagado",
+        "deleteError": "Erro ao apagar usuário"
+    },
+    "section": {
+        "title": "Usuários do painel",
+        "new": "Novo usuário",
+        "searchPlaceholder": "Buscar por nome ou e-mail",
+        "emptyTitle": "Nenhum usuário encontrado",
+        "emptyHint": "Crie um usuário e escolha os DIDs e contas SIP que ele pode ver.",
+        "name": "Nome",
+        "email": "E-mail",
+        "role": "Papel",
+        "access": "Acesso",
+        "status": "Status",
+        "sipAccounts_one": "{{count}} conta SIP",
+        "sipAccounts_other": "{{count}} contas SIP",
+        "dids_one": "{{count}} DID",
+        "dids_other": "{{count}} DIDs",
+        "allTenant": "Tudo do tenant",
+        "resetPassword": "Gerar nova senha",
+        "block": "Bloquear",
+        "unblock": "Desbloquear",
+        "blockTitle": "Bloquear usuário",
+        "blockDescription": "Bloquear {{name}}? Ele perde o acesso ao painel na hora. Dá para desbloquear depois.",
+        "resetTitle": "Gerar nova senha",
+        "resetDescription": "A senha atual de {{name}} deixa de funcionar e as sessões abertas caem. A nova senha aparece uma única vez.",
+        "deleteTitle": "Apagar usuário",
+        "deleteDescription": "Apagar {{name}}? Ele perde o acesso e não dá para desfazer.",
+        "fallbackName": "o usuário",
+        "adminsTitle": "Administradores do sistema",
+        "newAdmin": "Novo administrador",
+        "adminsEmptyHint": "Crie um administrador para dar a alguém acesso total ao sistema.",
+        "allSystem": "Acesso total ao sistema"
+    },
+    "form": {
+        "titleEdit": "Editar usuário",
+        "titleNew": "Novo usuário",
+        "descriptionEdit": "O e-mail não muda. O usuário vê só o que estiver marcado.",
+        "descriptionNew": "A senha é gerada e mostrada uma única vez. O usuário vê só o que estiver marcado.",
+        "name": "Nome",
+        "namePlaceholder": "Maria Souza",
+        "email": "E-mail",
+        "emailPlaceholder": "maria@empresa.com.br",
+        "role": "Papel",
+        "roleDescription": "Administrador vê tudo do tenant e cria usuários. Usuário vê só o que estiver marcado.",
+        "sipAccounts": "Contas SIP",
+        "sipAccountsEmpty": "Este tenant ainda não tem contas SIP.",
+        "dids": "DIDs",
+        "didsEmpty": "Este tenant ainda não tem DIDs.",
+        "internalNote": "Observação interna",
+        "internalNoteDescription": "Só a equipe do provedor vê. A empresa cliente não.",
+        "internalNotePlaceholder": "Ex: contrato negociado, contato do responsável...",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando...",
+        "titleNewAdmin": "Novo administrador",
+        "descriptionNewAdmin": "Acesso total a todo o sistema, fora de qualquer empresa. A senha é gerada e aparece uma única vez."
+    },
+    "scope": {
+        "selected_one": "{{count}} selecionado",
+        "selected_other": "{{count}} selecionados",
+        "searchPlaceholder": "Buscar...",
+        "nothingFound": "Nada encontrado."
+    },
+    "page": {
+        "title": "Usuários",
+        "description": "Quem acessa o painel de cada empresa. Crie o administrador e ele cria os demais.",
+        "chooseTenantLabel": "Escolher empresa",
+        "chooseTenantPlaceholder": "Escolha a empresa",
+        "searchTenant": "Buscar empresa...",
+        "emptyTitle": "Escolha uma empresa",
+        "emptyDescription": "Selecione acima para ver e criar os usuários dela.",
+        "adminsDescription": "A equipe do provedor com acesso total ao sistema, fora de qualquer empresa."
+    },
+    "tabs": {
+        "companies": "Usuários das empresas",
+        "admins": "Administradores"
+    }
+}

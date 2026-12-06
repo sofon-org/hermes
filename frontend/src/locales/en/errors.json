@@ -1,0 +1,170 @@
+{
+    "http": {
+        "rate_limited": "Too many requests, try again in {{seconds}} seconds",
+        "bad_request": "Bad request",
+        "not_found": "Not found"
+    },
+    "server": {
+        "internal": "Internal server error",
+        "write_no_row": "The write did not return the expected row",
+        "queue_not_configured": "Message queue is not configured (RABBITMQ_URL)"
+    },
+    "validation": {
+        "failed": "Validation error",
+        "update_empty": "Provide at least one field to update",
+        "trunk_duplicate": "Duplicate trunk in the group",
+        "time_zone_invalid": "Invalid time zone",
+        "e164_invalid": "Invalid E.164 number (e.g. 5511912345678)",
+        "sip_user_invalid": "Invalid SIP username (2 to 64: letters, digits, dot, hyphen, underscore)",
+        "sip_domain_invalid": "Invalid SIP domain",
+        "range_order": "\"from\" must be before \"to\"",
+        "range_max_days": "Maximum period of {{days}} days",
+        "prefix_length": "Prefix must have 1 to {{max}} digits",
+        "money_negative": "Value cannot be negative",
+        "money_too_high": "Value is too high",
+        "money_decimals": "Value accepts up to 6 decimal places",
+        "prefix_search_digits": "Prefix search accepts digits only",
+        "area_code_invalid": "Invalid area code",
+        "rate_cost_invalid": "Invalid cost",
+        "rate_increment_invalid": "Invalid increment",
+        "rate_min_invalid": "Invalid minimum",
+        "rate_fee_invalid": "Invalid fee",
+        "duplicate_prefix": "Duplicate prefix in the file (the first row wins)",
+        "row_invalid": "Invalid row",
+        "password_min": "Password must be at least {{minimum}} characters",
+        "host_invalid": "Invalid host (IP or hostname)",
+        "tech_prefix_digits": "Technical prefix must contain digits only",
+        "register_credentials": "A REGISTER trunk requires username, realm and password",
+        "prefix_digits": "Prefix must contain digits only (E.164 without +)",
+        "did_destination": "Destination sip_account requires destinationSipAccountId; destination ip requires destinationAddress",
+        "did_stock": "A DID in stock (no tenant) has no destination",
+        "did_assigned": "A DID of a tenant requires a destination (destinationType)"
+    },
+    "auth": {
+        "unauthenticated": "Not authenticated",
+        "forbidden": "Permission denied",
+        "invalid_credentials": "Invalid email or password",
+        "invalid_session": "Invalid or expired session",
+        "account_blocked": "User or tenant is blocked",
+        "internal_note_forbidden": "Permission denied to set the internal note"
+    },
+    "bootstrap": {
+        "unavailable": "Resource unavailable",
+        "token_not_set": "Set BOOTSTRAP_TOKEN on the server for the first access",
+        "token_invalid": "Invalid first access token",
+        "conflict": "A user with this email or a plan with this name already exists"
+    },
+    "tenant": {
+        "not_found": "Tenant not found",
+        "conflict": "A tenant with this SIP domain or IXC contract already exists",
+        "sip_domain_locked": "The SIP domain cannot change once accounts exist (their passwords depend on it)",
+        "has_dids": "Tenant still has DIDs: return the numbers before deleting"
+    },
+    "user": {
+        "not_found": "User not found",
+        "email_conflict": "A user with this email already exists",
+        "self_update_forbidden": "You cannot change your own account through this route",
+        "super_admin_no_tenant": "A super_admin does not belong to a tenant",
+        "tenant_required": "Provide the user tenant",
+        "assignments_user_only": "Only the user role has assigned DIDs and SIP accounts",
+        "super_admin_role_fixed": "The super_admin role cannot change"
+    },
+    "trunk": {
+        "not_found": "Trunk not found",
+        "name_conflict": "A trunk with this name already exists",
+        "register_needs_credentials": "A REGISTER trunk requires username and realm",
+        "register_needs_password": "Provide the REGISTER password",
+        "in_group": "Trunk is in a trunk group: remove it from the group or deactivate it instead of deleting"
+    },
+    "trunk_group": {
+        "not_found": "Trunk group not found",
+        "name_conflict": "A trunk group with this name already exists",
+        "in_use": "Group is used by a route: change the route before deleting"
+    },
+    "route_plan": {
+        "not_found": "Route plan not found",
+        "name_conflict": "A route plan with this name already exists",
+        "in_use": "Plan is used by a tenant or SIP account"
+    },
+    "route": {
+        "not_found": "Route not found",
+        "conflict": "A route with this prefix and priority already exists in the plan"
+    },
+    "trunk_rate": {
+        "not_found": "Rate not found",
+        "prefix_conflict": "This trunk already has a rate for this prefix",
+        "no_valid_rows": "No valid row in the file: nothing was changed"
+    },
+    "blocked_destination": {
+        "conflict": "Prefix already blocked",
+        "not_found": "Blocked destination not found"
+    },
+    "did": {
+        "not_found": "DID not found",
+        "conflict": "DID already registered",
+        "in_use": "DID in use",
+        "destination_account_not_found": "Destination SIP account not found in this tenant",
+        "in_tenant": "DID already belongs to a tenant: return it to stock before assigning it to another",
+        "stock_no_destination": "A DID in stock has no destination: assign it to a tenant"
+    },
+    "sip_account": {
+        "not_found": "SIP account not found",
+        "conflict": "SIP username already exists in this tenant or IP already used by another account",
+        "forbidden_overrides": "Permission denied to set route plan or external CallerID",
+        "channels_over_tenant": "Channel sublimit is higher than the tenant limit",
+        "default_did_not_found": "Default DID not found in this tenant",
+        "password_reset_required": "Use the password reset to switch the account to digest",
+        "ip_required": "IP authentication requires at least one address",
+        "is_did_destination": "Account is a DID destination: change the destination before deleting",
+        "did_not_in_tenant": "DID not found in this tenant",
+        "account_not_in_tenant": "SIP account not found in this tenant"
+    },
+    "ixc": {
+        "not_configured": "IXC integration is not configured (IXC_BASE_URL and IXC_TOKEN)",
+        "sync_running": "Sync already running, try again shortly"
+    },
+    "kamailio": {
+        "unavailable": "Kamailio unavailable",
+        "rpc_rejected": "Kamailio rejected the RPC ({{status}})",
+        "rpc_error": "Kamailio: {{detail}}"
+    },
+    "system": {
+        "backup_password_required": "Provide the backup password (x-backup-password header, minimum {{min}} characters)",
+        "bad_file": "Invalid or corrupted backup file, or wrong password",
+        "busy": "An export or import is already running",
+        "pg_tool_missing": "{{name}} not found on the server (install postgresql-client or set PG_BIN_DIR)",
+        "dump_failed": "Failed to start pg_dump",
+        "import_needs_empty": "Import is only possible on an empty system: companies already exist",
+        "not_a_backup": "The file is not a valid Hermes backup",
+        "backup_unreadable": "Could not read the backup. Check the server log.",
+        "restore_failed": "The restore failed and the database was kept as it was. Check the server log.",
+        "plan_not_found": "Route plan not found"
+    },
+    "zod": {
+        "invalid_type": "Invalid value",
+        "too_small_string": "Must have at least {{minimum}} characters",
+        "too_small_number": "Must be at least {{minimum}}",
+        "too_small_array": "Must have at least {{minimum}} items",
+        "too_big_string": "Must have at most {{maximum}} characters",
+        "too_big_number": "Must be at most {{maximum}}",
+        "too_big_array": "Must have at most {{maximum}} items",
+        "invalid_format": "Invalid format",
+        "invalid_value": "Invalid value",
+        "custom": "Invalid value",
+        "not_multiple_of": "Invalid value",
+        "unrecognized_keys": "Unexpected field",
+        "invalid_union": "Invalid value",
+        "invalid_key": "Invalid value",
+        "invalid_element": "Invalid value",
+        "invalid": "Invalid value"
+    },
+    "status": {
+        "401": "Session expired, sign in again",
+        "403": "You do not have permission to do this",
+        "404": "Not found",
+        "409": "Conflict with the current state of the record",
+        "429": "Too many attempts, wait a moment",
+        "502": "External service unavailable, try again",
+        "offline": "Cannot reach the server"
+    }
+}

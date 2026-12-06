@@ -1,4 +1,5 @@
 // Resumo do período por direção, por operadora e por código SIP.
+import { useTranslation } from "react-i18next"
 import { TableSkeletonRows } from "@/components/shared/feedback/table-skeleton-rows"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cdrDirectionLabels, cdrReasonLabel } from "@/hooks/use-cdrs"
@@ -18,6 +19,7 @@ function TotalsTable({
     rows: TotalsRow[]
     loading: boolean
 }) {
+    const { t } = useTranslation("dashboard")
     return (
         <section className="space-y-2">
             <h2 className="text-[13px] font-medium">{title}</h2>
@@ -26,11 +28,11 @@ function TotalsTable({
                     <TableHeader>
                         <TableRow>
                             <TableHead>{firstColumn}</TableHead>
-                            <TableHead className="text-right">Tentativas</TableHead>
-                            <TableHead className="text-right">Atendidas</TableHead>
-                            <TableHead className="text-right">ASR</TableHead>
-                            <TableHead className="text-right">ACD</TableHead>
-                            <TableHead className="text-right">Minutos</TableHead>
+                            <TableHead className="text-right">{t("summary.attempts")}</TableHead>
+                            <TableHead className="text-right">{t("summary.answered")}</TableHead>
+                            <TableHead className="text-right">{t("summary.asr")}</TableHead>
+                            <TableHead className="text-right">{t("summary.acd")}</TableHead>
+                            <TableHead className="text-right">{t("summary.minutes")}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -39,7 +41,7 @@ function TotalsTable({
                         ) : rows.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={6} className="text-muted-foreground text-center">
-                                    Sem chamadas no período
+                                    {t("summary.empty")}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -66,6 +68,7 @@ function TotalsTable({
 }
 
 export function SummaryTables({ summary, loading }: SummaryTablesProps) {
+    const { t } = useTranslation("dashboard")
     const byDirection = (summary?.byDirection ?? []).map((row) => ({
         ...row,
         key: row.direction,
@@ -80,18 +83,28 @@ export function SummaryTables({ summary, loading }: SummaryTablesProps) {
 
     return (
         <div className="space-y-5">
-            <TotalsTable title="Por direção" firstColumn="Direção" rows={byDirection} loading={loading} />
-            <TotalsTable title="Por operadora" firstColumn="Operadora" rows={byTrunk} loading={loading} />
+            <TotalsTable
+                title={t("summary.byDirection")}
+                firstColumn={t("summary.direction")}
+                rows={byDirection}
+                loading={loading}
+            />
+            <TotalsTable
+                title={t("summary.byTrunk")}
+                firstColumn={t("summary.trunk")}
+                rows={byTrunk}
+                loading={loading}
+            />
             <section className="space-y-2">
-                <h2 className="text-[13px] font-medium">Por código SIP</h2>
+                <h2 className="text-[13px] font-medium">{t("summary.bySip")}</h2>
                 <div>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>SIP</TableHead>
-                                <TableHead>Causa Q.850</TableHead>
-                                <TableHead>Motivo</TableHead>
-                                <TableHead className="text-right">Chamadas</TableHead>
+                                <TableHead>{t("summary.sip")}</TableHead>
+                                <TableHead>{t("summary.q850")}</TableHead>
+                                <TableHead>{t("summary.reason")}</TableHead>
+                                <TableHead className="text-right">{t("summary.calls")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -100,7 +113,7 @@ export function SummaryTables({ summary, loading }: SummaryTablesProps) {
                             ) : bySipCode.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={4} className="text-muted-foreground text-center">
-                                        Sem chamadas no período
+                                        {t("summary.empty")}
                                     </TableCell>
                                 </TableRow>
                             ) : (
@@ -110,7 +123,7 @@ export function SummaryTables({ summary, loading }: SummaryTablesProps) {
                                         <TableCell>{row.q850Cause ?? "-"}</TableCell>
                                         <TableCell className="text-muted-foreground">
                                             {cdrReasonLabel(row.sipCode, row.q850Cause) ??
-                                                (row.sipCode === 200 ? "Atendida" : "-")}
+                                                (row.sipCode === 200 ? t("summary.answeredReason") : "-")}
                                         </TableCell>
                                         <TableCell className="text-right tabular-nums">{row.calls}</TableCell>
                                     </TableRow>

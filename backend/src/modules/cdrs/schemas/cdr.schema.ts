@@ -22,11 +22,11 @@ export const cdrFiltersSchema = z
             .regex(/^\+?\d{1,20}$/)
             .optional(),
     })
-    .refine((query) => query.from < query.to, 'from precisa ser antes de to')
-    .refine(
-        (query) => query.to.getTime() - query.from.getTime() <= MAX_RANGE_DAYS * 86_400_000,
-        `Período máximo de ${MAX_RANGE_DAYS} dias`,
-    )
+    .refine((query) => query.from < query.to, 'validation.range_order')
+    .refine((query) => query.to.getTime() - query.from.getTime() <= MAX_RANGE_DAYS * 86_400_000, {
+        message: 'validation.range_max_days',
+        params: { days: MAX_RANGE_DAYS },
+    })
 
 export const EXPORT_FORMATS = ['csv', 'xlsx', 'pdf'] as const
 // PDF é para ler e imprimir: acima disso são centenas de páginas, então corta nas mais recentes e avisa no rodapé

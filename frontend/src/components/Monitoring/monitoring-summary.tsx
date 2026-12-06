@@ -2,6 +2,7 @@
 // de verdade (tronco caído), para o vermelho continuar significando alerta.
 import { AlertTriangleIcon, CheckCircle2Icon, NetworkIcon, PhoneIcon, PhoneOffIcon } from "lucide-react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import { toneClasses } from "@/components/shared/badges/tone-badge"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -40,6 +41,7 @@ function Stat({ icon, label, value, hint, tone }: StatProps) {
 }
 
 export function MonitoringSummary({ overview, loading }: MonitoringSummaryProps) {
+    const { t } = useTranslation("monitoring")
     if (loading || !overview) {
         return (
             <div className="grid gap-3 sm:grid-cols-3">
@@ -57,8 +59,8 @@ export function MonitoringSummary({ overview, loading }: MonitoringSummaryProps)
                 <div className={cn("flex items-center gap-2 rounded-xl px-4 py-2.5 text-[13px]", toneClasses.warning)}>
                     <AlertTriangleIcon className="size-4 shrink-0" />
                     {overview.lastCheckAt
-                        ? `Sem checagem ${since(overview.lastCheckAt)}. O worker pode estar parado, então os estados abaixo podem estar velhos.`
-                        : "Nenhuma checagem ainda. Suba o worker (bun run worker) para monitorar."}
+                        ? t("summary.stale", { since: since(overview.lastCheckAt) })
+                        : t("summary.neverChecked")}
                 </div>
             ) : null}
             <div className="grid gap-3 sm:grid-cols-3">
@@ -66,7 +68,7 @@ export function MonitoringSummary({ overview, loading }: MonitoringSummaryProps)
                     icon={
                         trunksDown > 0 ? <AlertTriangleIcon className="size-4" /> : <NetworkIcon className="size-4" />
                     }
-                    label="Troncos no ar"
+                    label={t("summary.trunksUp")}
                     value={
                         <>
                             {trunksUp}
@@ -78,10 +80,12 @@ export function MonitoringSummary({ overview, loading }: MonitoringSummaryProps)
                     }
                     hint={
                         trunksDown > 0 ? (
-                            <span className="font-medium text-red-500">{trunksDown} fora do ar</span>
+                            <span className="font-medium text-red-500">
+                                {t("summary.trunksDown", { count: trunksDown })}
+                            </span>
                         ) : (
                             <span className="inline-flex items-center gap-1">
-                                <CheckCircle2Icon className="size-3 text-emerald-500" /> todos respondendo
+                                <CheckCircle2Icon className="size-3 text-emerald-500" /> {t("summary.allResponding")}
                             </span>
                         )
                     }
@@ -89,16 +93,16 @@ export function MonitoringSummary({ overview, loading }: MonitoringSummaryProps)
                 />
                 <Stat
                     icon={<PhoneIcon className="size-4" />}
-                    label="Ramais online"
+                    label={t("summary.extOnline")}
                     value={overview.extensions.online}
-                    hint={`de ${overview.extensions.total} contas com senha`}
+                    hint={t("summary.extOnlineHint", { total: overview.extensions.total })}
                     tone={overview.extensions.online > 0 ? "success" : undefined}
                 />
                 <Stat
                     icon={<PhoneOffIcon className="size-4" />}
-                    label="Ramais offline"
+                    label={t("summary.extOffline")}
                     value={overview.extensions.offline}
-                    hint="sem registro agora"
+                    hint={t("summary.extOfflineHint")}
                 />
             </div>
         </div>

@@ -47,7 +47,7 @@ export async function trunkGroupsRoutes(router: FastifyInstance) {
         {
             schema: {
                 tags,
-                summary: 'Cria grupo de tronco (trunkIds na ordem de failover; ordering manual por padrão)',
+                summary: 'Creates a trunk group (trunkIds in failover order; manual ordering by default)',
                 security,
                 body: createTrunkGroupSchema,
                 response: responses({ 201: TrunkGroupResponse }, [400, 401, 403, 404, 409]),
@@ -60,7 +60,7 @@ export async function trunkGroupsRoutes(router: FastifyInstance) {
         {
             schema: {
                 tags,
-                summary: 'Atualiza nome, ordenação (manual ou lowest_cost) ou substitui a lista ordenada de troncos',
+                summary: 'Updates the name, ordering (manual or lowest_cost) or replaces the ordered trunk list',
                 security,
                 params: trunkGroupIdParamsSchema,
                 body: updateTrunkGroupSchema,

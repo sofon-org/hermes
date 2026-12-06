@@ -1,17 +1,19 @@
 // Faixa no topo do painel: avisos quando algo está falhando e, quando nada falha, uma linha calma dizendo que está tudo certo.
 import { Link } from "@tanstack/react-router"
 import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import type { AttentionBannerProps } from "./types"
 
 export function AttentionBanner({ issues, ready }: AttentionBannerProps) {
+    const { t } = useTranslation("dashboard")
     if (!ready) return null
     if (issues.length === 0) {
         return (
             <div className="text-muted-foreground flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[13px]">
                 <CircleCheckIcon className="size-4 text-emerald-500" />
-                Nenhuma operadora ou chamada com problema agora.
+                {t("attention.allClear")}
             </div>
         )
     }
@@ -28,7 +30,7 @@ export function AttentionBanner({ issues, ready }: AttentionBannerProps) {
                             variant="outline"
                             render={<Link to={issue.id.startsWith("down-") ? "/monitoring" : "/cdrs"} />}
                         >
-                            {issue.id.startsWith("down-") ? "Ver monitoramento" : "Ver chamadas"}
+                            {issue.id.startsWith("down-") ? t("attention.viewMonitoring") : t("attention.viewCalls")}
                         </Button>
                     </AlertDescription>
                 </Alert>

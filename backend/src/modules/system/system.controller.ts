@@ -7,7 +7,7 @@ import * as SystemBackup from './system.backup'
 import * as SystemSettings from './system.settings'
 
 export const status = withErrorHandling(async (_req, reply) =>
-    reply.send({ success: true, message: 'Situação do sistema', status: await SystemBackup.getStatus() }),
+    reply.send({ success: true, message: 'System status', status: await SystemBackup.getStatus() }),
 )
 
 export const exportSystem = withErrorHandling(async (req, reply) => {
@@ -25,10 +25,7 @@ export const exportSystem = withErrorHandling(async (req, reply) => {
 export const importSystem = withErrorHandling(async (req, reply) => {
     const password = req.headers['x-backup-password']
     if (typeof password !== 'string' || password.length < MIN_BACKUP_PASSWORD) {
-        throw new AppError(
-            `Informe a senha do backup (header x-backup-password, mínimo ${MIN_BACKUP_PASSWORD} caracteres)`,
-            400,
-        )
+        throw new AppError('system.backup_password_required', 400, { params: { min: MIN_BACKUP_PASSWORD } })
     }
     logger.warn({ event: 'system.import_started', userId: req.user?.id })
     const { migrated } = await SystemBackup.importBackup(req.body as Readable, password)
@@ -42,13 +39,13 @@ export const importSystem = withErrorHandling(async (req, reply) => {
 })
 
 export const getSettings = withErrorHandling(async (_req, reply) =>
-    reply.send({ success: true, message: 'Configurações do servidor', settings: await SystemSettings.getSettings() }),
+    reply.send({ success: true, message: 'Server settings', settings: await SystemSettings.getSettings() }),
 )
 
 export const updateSettings = withErrorHandling(async (req, reply) =>
     reply.send({
         success: true,
-        message: 'Configurações atualizadas',
+        message: 'Settings updated',
         settings: await SystemSettings.updateSettings(updateSettingsSchema.parse(req.body)),
     }),
 )

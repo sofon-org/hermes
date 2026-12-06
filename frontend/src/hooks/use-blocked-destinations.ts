@@ -6,6 +6,7 @@ import { z } from "zod"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { runWithToast } from "@/lib/mutation-toast"
 import { slicePage } from "@/lib/pagination"
 
@@ -16,8 +17,12 @@ export const blockedDestinationFormSchema = z.object({
     prefix: z
         .string()
         .trim()
-        .regex(/^\d{1,32}$/, "Só dígitos, de 1 a 32 (E.164 sem +)"),
-    description: z.string().trim().min(1, "Informe a descrição").max(255, "Máximo de 255 caracteres"),
+        .regex(/^\d{1,32}$/, "blockedDestinations:validation.prefix"),
+    description: z
+        .string()
+        .trim()
+        .min(1, "blockedDestinations:validation.descriptionRequired")
+        .max(255, "blockedDestinations:validation.max255"),
 })
 export type BlockedDestinationForm = z.infer<typeof blockedDestinationFormSchema>
 
@@ -59,13 +64,21 @@ export function useBlockedDestinations() {
 
     const createDestination = async (form: BlockedDestinationForm) =>
         (await runWithToast(
-            { loading: "Bloqueando destino...", success: "Destino bloqueado", error: "Erro ao bloquear destino" },
+            {
+                loading: i18n.t("blockedDestinations:toast.blocking"),
+                success: i18n.t("blockedDestinations:toast.blocked"),
+                error: i18n.t("blockedDestinations:toast.blockError"),
+            },
             () => createMutation.mutateAsync({ prefix: form.prefix, description: form.description }),
         )) !== null
 
     const deleteDestination = async (id: string) =>
         (await runWithToast(
-            { loading: "Desbloqueando...", success: "Destino desbloqueado", error: "Erro ao desbloquear destino" },
+            {
+                loading: i18n.t("blockedDestinations:toast.unblocking"),
+                success: i18n.t("blockedDestinations:toast.unblocked"),
+                error: i18n.t("blockedDestinations:toast.unblockError"),
+            },
             () => deleteMutation.mutateAsync(id),
             (err) => {
                 if (apiStatus(err) === 404) void invalidate()

@@ -1,0 +1,4 @@
+[install]
+# Só instala versão publicada há mais de 1 dia (mesmo padrão que o pnpm aplicava).
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = ["framer-motion", "motion-dom"]

@@ -1,6 +1,7 @@
 // Dialog de criar e editar conta SIP (react-hook-form + zod). Usuário e tipo de autenticação não mudam depois de criada.
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormSelectField } from "@/components/form/form-select-field"
 import { FormSwitchField } from "@/components/form/form-switch-field"
 import { FormTextField } from "@/components/form/form-text-field"
@@ -31,15 +32,14 @@ import type { SipAccountFormDialogProps } from "./types"
 
 export function SipAccountFormDialog(props: SipAccountFormDialogProps) {
     const { open, onOpenChange, account } = props
+    const { t } = useTranslation("sipAccounts")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden! sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>{account ? "Editar conta SIP" : "Nova conta SIP"}</DialogTitle>
+                    <DialogTitle>{account ? t("form.editTitle") : t("form.newTitle")}</DialogTitle>
                     <DialogDescription>
-                        {account
-                            ? "Usuário e tipo de autenticação não mudam. Para trocar, apague e crie de novo."
-                            : "Na autenticação por usuário e senha, a senha é gerada e mostrada uma única vez."}
+                        {account ? t("form.editDescription") : t("form.newDescription")}
                     </DialogDescription>
                 </DialogHeader>
                 <SipAccountFormBody {...props} />
@@ -51,6 +51,7 @@ export function SipAccountFormDialog(props: SipAccountFormDialogProps) {
 // Montado só com o dialog aberto, então cada abertura começa com o formulário limpo.
 function SipAccountFormBody(props: SipAccountFormDialogProps) {
     const { onOpenChange, account, tenantId } = props
+    const { t } = useTranslation("sipAccounts")
     const { isSuperAdmin } = useAuth()
     const plans = useRoutePlanOptions()
     const dids = useDidOptions(tenantId)
@@ -69,8 +70,8 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
         if (ok) onOpenChange(false)
     }
 
-    const planLabels = { [NONE]: "Plano do tenant", ...plans.labels }
-    const didLabels = { [NONE]: "Nenhum", ...dids.labels }
+    const planLabels = { [NONE]: t("form.tenantPlan"), ...plans.labels }
+    const didLabels = { [NONE]: t("form.noDid"), ...dids.labels }
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
@@ -80,14 +81,14 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
                         <FormTextField
                             control={control}
                             name="username"
-                            label="Usuário"
+                            label={t("form.username")}
                             placeholder="1001"
                             disabled={account !== null}
                         />
                         <FormTextField
                             control={control}
                             name="areaCode"
-                            label="DDD"
+                            label={t("form.areaCode")}
                             inputMode="numeric"
                             placeholder="11"
                         />
@@ -95,7 +96,7 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
                     <FormSelectField
                         control={control}
                         name="authType"
-                        label="Autenticação"
+                        label={t("form.authentication")}
                         options={sipAuthTypes}
                         labels={sipAuthTypeLabels}
                         disabled={account !== null}
@@ -104,68 +105,68 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
                         <FormTextareaField
                             control={control}
                             name="addresses"
-                            label="IPs autorizados"
+                            label={t("form.addresses")}
                             placeholder={"203.0.113.10\n203.0.113.11"}
-                            description="Um por linha ou separados por vírgula. A lista inteira é substituída ao salvar."
+                            description={t("form.addressesHint")}
                         />
                     ) : null}
                     <div className="grid grid-cols-2 gap-3">
                         <FormTextField
                             control={control}
                             name="maxInbound"
-                            label="Canais de entrada"
+                            label={t("form.maxInbound")}
                             inputMode="numeric"
-                            placeholder="Padrão do tenant"
+                            placeholder={t("form.tenantDefault")}
                         />
                         <FormTextField
                             control={control}
                             name="maxOutbound"
-                            label="Canais de saída"
+                            label={t("form.maxOutbound")}
                             inputMode="numeric"
-                            placeholder="Padrão do tenant"
+                            placeholder={t("form.tenantDefault")}
                         />
                     </div>
                     <FormSelectField
                         control={control}
                         name="routePlanId"
-                        label="Plano de rotas"
+                        label={t("form.routePlan")}
                         options={[NONE, ...plans.ids]}
                         labels={planLabels}
                         disabled={plans.loading}
-                        description="Vazio usa o plano do tenant."
+                        description={t("form.routePlanHint")}
                     />
                     <FormSelectField
                         control={control}
                         name="callerIdDidId"
-                        label="DID de caller ID"
+                        label={t("form.callerIdDid")}
                         options={[NONE, ...dids.ids]}
                         labels={didLabels}
                         disabled={dids.loading}
-                        description="Número que aparece como origem nas chamadas de saída."
+                        description={t("form.callerIdDidHint")}
                     />
                     <FormSwitchField
                         control={control}
                         name="allowExternalCallerId"
-                        label="Permitir caller ID externo"
-                        description="Deixa a conta enviar um número de origem que não é um DID do tenant."
+                        label={t("form.allowExternalCallerId")}
+                        description={t("form.allowExternalCallerIdHint")}
                     />
                     {isSuperAdmin ? (
                         <FormTextareaField
                             control={control}
                             name="internalNote"
-                            label="Observação interna"
-                            description="Só a equipe do provedor vê. A empresa cliente não."
-                            placeholder="Ex: contrato negociado, contato do responsável..."
+                            label={t("form.internalNote")}
+                            description={t("form.internalNoteHint")}
+                            placeholder={t("form.internalNotePlaceholder")}
                         />
                     ) : null}
                 </FieldGroup>
             </DialogScrollArea>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                    Cancelar
+                    {t("form.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar"}
+                    {isSubmitting ? t("form.saving") : t("form.save")}
                 </Button>
             </DialogFooter>
         </form>

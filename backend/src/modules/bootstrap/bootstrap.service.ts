@@ -14,18 +14,18 @@ import type { BootstrapInput } from './schemas/bootstrap.schema'
 
 // trava de sessão do Postgres: dois pedidos simultâneos não criam dois super_admin
 const LOCK_ID = 42_001
-const NOT_AVAILABLE = 'Recurso indisponível'
+const NOT_AVAILABLE = 'bootstrap.unavailable'
 
 // Em produção o token é obrigatório: sem ele, quem chegasse primeiro ao servidor novo viraria super_admin.
 const tokenRequired = () => Boolean(env.BOOTSTRAP_TOKEN) || env.NODE_ENV === 'production'
 
 const assertToken = (token: string | undefined) => {
     if (!tokenRequired()) return
-    if (!env.BOOTSTRAP_TOKEN) throw new AppError('Defina BOOTSTRAP_TOKEN no servidor para o primeiro acesso', 500)
+    if (!env.BOOTSTRAP_TOKEN) throw new AppError('bootstrap.token_not_set', 500)
     const expected = Buffer.from(env.BOOTSTRAP_TOKEN)
     const given = Buffer.from(token ?? '')
     if (given.length !== expected.length || !timingSafeEqual(given, expected))
-        throw new AppError('Token de primeiro acesso inválido', 403)
+        throw new AppError('bootstrap.token_invalid', 403)
 }
 
 export const getStatus = async () => {
@@ -63,6 +63,6 @@ export const runBootstrap = async (input: BootstrapInput, token: string | undefi
         logger.warn({ event: 'bootstrap.completed', userId: user.id })
         return user
     } catch (error) {
-        rethrowUniqueConflict(error, 'Já existe um usuário com esse e-mail ou um plano com esse nome')
+        rethrowUniqueConflict(error, 'bootstrap.conflict')
     }
 }

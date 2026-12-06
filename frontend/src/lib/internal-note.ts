@@ -7,7 +7,7 @@ export const INTERNAL_NOTE_MAX = 1000
 export const internalNoteField = z
     .string()
     .trim()
-    .max(INTERNAL_NOTE_MAX, `Máximo de ${INTERNAL_NOTE_MAX} caracteres`)
+    .max(INTERNAL_NOTE_MAX, "shared:validation.internalNoteMax")
     .optional()
 
 export const noteToForm = (note: string | null | undefined, canSee: boolean) => (canSee ? (note ?? "") : undefined)

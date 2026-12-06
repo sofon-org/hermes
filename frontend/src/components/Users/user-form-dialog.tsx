@@ -1,6 +1,7 @@
 // Dialog de criar e editar usuário (react-hook-form + zod): nome, e-mail e os DIDs e contas SIP que ele enxerga.
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm, useWatch } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormSelectField } from "@/components/form/form-select-field"
 import { FormTextField } from "@/components/form/form-text-field"
 import { FormTextareaField } from "@/components/form/form-textarea-field"
@@ -31,22 +32,26 @@ import { ScopeChecklist } from "./scope-checklist"
 type UserFormDialogProps = {
     open: boolean
     onOpenChange: (open: boolean) => void
-    tenantId: string
+    // null = administrador do sistema (sem empresa, sem escopo de DIDs e contas)
+    tenantId: string | null
     user: User | null
     onSubmit: (form: UserForm) => Promise<boolean>
 }
 
 export function UserFormDialog(props: UserFormDialogProps) {
     const { open, onOpenChange, user } = props
+    const { t } = useTranslation("users")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden! sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>{user ? "Editar usuário" : "Novo usuário"}</DialogTitle>
+                    <DialogTitle>
+                        {user ? t("form.titleEdit") : t(props.tenantId ? "form.titleNew" : "form.titleNewAdmin")}
+                    </DialogTitle>
                     <DialogDescription>
                         {user
-                            ? "O e-mail não muda. O usuário vê só o que estiver marcado."
-                            : "A senha é gerada e mostrada uma única vez. O usuário vê só o que estiver marcado."}
+                            ? t("form.descriptionEdit")
+                            : t(props.tenantId ? "form.descriptionNew" : "form.descriptionNewAdmin")}
                     </DialogDescription>
                 </DialogHeader>
                 <UserFormBody {...props} />
@@ -57,6 +62,7 @@ export function UserFormDialog(props: UserFormDialogProps) {
 
 // Montado só com o dialog aberto, então cada abertura começa com o formulário limpo.
 function UserFormBody({ onOpenChange, tenantId, user, onSubmit }: UserFormDialogProps) {
+    const { t } = useTranslation("users")
     const { isSuperAdmin } = useAuth()
     const dids = useDidOptions(tenantId)
     const accounts = useSipAccountOptions(tenantId)
@@ -76,34 +82,39 @@ function UserFormBody({ onOpenChange, tenantId, user, onSubmit }: UserFormDialog
         <form onSubmit={handleSubmit(submit)} className="contents" noValidate>
             <DialogScrollArea>
                 <FieldGroup className="in-data-[has-overflow-y]:pr-3">
-                    <FormTextField control={control} name="name" label="Nome" placeholder="Maria Souza" />
+                    <FormTextField
+                        control={control}
+                        name="name"
+                        label={t("form.name")}
+                        placeholder={t("form.namePlaceholder")}
+                    />
                     <FormTextField
                         control={control}
                         name="email"
-                        label="E-mail"
-                        placeholder="maria@empresa.com.br"
+                        label={t("form.email")}
+                        placeholder={t("form.emailPlaceholder")}
                         autoComplete="off"
                         disabled={user !== null}
                     />
-                    {isSuperAdmin && user === null ? (
+                    {isSuperAdmin && user === null && tenantId ? (
                         <FormSelectField
                             control={control}
                             name="role"
-                            label="Papel"
+                            label={t("form.role")}
                             options={userRoleOptions}
-                            labels={userRoleLabels}
-                            description="Administrador vê tudo do tenant e cria usuários. Usuário vê só o que estiver marcado."
+                            labels={userRoleLabels()}
+                            description={t("form.roleDescription")}
                         />
                     ) : null}
-                    {role === "user" ? (
+                    {tenantId && role === "user" ? (
                         <>
                             <Controller
                                 control={control}
                                 name="sipAccountIds"
                                 render={({ field }) => (
                                     <ScopeChecklist
-                                        title="Contas SIP"
-                                        emptyText="Este tenant ainda não tem contas SIP."
+                                        title={t("form.sipAccounts")}
+                                        emptyText={t("form.sipAccountsEmpty")}
                                         ids={accounts.ids}
                                         labels={accounts.labels}
                                         value={field.value}
@@ -116,8 +127,8 @@ function UserFormBody({ onOpenChange, tenantId, user, onSubmit }: UserFormDialog
                                 name="didIds"
                                 render={({ field }) => (
                                     <ScopeChecklist
-                                        title="DIDs"
-                                        emptyText="Este tenant ainda não tem DIDs."
+                                        title={t("form.dids")}
+                                        emptyText={t("form.didsEmpty")}
                                         ids={dids.ids}
                                         labels={dids.labels}
                                         value={field.value}
@@ -131,19 +142,19 @@ function UserFormBody({ onOpenChange, tenantId, user, onSubmit }: UserFormDialog
                         <FormTextareaField
                             control={control}
                             name="internalNote"
-                            label="Observação interna"
-                            description="Só a equipe do provedor vê. A empresa cliente não."
-                            placeholder="Ex: contrato negociado, contato do responsável..."
+                            label={t("form.internalNote")}
+                            description={t("form.internalNoteDescription")}
+                            placeholder={t("form.internalNotePlaceholder")}
                         />
                     ) : null}
                 </FieldGroup>
             </DialogScrollArea>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                    Cancelar
+                    {t("form.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar"}
+                    {isSubmitting ? t("form.saving") : t("form.save")}
                 </Button>
             </DialogFooter>
         </form>

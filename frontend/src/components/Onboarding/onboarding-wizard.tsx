@@ -17,6 +17,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { type Resolver, useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormComboboxField } from "@/components/form/form-combobox-field"
 import { FormSelectField } from "@/components/form/form-select-field"
 import { FormSwitchField } from "@/components/form/form-switch-field"
@@ -33,29 +34,23 @@ import {
     type OnboardingForm,
     onboardingDefaults,
     onboardingSchema,
-    onboardingStepLabels,
+    onboardingStepLabel,
+    onboardingSteps,
     stepFields,
     suggestDomain,
     useOnboarding,
 } from "@/hooks/use-onboarding"
 import { useSystemSettings } from "@/hooks/use-system-settings"
 import { useRoutePlanOptions, useTenantOptions } from "@/hooks/use-tenants"
+import i18n from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { OnboardingSuccess } from "./onboarding-success"
 
-const steps = [
-    { label: "Empresa", title: "Dados da empresa", hint: "Nome, domínio SIP e limites de canais." },
-    { label: "Ramal", title: "Primeiro ramal", hint: "Os outros ramais você cria depois, na página da empresa." },
-    {
-        label: "Número",
-        title: "Número de entrada",
-        hint: "O número que o cliente divulga. As chamadas tocam no ramal.",
-    },
-    { label: "Revisar", title: "Revisar e criar", hint: "Confira tudo. Nada é criado antes do botão final." },
-]
+const steps = ["company", "account", "number", "review"] as const
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function OnboardingWizard() {
+    const { t } = useTranslation("onboarding")
     const plans = useRoutePlanOptions()
     const tenants = useTenantOptions()
     const stock = useStockDids()
@@ -70,7 +65,10 @@ export function OnboardingWizard() {
         const result = await zodResolver(onboardingSchema)(formValues, context, options)
         const owner = takenDomains.current.get(formValues.sipDomain.trim().toLowerCase())
         if (!owner || result.errors.sipDomain) return result
-        const errors = { ...result.errors, sipDomain: { type: "conflict", message: `Domínio já em uso por ${owner}` } }
+        const errors = {
+            ...result.errors,
+            sipDomain: { type: "conflict", message: i18n.t("onboarding:validation.domainTaken", { owner }) },
+        }
         return { values: {}, errors }
     }
     const form = useForm<OnboardingForm>({
@@ -130,9 +128,7 @@ export function OnboardingWizard() {
         const number = didNumberSchema.parse(getValues("newNumber"))
         const existing = await findDidByNumber(number).catch(() => null)
         if (!existing) return false
-        const message = existing.tenantId
-            ? "Este número já está em uso por outra empresa"
-            : 'Este número já está no estoque: escolha "Número do estoque"'
+        const message = existing.tenantId ? t("validation.numberInUse") : t("validation.numberInStock")
         form.setError("newNumber", { type: "conflict", message }, { shouldFocus: true })
         return true
     }
@@ -162,12 +158,9 @@ export function OnboardingWizard() {
                 className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-xs"
             >
                 <ArrowLeftIcon className="size-3.5" />
-                Tenants
+                {t("wizard.back")}
             </Link>
-            <PageHeader
-                title="Nova empresa"
-                description="Cadastro guiado: empresa, ramal e número em um fluxo só. Revise tudo antes de criar."
-            />
+            <PageHeader title={t("wizard.title")} description={t("wizard.description")} />
             <form
                 onSubmit={handleSubmit(onboarding.create, (errors) => {
                     // erro de um passo anterior: volta para ele em vez de falhar em silêncio na revisão
@@ -180,6 +173,11 @@ export function OnboardingWizard() {
                 onKeyDown={(event) => {
                     if (event.key !== "Enter" || reviewing || !(event.target instanceof HTMLInputElement)) return
                     event.preventDefault()
+                    // no usuário do ramal o Enter leva ao DDD, que vem logo ao lado
+                    if (event.target.name === "username") {
+                        document.getElementById("areaCode")?.focus()
+                        return
+                    }
                     void next()
                 }}
                 noValidate
@@ -190,10 +188,10 @@ export function OnboardingWizard() {
                     <section className="bg-card/40 flex flex-col gap-5 rounded-2xl border p-5 sm:p-6">
                         <header>
                             <p className="text-muted-foreground text-xs tabular-nums">
-                                Passo {step + 1} de {steps.length}
+                                {t("wizard.stepOf", { step: step + 1, total: steps.length })}
                             </p>
-                            <h2 className="text-base font-medium tracking-tight">{current.title}</h2>
-                            <p className="text-muted-foreground mt-0.5 text-[13px]">{current.hint}</p>
+                            <h2 className="text-base font-medium tracking-tight">{t(`steps.${current}.title`)}</h2>
+                            <p className="text-muted-foreground mt-0.5 text-[13px]">{t(`steps.${current}.hint`)}</p>
                         </header>
 
                         <AnimatePresence mode="wait" initial={false} custom={direction.current}>
@@ -220,39 +218,43 @@ export function OnboardingWizard() {
                                             <FormTextField
                                                 control={control}
                                                 name="name"
-                                                label="Nome da empresa"
-                                                placeholder="Ex: Empresa X"
+                                                label={t("wizard.companyName")}
+                                                placeholder={t("wizard.companyNamePlaceholder")}
                                             />
                                             <FormTextField
                                                 control={control}
                                                 name="sipDomain"
-                                                label="Domínio SIP"
-                                                placeholder="empresax.sip.exemplo.com.br"
-                                                description="Os ramais registram neste domínio. Sugerido a partir do nome."
+                                                label={t("wizard.sipDomain")}
+                                                placeholder={t("wizard.sipDomainPlaceholder")}
+                                                description={t("wizard.sipDomainDescription")}
                                             />
                                             <div className="grid grid-cols-2 gap-3">
                                                 <FormTextField
                                                     control={control}
                                                     name="maxInbound"
-                                                    label="Canais de entrada"
+                                                    label={t("wizard.maxInbound")}
                                                     inputMode="numeric"
                                                 />
                                                 <FormTextField
                                                     control={control}
                                                     name="maxOutbound"
-                                                    label="Canais de saída"
+                                                    label={t("wizard.maxOutbound")}
                                                     inputMode="numeric"
                                                 />
                                             </div>
                                             <FormSelectField
                                                 control={control}
                                                 name="routePlanId"
-                                                label="Plano de rotas"
+                                                label={t("wizard.routePlan")}
                                                 options={plans.ids}
                                                 labels={plans.labels}
-                                                placeholder={plans.loading ? "Carregando..." : "Escolha o plano"}
+                                                placeholder={
+                                                    plans.loading
+                                                        ? t("wizard.loading")
+                                                        : t("wizard.routePlanPlaceholder")
+                                                }
                                                 disabled={plans.loading}
-                                                description="Define por onde as chamadas de saída da empresa saem."
+                                                description={t("wizard.routePlanDescription")}
                                             />
                                         </>
                                     ) : null}
@@ -263,13 +265,13 @@ export function OnboardingWizard() {
                                                 <FormTextField
                                                     control={control}
                                                     name="username"
-                                                    label="Usuário do ramal"
-                                                    description="O que o telefone usa para registrar."
+                                                    label={t("wizard.username")}
+                                                    description={t("wizard.usernameDescription")}
                                                 />
                                                 <FormTextField
                                                     control={control}
                                                     name="areaCode"
-                                                    label="DDD"
+                                                    label={t("wizard.areaCode")}
                                                     placeholder="11"
                                                     inputMode="numeric"
                                                 />
@@ -277,8 +279,8 @@ export function OnboardingWizard() {
                                             <FormSwitchField
                                                 control={control}
                                                 name="allowExternalCallerId"
-                                                label="Permitir caller ID externo (BINA aberta)"
-                                                description="A empresa manda o número que quiser como origem, por exemplo o do cliente final."
+                                                label={t("wizard.allowExternalCallerId")}
+                                                description={t("wizard.allowExternalCallerIdDescription")}
                                             />
                                         </>
                                     ) : null}
@@ -288,26 +290,24 @@ export function OnboardingWizard() {
                                             <FormSelectField
                                                 control={control}
                                                 name="didMode"
-                                                label="De onde vem o número"
+                                                label={t("wizard.didSource")}
                                                 options={didModes}
-                                                labels={didModeLabels}
+                                                labels={didModeLabels()}
                                             />
                                             {didMode === "stock" ? (
                                                 <FormComboboxField
                                                     control={control}
                                                     name="stockDidId"
-                                                    label="Número em estoque"
-                                                    searchPlaceholder="Buscar número..."
-                                                    emptyText="Nenhum número encontrado."
+                                                    label={t("wizard.stockDid")}
+                                                    searchPlaceholder={t("wizard.searchNumber")}
+                                                    emptyText={t("wizard.noNumberFound")}
                                                     options={stock.ids}
                                                     labels={stock.labels}
-                                                    placeholder={stock.loading ? "Carregando..." : "Escolha o número"}
-                                                    disabled={stock.loading || stockEmpty}
-                                                    description={
-                                                        stockEmpty
-                                                            ? "Não há números em estoque. Cadastre um novo ou faça depois."
-                                                            : undefined
+                                                    placeholder={
+                                                        stock.loading ? t("wizard.loading") : t("wizard.chooseNumber")
                                                     }
+                                                    disabled={stock.loading || stockEmpty}
+                                                    description={stockEmpty ? t("wizard.stockEmpty") : undefined}
                                                 />
                                             ) : null}
                                             {didMode === "new" ? (
@@ -315,7 +315,7 @@ export function OnboardingWizard() {
                                                     <FormTextField
                                                         control={control}
                                                         name="newNumber"
-                                                        label="Número (E.164)"
+                                                        label={t("wizard.newNumber")}
                                                         placeholder="5511912345678"
                                                         inputMode="numeric"
                                                         digitsOnly
@@ -323,9 +323,9 @@ export function OnboardingWizard() {
                                                     <FormTextareaField
                                                         control={control}
                                                         name="didNote"
-                                                        label="Observação (opcional)"
-                                                        placeholder="Ex: operadora, contrato, quem pediu"
-                                                        description="Só a equipe vê. Fica salva no número."
+                                                        label={t("wizard.didNote")}
+                                                        placeholder={t("wizard.didNotePlaceholder")}
+                                                        description={t("wizard.didNoteDescription")}
                                                     />
                                                 </>
                                             ) : null}
@@ -333,8 +333,8 @@ export function OnboardingWizard() {
                                                 <FormSwitchField
                                                     control={control}
                                                     name="useAsCallerId"
-                                                    label="Usar como caller ID do ramal"
-                                                    description="As chamadas de saída do ramal saem com este número."
+                                                    label={t("wizard.useAsCallerId")}
+                                                    description={t("wizard.useAsCallerIdDescription")}
                                                 />
                                             ) : null}
                                         </>
@@ -347,9 +347,11 @@ export function OnboardingWizard() {
                                                 name={values.name}
                                                 domain={values.sipDomain}
                                                 chips={[
-                                                    `${values.maxInbound} canais de entrada`,
-                                                    `${values.maxOutbound} de saída`,
-                                                    `Plano ${plans.labels[values.routePlanId] ?? "-"}`,
+                                                    t("review.chipInbound", { value: values.maxInbound }),
+                                                    t("review.chipOutbound", { value: values.maxOutbound }),
+                                                    t("review.chipPlan", {
+                                                        plan: plans.labels[values.routePlanId] ?? "-",
+                                                    }),
                                                 ]}
                                                 onEdit={() => go(0)}
                                             />
@@ -357,19 +359,26 @@ export function OnboardingWizard() {
                                                 index={1}
                                                 reduce={Boolean(reduce)}
                                                 icon={PhoneCallIcon}
-                                                title="Ramal"
+                                                title={t("review.account")}
                                                 headline={values.username}
-                                                detail={`DDD ${values.areaCode}, ${values.allowExternalCallerId ? "caller ID externo permitido" : "sem caller ID externo"}, senha gerada ao criar`}
+                                                detail={t("review.accountDetail", {
+                                                    areaCode: values.areaCode,
+                                                    callerId: t(
+                                                        values.allowExternalCallerId
+                                                            ? "review.externalAllowed"
+                                                            : "review.externalDenied",
+                                                    ),
+                                                })}
                                                 onEdit={() => go(1)}
                                             />
                                             <ReviewCard
                                                 index={2}
                                                 reduce={Boolean(reduce)}
                                                 icon={PhoneIncomingIcon}
-                                                title="Número"
+                                                title={t("review.number")}
                                                 headline={
                                                     values.didMode === "skip"
-                                                        ? "Fica para depois"
+                                                        ? t("review.later")
                                                         : values.didMode === "stock"
                                                           ? (stock.labels[values.stockDidId] ?? "-")
                                                           : values.newNumber.replace(/^\+/, "")
@@ -377,8 +386,13 @@ export function OnboardingWizard() {
                                                 mono={values.didMode !== "skip"}
                                                 detail={
                                                     values.didMode === "skip"
-                                                        ? "Atribua um número depois, na página da empresa"
-                                                        : `Toca no ramal ${values.username}${values.useAsCallerId ? " e vira o caller ID dele" : ""}`
+                                                        ? t("review.laterDetail")
+                                                        : t(
+                                                              values.useAsCallerId
+                                                                  ? "review.numberDetailCallerId"
+                                                                  : "review.numberDetail",
+                                                              { username: values.username },
+                                                          )
                                                 }
                                                 onEdit={() => go(2)}
                                             />
@@ -405,18 +419,18 @@ export function OnboardingWizard() {
                                 onClick={() => go(step - 1)}
                                 disabled={step === 0 || onboarding.running || onboarding.started}
                             >
-                                Voltar
+                                {t("wizard.previous")}
                             </Button>
                             {!reviewing ? (
                                 <Button key="next" type="button" onClick={next} disabled={checking}>
-                                    {checking ? "Verificando..." : "Continuar"}
+                                    {checking ? t("wizard.checking") : t("wizard.next")}
                                     {checking ? <Loader2Icon className="animate-spin" /> : <ArrowRightIcon />}
                                 </Button>
                             ) : (
                                 // key própria: sem ela o React reaproveita o botão "Continuar" e o clique que o trouxe já envia o formulário
                                 <Button key="submit" type="submit" disabled={onboarding.running}>
                                     {onboarding.running ? <Loader2Icon className="animate-spin" /> : null}
-                                    {onboarding.error ? "Tentar de novo" : "Criar empresa"}
+                                    {onboarding.error ? t("wizard.retry") : t("wizard.create")}
                                 </Button>
                             )}
                         </div>
@@ -431,13 +445,14 @@ export function OnboardingWizard() {
 
 // Passos em pílulas: o destaque do passo atual desliza entre os passos; os já feitos voltam ao clicar.
 function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: (to: number) => void }) {
+    const { t } = useTranslation("onboarding")
     return (
-        <ol aria-label="Passos" className="bg-muted/40 flex gap-1 rounded-full border p-1">
+        <ol aria-label={t("wizard.stepsLabel")} className="bg-muted/40 flex gap-1 rounded-full border p-1">
             {steps.map((item, index) => {
                 const current = index === step
                 const done = index < step
                 return (
-                    <li key={item.label} className={cn("min-w-0", current ? "flex-[2.2] sm:flex-1" : "flex-1")}>
+                    <li key={item} className={cn("min-w-0", current ? "flex-[2.2] sm:flex-1" : "flex-1")}>
                         <button
                             type="button"
                             disabled={!done}
@@ -463,14 +478,14 @@ function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: 
                                 className={cn(
                                     "relative flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] tabular-nums transition-colors",
                                     current && "bg-primary-foreground text-primary font-semibold",
-                                    done && "bg-primary/30 text-emerald-700 dark:text-emerald-300",
+                                    done && "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
                                     index > step && "border",
                                 )}
                             >
                                 {done ? <CheckIcon className="size-2.5" /> : index + 1}
                             </span>
                             <span className={cn("relative truncate", !current && "hidden sm:inline")}>
-                                {item.label}
+                                {t(`steps.${item}.label`)}
                             </span>
                         </button>
                     </li>
@@ -482,7 +497,8 @@ function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: 
 
 // Como a empresa vai ficar, atualizado a cada tecla: ajuda a conferir o domínio, o ramal e o número antes de revisar.
 function Preview({ values, stockLabel }: { values: OnboardingForm; stockLabel: string | undefined }) {
-    const domain = values.sipDomain || "dominio.da.empresa"
+    const { t } = useTranslation("onboarding")
+    const domain = values.sipDomain || t("preview.domainFallback")
     const number =
         values.didMode === "skip"
             ? null
@@ -492,12 +508,12 @@ function Preview({ values, stockLabel }: { values: OnboardingForm; stockLabel: s
     return (
         <aside className="hidden lg:block">
             <div className="sticky top-4 flex flex-col gap-4 rounded-2xl border border-dashed p-5">
-                <p className="text-muted-foreground text-xs">Como vai ficar</p>
+                <p className="text-muted-foreground text-xs">{t("preview.title")}</p>
                 <div className="flex items-start gap-3">
                     <BuildingIcon className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                     <div className="min-w-0">
                         <p className={cn("truncate text-sm font-medium", !values.name && "text-muted-foreground")}>
-                            {values.name || "Nome da empresa"}
+                            {values.name || t("preview.nameFallback")}
                         </p>
                         <p className="text-muted-foreground font-mono text-xs break-all">{domain}</p>
                     </div>
@@ -506,10 +522,10 @@ function Preview({ values, stockLabel }: { values: OnboardingForm; stockLabel: s
                     <PhoneCallIcon className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                     <div className="min-w-0">
                         <p className="font-mono text-xs break-all">
-                            {values.username || "ramal"}@{domain}
+                            {values.username || t("preview.accountFallback")}@{domain}
                         </p>
                         <p className="text-muted-foreground text-xs">
-                            {values.allowExternalCallerId ? "BINA aberta" : "Caller ID do próprio número"}
+                            {values.allowExternalCallerId ? t("preview.openCallerId") : t("preview.ownCallerId")}
                         </p>
                     </div>
                 </div>
@@ -517,15 +533,17 @@ function Preview({ values, stockLabel }: { values: OnboardingForm; stockLabel: s
                     <PhoneIncomingIcon className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                     <div className="min-w-0">
                         <p className={cn("font-mono text-xs", !number && "text-muted-foreground")}>
-                            {number ?? "sem número ainda"}
+                            {number ?? t("preview.noNumber")}
                         </p>
                         {number ? (
-                            <p className="text-muted-foreground text-xs">toca no ramal {values.username}</p>
+                            <p className="text-muted-foreground text-xs">
+                                {t("preview.ringsOn", { username: values.username })}
+                            </p>
                         ) : null}
                     </div>
                 </div>
                 <p className="text-muted-foreground border-t pt-3 text-xs tabular-nums">
-                    {values.maxInbound || 0} canais de entrada, {values.maxOutbound || 0} de saída
+                    {t("preview.channels", { inbound: values.maxInbound || 0, outbound: values.maxOutbound || 0 })}
                 </p>
             </div>
         </aside>
@@ -536,10 +554,16 @@ const editButtonClass =
     "text-muted-foreground hover:text-foreground bg-muted/60 hover:bg-muted inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors"
 
 function EditButton({ onClick, label }: { onClick: () => void; label: string }) {
+    const { t } = useTranslation("onboarding")
     return (
-        <button type="button" onClick={onClick} aria-label={`Editar ${label}`} className={editButtonClass}>
+        <button
+            type="button"
+            onClick={onClick}
+            aria-label={t("review.editAria", { label })}
+            className={editButtonClass}
+        >
             <PencilIcon className="size-3" />
-            Editar
+            {t("review.edit")}
         </button>
     )
 }
@@ -558,6 +582,7 @@ function CompanyHeader({
     onEdit: () => void
     reduce: boolean
 }) {
+    const { t } = useTranslation("onboarding")
     return (
         <motion.section
             initial={reduce ? false : { opacity: 0, y: 8 }}
@@ -582,7 +607,7 @@ function CompanyHeader({
                     ))}
                 </div>
             </div>
-            <EditButton onClick={onEdit} label="empresa" />
+            <EditButton onClick={onEdit} label={t("review.company")} />
         </motion.section>
     )
 }
@@ -615,7 +640,7 @@ function ReviewCard({
         >
             <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 text-sm font-medium">
-                    <span className="bg-primary/20 grid size-7 place-items-center rounded-lg text-emerald-600 dark:text-emerald-400">
+                    <span className="grid size-7 place-items-center rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                         <Icon className="size-3.5" />
                     </span>
                     {title}
@@ -629,9 +654,7 @@ function ReviewCard({
 }
 
 function ProgressList({ done, reduce }: { done: string[]; reduce: boolean }) {
-    const keys = (Object.keys(onboardingStepLabels) as (keyof typeof onboardingStepLabels)[]).filter((key) =>
-        done.includes(key),
-    )
+    const keys = onboardingSteps.filter((key) => done.includes(key))
     return (
         <ul className="mx-auto flex w-fit flex-col gap-1.5 text-left text-sm">
             {keys.map((key, index) => (
@@ -643,7 +666,7 @@ function ProgressList({ done, reduce }: { done: string[]; reduce: boolean }) {
                     className="flex items-center gap-2"
                 >
                     <CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
-                    {onboardingStepLabels[key]}
+                    {onboardingStepLabel(key)}
                 </motion.li>
             ))}
         </ul>

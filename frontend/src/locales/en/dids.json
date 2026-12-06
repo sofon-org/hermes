@@ -1,0 +1,110 @@
+{
+    "page": {
+        "title": "DIDs",
+        "description": "Inbound numbers and where each one goes.",
+        "portalDescription": "Your company's inbound numbers.",
+        "new": "New DID"
+    },
+    "destinationType": {
+        "sip_account": "SIP account",
+        "ip": "PBX IP"
+    },
+    "stockFilter": {
+        "all": "All DIDs",
+        "stock": "In stock",
+        "assigned": "Assigned"
+    },
+    "validation": {
+        "invalidNumber": "Invalid E.164 number (e.g. 5511912345678)",
+        "onlyDigits": "Digits only",
+        "portRange": "Port from 1 to 65535",
+        "chooseAccount": "Choose the SIP account",
+        "enterIp": "Enter the IP",
+        "invalidIp": "Invalid IP",
+        "chooseTenant": "Choose the tenant"
+    },
+    "toast": {
+        "creating": "Creating DID...",
+        "created": "DID created",
+        "createError": "Failed to create DID",
+        "saving": "Saving DID...",
+        "updated": "DID updated",
+        "updateError": "Failed to update DID",
+        "assigning": "Assigning DID...",
+        "assigned": "DID assigned",
+        "assignError": "Failed to assign DID",
+        "releasing": "Returning to stock...",
+        "released": "DID returned to stock",
+        "releaseError": "Failed to return the DID",
+        "deleting": "Deleting DID...",
+        "deleted": "DID deleted",
+        "deleteError": "Failed to delete DID",
+        "releasingMany": "Returning numbers to stock...",
+        "releasedOne": "Number returned to stock",
+        "releasedMany": "Numbers returned to stock",
+        "releaseManyError": "Failed to return the numbers"
+    },
+    "form": {
+        "create": {
+            "title": "New DID",
+            "description": "E.164 number. Without a tenant, the number stays in stock (free, no destination)."
+        },
+        "edit": {
+            "title": "Edit DID destination",
+            "description": "Only the destination changes. For another tenant, return the DID to stock and assign it again."
+        },
+        "assign": {
+            "title": "Assign DID to a tenant",
+            "description": "Choose the tenant and where calls go."
+        },
+        "number": "Number",
+        "numberHint": "E.164 without the +, with the country code 55.",
+        "tenant": "Tenant",
+        "stockOption": "In stock (no tenant)",
+        "tenantPlaceholder": "Choose the tenant",
+        "destination": "Destination",
+        "sipAccount": "SIP account",
+        "searchAccount": "Search SIP account...",
+        "noAccountFound": "No account found.",
+        "chooseTenantFirst": "Choose the tenant first",
+        "loading": "Loading...",
+        "chooseAccount": "Choose the account",
+        "noAccounts": "This tenant has no SIP accounts yet.",
+        "pbxIp": "PBX IP",
+        "port": "Port",
+        "internalNote": "Internal note",
+        "internalNoteHint": "Only the provider team sees this. The customer company does not.",
+        "internalNotePlaceholder": "E.g. negotiated contract, contact person...",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "save": "Save"
+    },
+    "filters": {
+        "searchNumber": "Search by number",
+        "byTenant": "Filter by tenant",
+        "allTenants": "All tenants",
+        "searchTenant": "Search tenant...",
+        "byStock": "Filter by stock"
+    },
+    "table": {
+        "emptyTitle": "No DIDs found",
+        "emptyHint": "Add the first number.",
+        "number": "Number",
+        "tenant": "Tenant",
+        "destinationType": "Destination type",
+        "destination": "Destination",
+        "inStock": "In stock",
+        "release": "Return to stock",
+        "assign": "Assign to a tenant"
+    },
+    "releaseDialog": {
+        "title": "Return to stock",
+        "description": "Return {{number}} to stock? It stops belonging to the tenant, calls to it get \"number does not exist\", and accounts that used it as their default CallerID are left without one.",
+        "theNumber": "the number",
+        "confirm": "Return to stock"
+    },
+    "deleteDialog": {
+        "title": "Delete DID",
+        "description": "Delete the number {{number}}? It is removed from the registry and calls to it stop arriving."
+    }
+}

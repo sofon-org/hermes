@@ -1,0 +1,170 @@
+{
+    "http": {
+        "rate_limited": "Muitas requisições, tente novamente em {{seconds}} segundos",
+        "bad_request": "Requisição inválida",
+        "not_found": "Não encontrado"
+    },
+    "server": {
+        "internal": "Erro interno do servidor",
+        "write_no_row": "A gravação não devolveu a linha esperada",
+        "queue_not_configured": "Fila de mensagens não configurada (RABBITMQ_URL)"
+    },
+    "validation": {
+        "failed": "Erro de validação",
+        "update_empty": "Informe ao menos um campo para atualizar",
+        "trunk_duplicate": "Tronco repetido no grupo",
+        "time_zone_invalid": "Fuso horário inválido",
+        "e164_invalid": "Número E.164 inválido (ex: 5511912345678)",
+        "sip_user_invalid": "Usuário SIP inválido (2 a 64: letras, dígitos, ponto, hífen, sublinhado)",
+        "sip_domain_invalid": "Domínio SIP inválido",
+        "range_order": "\"from\" precisa ser antes de \"to\"",
+        "range_max_days": "Período máximo de {{days}} dias",
+        "prefix_length": "Prefixo deve ter de 1 a {{max}} dígitos",
+        "money_negative": "O valor não pode ser negativo",
+        "money_too_high": "O valor é alto demais",
+        "money_decimals": "O valor aceita até 6 casas decimais",
+        "prefix_search_digits": "Busca por prefixo aceita só dígitos",
+        "area_code_invalid": "DDD inválido",
+        "rate_cost_invalid": "Custo inválido",
+        "rate_increment_invalid": "Incremento inválido",
+        "rate_min_invalid": "Mínimo inválido",
+        "rate_fee_invalid": "Taxa inválida",
+        "duplicate_prefix": "Prefixo repetido no arquivo (vale a primeira linha)",
+        "row_invalid": "Linha inválida",
+        "password_min": "A senha precisa ter pelo menos {{minimum}} caracteres",
+        "host_invalid": "Host inválido (IP ou hostname)",
+        "tech_prefix_digits": "Prefixo técnico deve ter só dígitos",
+        "register_credentials": "Tronco por REGISTER exige usuário, realm e senha",
+        "prefix_digits": "Prefixo deve ter só dígitos (E.164 sem +)",
+        "did_destination": "Destino sip_account exige destinationSipAccountId; destino ip exige destinationAddress",
+        "did_stock": "DID em estoque (sem tenant) não tem destino",
+        "did_assigned": "DID de um tenant exige o destino (destinationType)"
+    },
+    "auth": {
+        "unauthenticated": "Não autenticado",
+        "forbidden": "Sem permissão",
+        "invalid_credentials": "E-mail ou senha inválidos",
+        "invalid_session": "Sessão inválida ou expirada",
+        "account_blocked": "Usuário ou tenant bloqueado",
+        "internal_note_forbidden": "Sem permissão para definir a observação interna"
+    },
+    "bootstrap": {
+        "unavailable": "Recurso indisponível",
+        "token_not_set": "Defina BOOTSTRAP_TOKEN no servidor para o primeiro acesso",
+        "token_invalid": "Token de primeiro acesso inválido",
+        "conflict": "Já existe um usuário com esse e-mail ou um plano com esse nome"
+    },
+    "tenant": {
+        "not_found": "Tenant não encontrado",
+        "conflict": "Já existe um tenant com esse domínio SIP ou contrato IXC",
+        "sip_domain_locked": "Domínio SIP não muda com contas criadas (as senhas dependem dele)",
+        "has_dids": "Tenant ainda tem DIDs: devolva os números antes de apagar"
+    },
+    "user": {
+        "not_found": "Usuário não encontrado",
+        "email_conflict": "Já existe um usuário com esse e-mail",
+        "self_update_forbidden": "Não é permitido alterar a própria conta por esta rota",
+        "super_admin_no_tenant": "super_admin não pertence a um tenant",
+        "tenant_required": "Informe o tenant do usuário",
+        "assignments_user_only": "Só o papel user tem DIDs e contas SIP atribuídos",
+        "super_admin_role_fixed": "Papel de super_admin não muda"
+    },
+    "trunk": {
+        "not_found": "Tronco não encontrado",
+        "name_conflict": "Já existe um tronco com esse nome",
+        "register_needs_credentials": "Tronco por REGISTER exige usuário e realm",
+        "register_needs_password": "Informe a senha do REGISTER",
+        "in_group": "Tronco está em grupo de tronco: tire do grupo ou inative em vez de apagar"
+    },
+    "trunk_group": {
+        "not_found": "Grupo de tronco não encontrado",
+        "name_conflict": "Já existe um grupo de tronco com esse nome",
+        "in_use": "Grupo usado por rota: troque a rota antes de apagar"
+    },
+    "route_plan": {
+        "not_found": "Plano de rotas não encontrado",
+        "name_conflict": "Já existe um plano de rotas com esse nome",
+        "in_use": "Plano em uso por tenant ou conta SIP"
+    },
+    "route": {
+        "not_found": "Rota não encontrada",
+        "conflict": "Já existe uma rota com esse prefixo e prioridade no plano"
+    },
+    "trunk_rate": {
+        "not_found": "Tarifa não encontrada",
+        "prefix_conflict": "Esse tronco já tem tarifa para esse prefixo",
+        "no_valid_rows": "Nenhuma linha válida no arquivo: nada foi alterado"
+    },
+    "blocked_destination": {
+        "conflict": "Prefixo já bloqueado",
+        "not_found": "Destino bloqueado não encontrado"
+    },
+    "did": {
+        "not_found": "DID não encontrado",
+        "conflict": "DID já cadastrado",
+        "in_use": "DID em uso",
+        "destination_account_not_found": "Conta SIP de destino não encontrada neste tenant",
+        "in_tenant": "DID já está num tenant: devolva ao estoque antes de atribuir a outro",
+        "stock_no_destination": "DID em estoque não tem destino: atribua a um tenant"
+    },
+    "sip_account": {
+        "not_found": "Conta SIP não encontrada",
+        "conflict": "Usuário SIP já existe neste tenant ou IP já usado por outra conta",
+        "forbidden_overrides": "Sem permissão para definir plano de rotas ou CallerID externo",
+        "channels_over_tenant": "Sublimite de canais maior que o limite do tenant",
+        "default_did_not_found": "DID padrão não encontrado neste tenant",
+        "password_reset_required": "Use o reset de senha para passar a conta para digest",
+        "ip_required": "Autenticação por IP exige ao menos um endereço",
+        "is_did_destination": "Conta é destino de DID: troque o destino antes de apagar",
+        "did_not_in_tenant": "DID não encontrado neste tenant",
+        "account_not_in_tenant": "Conta SIP não encontrada neste tenant"
+    },
+    "ixc": {
+        "not_configured": "Integração IXC não configurada (IXC_BASE_URL e IXC_TOKEN)",
+        "sync_running": "Sincronização já em andamento, tente de novo em instantes"
+    },
+    "kamailio": {
+        "unavailable": "Kamailio indisponível",
+        "rpc_rejected": "Kamailio recusou o RPC ({{status}})",
+        "rpc_error": "Kamailio: {{detail}}"
+    },
+    "system": {
+        "backup_password_required": "Informe a senha do backup (header x-backup-password, mínimo {{min}} caracteres)",
+        "bad_file": "Arquivo de backup inválido, corrompido ou senha incorreta",
+        "busy": "Já existe um export ou import em andamento",
+        "pg_tool_missing": "{{name}} não encontrado no servidor (instale o postgresql-client ou defina PG_BIN_DIR)",
+        "dump_failed": "Falha ao iniciar o pg_dump",
+        "import_needs_empty": "Só é possível importar em sistema vazio: já existem empresas cadastradas",
+        "not_a_backup": "O arquivo não é um backup do Hermes válido",
+        "backup_unreadable": "Não foi possível ler o backup. Veja o log do servidor.",
+        "restore_failed": "A restauração falhou e o banco foi mantido como estava. Veja o log do servidor.",
+        "plan_not_found": "Plano de rotas não encontrado"
+    },
+    "zod": {
+        "invalid_type": "Valor inválido",
+        "too_small_string": "Precisa ter pelo menos {{minimum}} caracteres",
+        "too_small_number": "Precisa ser no mínimo {{minimum}}",
+        "too_small_array": "Precisa ter pelo menos {{minimum}} itens",
+        "too_big_string": "Precisa ter no máximo {{maximum}} caracteres",
+        "too_big_number": "Precisa ser no máximo {{maximum}}",
+        "too_big_array": "Precisa ter no máximo {{maximum}} itens",
+        "invalid_format": "Formato inválido",
+        "invalid_value": "Valor inválido",
+        "custom": "Valor inválido",
+        "not_multiple_of": "Valor inválido",
+        "unrecognized_keys": "Campo inesperado",
+        "invalid_union": "Valor inválido",
+        "invalid_key": "Valor inválido",
+        "invalid_element": "Valor inválido",
+        "invalid": "Valor inválido"
+    },
+    "status": {
+        "401": "Sessão expirada, entre novamente",
+        "403": "Você não tem permissão para isso",
+        "404": "Não encontrado",
+        "409": "Conflito com o estado atual do registro",
+        "429": "Muitas tentativas, aguarde um instante",
+        "502": "Serviço externo indisponível, tente de novo",
+        "offline": "Sem conexão com o servidor"
+    }
+}

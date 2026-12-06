@@ -13,8 +13,8 @@ import type { CreateTrunkGroupInput, ListTrunkGroupsQuery, UpdateTrunkGroupInput
 type GroupRow = typeof trunkGroups.$inferSelect
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
-const NOT_FOUND = 'Grupo de tronco não encontrado'
-const NAME_CONFLICT = 'Já existe um grupo de tronco com esse nome'
+const NOT_FOUND = 'trunk_group.not_found'
+const NAME_CONFLICT = 'trunk_group.name_conflict'
 
 // Membros de vários grupos numa consulta só, já na ordem de tentativa.
 const loadMembers = async (groupIds: string[]) => {
@@ -52,7 +52,7 @@ const requireGroup = async (id: string) => {
 
 const replaceMembers = async (tx: Tx, groupId: string, trunkIds: string[]) => {
     const found = await tx.select({ id: trunks.id }).from(trunks).where(inArray(trunks.id, trunkIds))
-    if (found.length !== trunkIds.length) throw new AppError('Tronco não encontrado', 404)
+    if (found.length !== trunkIds.length) throw new AppError('trunk.not_found', 404)
     await tx.delete(trunkGroupMembers).where(eq(trunkGroupMembers.trunkGroupId, groupId))
     await tx
         .insert(trunkGroupMembers)
@@ -124,7 +124,7 @@ export const deleteTrunkGroup = async (id: string) => {
     try {
         await db.delete(trunkGroups).where(eq(trunkGroups.id, id))
     } catch (error) {
-        if (isReferencedRowError(error)) throw new AppError('Grupo usado por rota: troque a rota antes de apagar', 409)
+        if (isReferencedRowError(error)) throw new AppError('trunk_group.in_use', 409)
         throw error
     }
     await requestReload('drouting')

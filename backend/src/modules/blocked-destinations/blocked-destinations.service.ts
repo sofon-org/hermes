@@ -23,12 +23,12 @@ export const createBlockedDestination = async (input: CreateBlockedDestinationIn
         await requestReload('dialplan')
         return toPublic(row)
     } catch (error) {
-        rethrowUniqueConflict(error, 'Prefixo já bloqueado')
+        rethrowUniqueConflict(error, 'blocked_destination.conflict')
     }
 }
 
 export const deleteBlockedDestination = async (id: string) => {
     const deleted = await db.delete(blockedDestinations).where(eq(blockedDestinations.id, id)).returning()
-    if (deleted.length === 0) throw new AppError('Destino bloqueado não encontrado', 404)
+    if (deleted.length === 0) throw new AppError('blocked_destination.not_found', 404)
     await requestReload('dialplan')
 }

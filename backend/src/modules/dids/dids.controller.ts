@@ -6,31 +6,31 @@ import { createDidSchema, didIdParamsSchema, listDidsQuerySchema, updateDidSchem
 
 export const list = withErrorHandling(async (req, reply) => {
     const result = await DidsService.listDids(requireActor(req), listDidsQuerySchema.parse(req.query))
-    return reply.send({ success: true, message: 'DIDs listados', ...result })
+    return reply.send({ success: true, message: 'DIDs listed', ...result })
 })
 
 export const get = withErrorHandling(async (req, reply) => {
     const { id } = didIdParamsSchema.parse(req.params)
     return reply.send({
         success: true,
-        message: 'DID encontrado',
+        message: 'DID found',
         did: await DidsService.getDid(requireActor(req), id),
     })
 })
 
 export const create = withErrorHandling(async (req, reply) => {
     const did = await DidsService.createDid(createDidSchema.parse(req.body))
-    return reply.code(201).send({ success: true, message: 'DID cadastrado', did })
+    return reply.code(201).send({ success: true, message: 'DID registered', did })
 })
 
 export const update = withErrorHandling(async (req, reply) => {
     const { id } = didIdParamsSchema.parse(req.params)
     const did = await DidsService.updateDid(requireActor(req), id, updateDidSchema.parse(req.body))
-    return reply.send({ success: true, message: 'DID atualizado', did })
+    return reply.send({ success: true, message: 'DID updated', did })
 })
 
 export const remove = withErrorHandling(async (req, reply) => {
     const { id } = didIdParamsSchema.parse(req.params)
     await DidsService.deleteDid(requireActor(req), id)
-    return reply.send({ success: true, message: 'DID removido' })
+    return reply.send({ success: true, message: 'DID removed' })
 })

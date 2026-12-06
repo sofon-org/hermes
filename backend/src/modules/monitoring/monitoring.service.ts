@@ -14,6 +14,7 @@ import { pageWindow, paginate } from '../../lib/pagination'
 import { CDR_QUEUE } from '../cdrs/cdrs.queue'
 import { callRpc } from '../kamailio/kamailio.rpc'
 import { sendAlert } from './monitoring.alerts'
+import { detailText } from './monitoring.detail'
 import { parseRegistrations, parseTrunkProbes } from './monitoring.parse'
 import { formatSeconds, keyOf, type Observed, planTransitions, type Stored } from './monitoring.plan'
 import { buildUptime, WINDOW_HOURS } from './monitoring.uptime'
@@ -70,7 +71,7 @@ const observe = async (): Promise<Observed[]> => {
             name: trunk.name,
             tenantId: null,
             state: probe.up ? 'up' : 'down',
-            detail: probe.up ? null : `Sem resposta ao OPTIONS em ${trunk.host}:${trunk.port}`,
+            detail: probe.up ? null : 'trunk_no_options',
         })
     }
     for (const account of accounts) {
@@ -149,15 +150,15 @@ const notify = async (events: Awaited<ReturnType<typeof planTransitions>>['event
         if (event.entityType !== 'trunk') continue
         lines.push(
             event.state === 'down'
-                ? `🔴 Tronco ${event.name} caiu${event.detail ? `: ${event.detail}` : ''}`
-                : `🟢 Tronco ${event.name} voltou${event.previousSeconds ? ` (ficou fora ${formatSeconds(event.previousSeconds)})` : ''}`,
+                ? `🔴 Trunk ${event.name} is down${event.detail ? `: ${detailText(event.detail)}` : ''}`
+                : `🟢 Trunk ${event.name} is back${event.previousSeconds ? ` (was down for ${formatSeconds(event.previousSeconds)})` : ''}`,
         )
     }
     const dropped = events.filter((event) => event.entityType === 'extension' && event.state === 'offline')
     if (dropped.length >= env.MONITOR_MASS_DROP_THRESHOLD) {
         const tenantCount = new Set(dropped.map((event) => event.tenantId)).size
         lines.push(
-            `🟠 ${dropped.length} ramais caíram ao mesmo tempo (${tenantCount} empresa(s)). Confira rede e Kamailio.`,
+            `🟠 ${dropped.length} extensions went offline at the same time (${tenantCount} company(ies)). Check network and Kamailio.`,
         )
     }
     for (const line of lines) await sendAlert(line)

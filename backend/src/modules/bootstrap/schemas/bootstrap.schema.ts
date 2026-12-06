@@ -8,10 +8,7 @@ export const MIN_ADMIN_PASSWORD = 12
 export const bootstrapSchema = z.strictObject({
     name: z.string().trim().min(1).max(255),
     email: z.email().trim().toLowerCase().max(255),
-    password: z
-        .string()
-        .min(MIN_ADMIN_PASSWORD, `A senha precisa ter pelo menos ${MIN_ADMIN_PASSWORD} caracteres`)
-        .max(256),
+    password: z.string().min(MIN_ADMIN_PASSWORD, 'validation.password_min').max(256),
     // domínio base dos tenants, ex: voip.seudominio.com.br (cada empresa vira empresa.<base>)
     sipBaseDomain: sipDomainSchema,
     // nome do plano de rotas inicial, criado vazio (as rotas dependem de troncos que ainda não existem)

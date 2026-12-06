@@ -24,8 +24,8 @@ type AccountRow = typeof sipAccounts.$inferSelect
 type TenantRow = typeof tenants.$inferSelect
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
-const NOT_FOUND = 'Conta SIP não encontrada'
-const CONFLICT = 'Usuário SIP já existe neste tenant ou IP já usado por outra conta'
+const NOT_FOUND = 'sip_account.not_found'
+const CONFLICT = 'sip_account.conflict'
 
 const toPublic = (
     row: AccountRow,
@@ -80,28 +80,28 @@ const assertInternalFields = (
 ) => {
     assertCanWriteNote(actor, input)
     if (!isSuperAdmin(actor) && (input.routePlanId || input.allowExternalCallerId))
-        throw new AppError('Sem permissão para definir plano de rotas ou CallerID externo', 403)
+        throw new AppError('sip_account.forbidden_overrides', 403)
 }
 
 type Refs = Pick<UpdateSipAccountInput, 'maxInbound' | 'maxOutbound' | 'callerIdDidId' | 'routePlanId'>
 
 const assertReferences = async (tenant: TenantRow, input: Refs) => {
     if ((input.maxInbound ?? 0) > tenant.maxInbound || (input.maxOutbound ?? 0) > tenant.maxOutbound) {
-        throw new AppError('Sublimite de canais maior que o limite do tenant', 400)
+        throw new AppError('sip_account.channels_over_tenant', 400)
     }
     if (input.callerIdDidId) {
         const [did] = await db
             .select({ id: dids.id })
             .from(dids)
             .where(and(eq(dids.id, input.callerIdDidId), eq(dids.tenantId, tenant.id)))
-        if (!did) throw new AppError('DID padrão não encontrado neste tenant', 404)
+        if (!did) throw new AppError('sip_account.default_did_not_found', 404)
     }
     if (input.routePlanId) {
         const [plan] = await db
             .select({ id: routePlans.id })
             .from(routePlans)
             .where(eq(routePlans.id, input.routePlanId))
-        if (!plan) throw new AppError('Plano de rotas não encontrado', 404)
+        if (!plan) throw new AppError('route_plan.not_found', 404)
     }
 }
 
@@ -192,12 +192,11 @@ export const updateSipAccount = async (actor: Actor, tenantId: string, id: strin
 
     const { addresses, ...fields } = input
     const authType = fields.authType ?? current.authType
-    if (authType === 'digest' && !current.ha1)
-        throw new AppError('Use o reset de senha para passar a conta para digest', 400)
+    if (authType === 'digest' && !current.ha1) throw new AppError('sip_account.password_reset_required', 400)
     const currentAddresses = (await loadAddresses([id])).get(id) ?? []
     const finalAddresses = authType === 'ip' ? (addresses ?? currentAddresses) : []
     if (authType === 'ip' && finalAddresses.length === 0) {
-        throw new AppError('Autenticação por IP exige ao menos um endereço', 400)
+        throw new AppError('sip_account.ip_required', 400)
     }
 
     try {
@@ -236,8 +235,7 @@ export const deleteSipAccount = async (actor: Actor, tenantId: string, id: strin
     try {
         await db.delete(sipAccounts).where(eq(sipAccounts.id, id))
     } catch (error) {
-        if (isReferencedRowError(error))
-            throw new AppError('Conta é destino de DID: troque o destino antes de apagar', 409)
+        if (isReferencedRowError(error)) throw new AppError('sip_account.is_did_destination', 409)
         throw error
     }
     await requestReload('htable', 'permissions')

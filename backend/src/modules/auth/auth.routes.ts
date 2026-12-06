@@ -46,7 +46,7 @@ export async function authRoutes(router: FastifyInstance) {
             config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
             schema: {
                 tags,
-                summary: 'Renova o par de tokens pelo cookie de refresh (rotação, cada refresh vale uma vez)',
+                summary: 'Renews the token pair from the refresh cookie (rotation, each refresh is single use)',
                 response: { 200: AuthUserResponse, 401: errors[401], 429: errors[429] },
             },
         },
@@ -58,7 +58,7 @@ export async function authRoutes(router: FastifyInstance) {
         {
             schema: {
                 tags,
-                summary: 'Encerra a sessão: revoga o access token, invalida o refresh e limpa os cookies',
+                summary: 'Ends the session: revokes the access token, invalidates the refresh and clears the cookies',
                 response: { 200: messageResponse },
             },
         },
@@ -71,7 +71,7 @@ export async function authRoutes(router: FastifyInstance) {
             onRequest: [authenticate],
             schema: {
                 tags,
-                summary: 'Encerra todas as sessões do usuário, em todos os dispositivos',
+                summary: 'Ends all user sessions, on every device',
                 security: [{ cookieAuth: [] }],
                 response: { 200: messageResponse, 401: errors[401] },
             },
@@ -85,7 +85,7 @@ export async function authRoutes(router: FastifyInstance) {
             onRequest: [authenticate],
             schema: {
                 tags,
-                summary: 'Usuário da sessão atual',
+                summary: 'Current session user',
                 security: [{ cookieAuth: [] }],
                 response: { 200: AuthUserResponse, 401: errors[401] },
             },

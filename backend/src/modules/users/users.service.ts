@@ -15,8 +15,8 @@ import type { CreateUserInput, ListUsersQuery, UpdateUserInput } from './schemas
 
 type UserRow = typeof users.$inferSelect
 
-const NOT_FOUND = 'Usuário não encontrado'
-const EMAIL_CONFLICT = 'Já existe um usuário com esse e-mail'
+const NOT_FOUND = 'user.not_found'
+const EMAIL_CONFLICT = 'user.email_conflict'
 
 type Scope = { didIds: string[]; sipAccountIds: string[] }
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
@@ -59,7 +59,7 @@ const assertScopeBelongsToTenant = async (tenantId: string, input: Partial<Scope
             .select({ total: count() })
             .from(dids)
             .where(and(eq(dids.tenantId, tenantId), inArray(dids.id, didIds)))
-        if (found?.total !== didIds.length) throw new AppError('DID não encontrado neste tenant', 404)
+        if (found?.total !== didIds.length) throw new AppError('sip_account.did_not_in_tenant', 404)
     }
     const accountIds = [...new Set(input.sipAccountIds ?? [])]
     if (accountIds.length) {
@@ -67,7 +67,7 @@ const assertScopeBelongsToTenant = async (tenantId: string, input: Partial<Scope
             .select({ total: count() })
             .from(sipAccounts)
             .where(and(eq(sipAccounts.tenantId, tenantId), inArray(sipAccounts.id, accountIds)))
-        if (found?.total !== accountIds.length) throw new AppError('Conta SIP não encontrada neste tenant', 404)
+        if (found?.total !== accountIds.length) throw new AppError('sip_account.account_not_in_tenant', 404)
     }
 }
 
@@ -99,8 +99,8 @@ const requireVisible = async (actor: Actor, id: string) => {
 
 // admin só mexe em `user` do próprio tenant; super_admin em qualquer um.
 const assertCanManage = (actor: Actor, target: Pick<UserRow, 'id' | 'role'>) => {
-    if (target.id === actor.id) throw new AppError('Não é permitido alterar a própria conta por esta rota', 403)
-    if (!isSuperAdmin(actor) && target.role !== 'user') throw new AppError('Sem permissão', 403)
+    if (target.id === actor.id) throw new AppError('user.self_update_forbidden', 403)
+    if (!isSuperAdmin(actor) && target.role !== 'user') throw new AppError('auth.forbidden', 403)
 }
 
 export const listUsers = async (actor: Actor, query: ListUsersQuery) => {
@@ -134,17 +134,16 @@ export const getUser = async (actor: Actor, id: string) => withScope(await requi
 export const createUser = async (actor: Actor, { didIds, sipAccountIds, ...input }: CreateUserInput) => {
     assertCanWriteNote(actor, input)
     if (input.role === 'super_admin') {
-        if (!isSuperAdmin(actor)) throw new AppError('Sem permissão', 403)
-        if (input.tenantId) throw new AppError('super_admin não pertence a um tenant', 400)
+        if (!isSuperAdmin(actor)) throw new AppError('auth.forbidden', 403)
+        if (input.tenantId) throw new AppError('user.super_admin_no_tenant', 400)
     } else {
-        if (!input.tenantId) throw new AppError('Informe o tenant do usuário', 400)
+        if (!input.tenantId) throw new AppError('user.tenant_required', 400)
         assertTenantAccess(actor, input.tenantId)
-        if (!isSuperAdmin(actor) && input.role !== 'user') throw new AppError('Sem permissão', 403)
+        if (!isSuperAdmin(actor) && input.role !== 'user') throw new AppError('auth.forbidden', 403)
         const [tenant] = await db.select({ id: tenants.id }).from(tenants).where(eq(tenants.id, input.tenantId))
-        if (!tenant) throw new AppError('Tenant não encontrado', 404)
+        if (!tenant) throw new AppError('tenant.not_found', 404)
         if (input.role === 'user') await assertScopeBelongsToTenant(input.tenantId, { didIds, sipAccountIds })
-        else if (didIds?.length || sipAccountIds?.length)
-            throw new AppError('Só o papel user tem DIDs e contas SIP atribuídos', 400)
+        else if (didIds?.length || sipAccountIds?.length) throw new AppError('user.assignments_user_only', 400)
     }
 
     const generatedPassword = generatePassword()
@@ -169,11 +168,10 @@ export const updateUser = async (actor: Actor, id: string, { didIds, sipAccountI
     assertCanWriteNote(actor, input)
     const target = await requireVisible(actor, id)
     assertCanManage(actor, target)
-    if (input.role && target.role === 'super_admin') throw new AppError('Papel de super_admin não muda', 400)
-    if (input.role === 'admin' && !isSuperAdmin(actor)) throw new AppError('Sem permissão', 403)
+    if (input.role && target.role === 'super_admin') throw new AppError('user.super_admin_role_fixed', 400)
+    if (input.role === 'admin' && !isSuperAdmin(actor)) throw new AppError('auth.forbidden', 403)
     const hasScope = didIds !== undefined || sipAccountIds !== undefined
-    if (hasScope && (input.role ?? target.role) !== 'user')
-        throw new AppError('Só o papel user tem DIDs e contas SIP atribuídos', 400)
+    if (hasScope && (input.role ?? target.role) !== 'user') throw new AppError('user.assignments_user_only', 400)
     if (hasScope && target.tenantId) await assertScopeBelongsToTenant(target.tenantId, { didIds, sipAccountIds })
     const row = await db.transaction(async (tx) => {
         const [updated] = Object.keys(input).length

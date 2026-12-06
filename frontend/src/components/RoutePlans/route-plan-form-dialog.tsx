@@ -1,6 +1,7 @@
 // Dialog de criar e renomear plano de rota (react-hook-form + zod): só o nome.
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormTextField } from "@/components/form/form-text-field"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,15 +18,14 @@ import type { RoutePlanFormDialogProps } from "./types"
 
 export function RoutePlanFormDialog(props: RoutePlanFormDialogProps) {
     const { open, onOpenChange, plan } = props
+    const { t } = useTranslation("routePlans")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{plan ? "Renomear plano" : "Novo plano de rotas"}</DialogTitle>
+                    <DialogTitle>{plan ? t("dialog.titleRename") : t("dialog.titleNew")}</DialogTitle>
                     <DialogDescription>
-                        {plan
-                            ? "As rotas do plano não mudam."
-                            : "Depois de criar, adicione as rotas no detalhe do plano."}
+                        {plan ? t("dialog.descriptionRename") : t("dialog.descriptionNew")}
                     </DialogDescription>
                 </DialogHeader>
                 <RoutePlanFormBody {...props} />
@@ -36,6 +36,7 @@ export function RoutePlanFormDialog(props: RoutePlanFormDialogProps) {
 
 function RoutePlanFormBody(props: RoutePlanFormDialogProps) {
     const { onOpenChange, plan } = props
+    const { t } = useTranslation("routePlans")
     const {
         control,
         handleSubmit,
@@ -50,14 +51,19 @@ function RoutePlanFormBody(props: RoutePlanFormDialogProps) {
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
             <FieldGroup>
-                <FormTextField control={control} name="name" label="Nome" placeholder="Ex: Padrao" />
+                <FormTextField
+                    control={control}
+                    name="name"
+                    label={t("dialog.name")}
+                    placeholder={t("dialog.namePlaceholder")}
+                />
             </FieldGroup>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                    Cancelar
+                    {t("dialog.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar"}
+                    {isSubmitting ? t("dialog.saving") : t("dialog.save")}
                 </Button>
             </DialogFooter>
         </form>

@@ -6,6 +6,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
 
@@ -13,7 +14,7 @@ export type RoutePlan = ApiGet<"/api/v1/route-plans/">["records"][number]
 
 // Espelha createRoutePlanSchema (e updateRoutePlanSchema, igual) de backend/src/modules/route-plans/schemas/route-plan.schema.ts.
 export const routePlanFormSchema = z.object({
-    name: z.string().trim().min(1, "Informe o nome").max(100, "Máximo de 100 caracteres"),
+    name: z.string().trim().min(1, "routePlans:validation.nameRequired").max(100, "routePlans:validation.max100"),
 })
 export type RoutePlanForm = z.infer<typeof routePlanFormSchema>
 
@@ -66,13 +67,21 @@ export function useRoutePlans() {
 
     const createPlan = async (form: RoutePlanForm) =>
         (await runWithToast(
-            { loading: "Criando plano...", success: "Plano criado", error: "Erro ao criar plano" },
+            {
+                loading: i18n.t("routePlans:toast.creating"),
+                success: i18n.t("routePlans:toast.created"),
+                error: i18n.t("routePlans:toast.createError"),
+            },
             () => createMutation.mutateAsync({ name: form.name }),
         )) !== null
 
     const updatePlan = async (id: string, form: RoutePlanForm) =>
         (await runWithToast(
-            { loading: "Salvando plano...", success: "Plano atualizado", error: "Erro ao atualizar plano" },
+            {
+                loading: i18n.t("routePlans:toast.saving"),
+                success: i18n.t("routePlans:toast.updated"),
+                error: i18n.t("routePlans:toast.updateError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: { name: form.name } }),
             refreshOnNotFound,
         )) !== null
@@ -81,7 +90,11 @@ export function useRoutePlans() {
     const deletePlan = async (id: string) => {
         const ok =
             (await runWithToast(
-                { loading: "Apagando plano...", success: "Plano apagado", error: "Erro ao apagar plano" },
+                {
+                    loading: i18n.t("routePlans:toast.deleting"),
+                    success: i18n.t("routePlans:toast.deleted"),
+                    error: i18n.t("routePlans:toast.deleteError"),
+                },
                 () => deleteMutation.mutateAsync(id),
                 refreshOnNotFound,
             )) !== null

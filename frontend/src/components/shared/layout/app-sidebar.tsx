@@ -2,6 +2,7 @@
 
 import { Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { LogOutIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { BrandMark } from "@/components/shared/layout/brand-mark"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -29,6 +30,7 @@ const initials = (name: string) =>
         .join("")
 
 export function AppSidebar() {
+    const { t } = useTranslation("nav")
     const { user, logout, isSuperAdmin, isTenantAdmin } = useAuth()
     const groups = isSuperAdmin ? navGroups : portalNavGroups(isTenantAdmin)
     const { pathname } = useLocation()
@@ -46,25 +48,25 @@ export function AppSidebar() {
                     <BrandMark />
                     <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
                         <p className="truncate text-[13px] font-semibold">Hermes</p>
-                        <p className="text-muted-foreground truncate text-[11px]">SIP trunking</p>
+                        <p className="text-muted-foreground truncate text-[11px]">{t("sidebar.tagline")}</p>
                     </div>
                 </div>
             </SidebarHeader>
             <SidebarContent>
                 {groups.map((group) => (
                     <SidebarGroup key={group.label}>
-                        <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                        <SidebarGroupLabel>{t(group.label)}</SidebarGroupLabel>
                         <SidebarGroupContent>
                             <SidebarMenu>
                                 {group.items.map((item) => (
                                     <SidebarMenuItem key={item.to}>
                                         <SidebarMenuButton
-                                            tooltip={`${item.label}: ${item.hint}`}
+                                            tooltip={`${t(item.label)}: ${t(item.hint)}`}
                                             isActive={isNavActive(pathname, item.to)}
                                             render={<Link to={item.to} />}
                                         >
                                             <item.icon />
-                                            <span>{item.label}</span>
+                                            <span>{t(item.label)}</span>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 ))}
@@ -85,7 +87,7 @@ export function AppSidebar() {
                     <Button
                         variant="ghost"
                         size="icon"
-                        aria-label="Sair"
+                        aria-label={t("sidebar.logout")}
                         className="hover:bg-destructive/10 hover:text-destructive group-data-[collapsible=icon]:hidden"
                         onClick={handleLogout}
                     >

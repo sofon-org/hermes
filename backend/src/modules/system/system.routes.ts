@@ -20,7 +20,7 @@ export async function systemRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Se o sistema está vazio (pronto para importar) e se há export ou import em andamento',
+                summary: 'Whether the system is empty (ready to import) and whether an export or import is running',
                 security,
                 response: responses({ 200: StatusResponse }, [401, 403]),
             },
@@ -61,7 +61,7 @@ export async function systemRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Configurações globais do servidor (domínio SIP base e plano de rotas padrão)',
+                summary: 'Global server settings (base SIP domain and default route plan)',
                 security,
                 response: responses({ 200: SettingsResponse }, [401, 403]),
             },
@@ -74,7 +74,7 @@ export async function systemRoutes(router: FastifyInstance) {
             onRequest: superAdminOnly,
             schema: {
                 tags,
-                summary: 'Altera o domínio SIP base e o plano de rotas padrão',
+                summary: 'Changes the base SIP domain and the default route plan',
                 security,
                 body: updateSettingsSchema,
                 response: responses({ 200: SettingsResponse }, [400, 401, 403, 404]),

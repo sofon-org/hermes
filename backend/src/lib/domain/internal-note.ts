@@ -18,5 +18,5 @@ export const noteFor = (actor: Pick<Actor, 'role'>, note: string | null) => (isS
 
 export const assertCanWriteNote = (actor: Pick<Actor, 'role'>, input: { internalNote?: string | null }) => {
     if (input.internalNote !== undefined && !isSuperAdmin(actor))
-        throw new AppError('Sem permissão para definir a observação interna', 403)
+        throw new AppError('auth.internal_note_forbidden', 403)
 }

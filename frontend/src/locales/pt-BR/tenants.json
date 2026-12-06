@@ -1,0 +1,108 @@
+{
+    "status": {
+        "all": "Todos os status",
+        "active": "Ativo",
+        "blocked": "Bloqueado"
+    },
+    "blockSource": {
+        "manual": "pelo painel",
+        "ixc": "pelo IXC"
+    },
+    "validation": {
+        "channelsNumber": "Informe um número",
+        "channelsMax": "Máximo de 10000",
+        "nameRequired": "Informe o nome",
+        "nameMax": "Máximo de 255 caracteres",
+        "sipDomainInvalid": "Domínio SIP inválido (ex: empresa.sip.exemplo.com.br)",
+        "routePlanRequired": "Escolha o plano de rotas",
+        "timezoneRequired": "Escolha o fuso horário",
+        "digitsOnly": "Só dígitos",
+        "contractInvalid": "Informe um contrato válido"
+    },
+    "toast": {
+        "creating": "Criando tenant...",
+        "created": "Tenant criado",
+        "createError": "Erro ao criar tenant",
+        "saving": "Salvando tenant...",
+        "updated": "Tenant atualizado",
+        "updateError": "Erro ao atualizar tenant",
+        "statusUpdating": "Atualizando status...",
+        "unblocked": "Tenant desbloqueado",
+        "blocked": "Tenant bloqueado",
+        "statusError": "Erro ao atualizar status",
+        "deleting": "Apagando tenant...",
+        "deleted": "Tenant apagado",
+        "deleteError": "Erro ao apagar tenant"
+    },
+    "list": {
+        "title": "Tenants",
+        "description": "Empresas clientes do provedor. Abra um tenant para gerenciar as contas SIP.",
+        "newCompany": "Nova empresa",
+        "blockTitle": "Bloquear tenant",
+        "blockDescription": "Bloquear {{name}}? Ele deixa de fazer e receber chamadas novas, as em curso continuam e o painel dele perde o acesso. Dá para desbloquear depois.",
+        "blockFallbackName": "o tenant",
+        "blockConfirm": "Bloquear"
+    },
+    "filters": {
+        "searchPlaceholder": "Buscar por nome ou domínio",
+        "statusLabel": "Filtrar por status"
+    },
+    "table": {
+        "emptyTitle": "Nenhum tenant encontrado",
+        "emptyHint": "Cadastre o primeiro tenant.",
+        "name": "Nome",
+        "sipDomain": "Domínio SIP",
+        "channels": "Canais (entrada / saída)",
+        "routePlan": "Plano de rotas",
+        "status": "Status",
+        "sipAccounts": "Contas SIP",
+        "users": "Usuários",
+        "block": "Bloquear",
+        "unblock": "Desbloquear"
+    },
+    "form": {
+        "titleEdit": "Editar tenant",
+        "titleNew": "Novo tenant",
+        "descriptionEdit": "O domínio SIP não muda depois que o tenant tem contas SIP.",
+        "descriptionNew": "Empresa cliente com domínio SIP próprio, limites de canais e plano de rotas.",
+        "name": "Nome",
+        "namePlaceholder": "Ex: Empresa X",
+        "sipDomain": "Domínio SIP",
+        "sipDomainPlaceholder": "empresax.{{base}}",
+        "sipDomainPlaceholderExample": "empresax.sip.exemplo.com.br",
+        "maxInbound": "Canais de entrada",
+        "maxOutbound": "Canais de saída",
+        "routePlan": "Plano de rotas",
+        "loading": "Carregando...",
+        "routePlanPlaceholder": "Escolha o plano",
+        "timezone": "Fuso horário",
+        "timezoneSearch": "Buscar fuso...",
+        "timezoneDescription": "Define o horário das chamadas no portal e nos relatórios da empresa.",
+        "ixcContract": "Contrato IXC",
+        "ixcContractDescription": "Número do contrato no IXC. Opcional.",
+        "internalNote": "Observação interna",
+        "internalNoteDescription": "Só a equipe do provedor vê. A empresa cliente não.",
+        "internalNotePlaceholder": "Ex: contrato negociado, contato do responsável...",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando..."
+    },
+    "delete": {
+        "title": "Apagar tenant",
+        "description": "Apagar {{name}}? As contas SIP e os usuários vão junto.",
+        "fallbackName": "o tenant",
+        "confirmWithDids": "Devolver números e apagar",
+        "confirm": "Apagar",
+        "returnToStock_one": "Este número volta para o estoque",
+        "returnToStock_other": "Estes {{count}} números voltam para o estoque"
+    },
+    "detail": {
+        "back": "Tenants",
+        "notFoundTitle": "Tenant não encontrado",
+        "notFoundDescription": "Ele pode ter sido apagado.",
+        "channels": "Canais: {{inbound}} entrada / {{outbound}} saída",
+        "plan": "Plano: {{plan}}",
+        "ixcContract": "Contrato IXC {{id}}",
+        "edit": "Editar tenant"
+    }
+}

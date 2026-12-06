@@ -1,0 +1,67 @@
+{
+    "page": {
+        "title": "Trunk groups",
+        "description": "Ordered list of trunks: the call tries one at a time, in order.",
+        "new": "New group",
+        "searchPlaceholder": "Search by name"
+    },
+    "ordering": {
+        "manual": "Manual order",
+        "lowest_cost": "Lowest cost",
+        "random": "Random"
+    },
+    "table": {
+        "emptyTitle": "No groups found",
+        "emptyHint": "Create the first trunk group.",
+        "name": "Name",
+        "ordering": "Ordering",
+        "trunks": "Trunks (attempt order)"
+    },
+    "dialog": {
+        "titleEdit": "Edit group",
+        "titleNew": "New trunk group",
+        "description": "The call tries the trunks in order and moves to the next one if one fails.",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving..."
+    },
+    "form": {
+        "name": "Name",
+        "namePlaceholder": "E.g. Landline BR",
+        "ordering": "Ordering",
+        "orderingDescription": "Manual order follows the list below. Lowest cost sorts by the destination rate: trunks without a rate go last, in manual order. Random shuffles the order on every call.",
+        "trunks": "Trunks",
+        "trunksDescription": "From 1 to 20 trunks. In manual order, the first in the list is tried first."
+    },
+    "picker": {
+        "none": "No trunk selected.",
+        "removed": "Removed trunk",
+        "moveUp": "Move {{name}} up",
+        "moveDown": "Move {{name}} down",
+        "remove": "Remove {{name}}",
+        "add": "Add trunk"
+    },
+    "confirm": {
+        "deleteTitle": "Delete group",
+        "deleteDescription": "Delete {{name}}? A group used by any route cannot be deleted.",
+        "deleteFallbackName": "the group"
+    },
+    "toast": {
+        "creating": "Creating group...",
+        "created": "Group created",
+        "createError": "Failed to create group",
+        "saving": "Saving group...",
+        "updated": "Group updated",
+        "updateError": "Failed to update group",
+        "deleting": "Deleting group...",
+        "deleted": "Group deleted",
+        "deleteError": "Failed to delete group"
+    },
+    "validation": {
+        "nameRequired": "Enter the name",
+        "max100": "Maximum of 100 characters",
+        "trunksMin": "Choose at least one trunk",
+        "trunksMax": "Maximum of 20 trunks",
+        "trunksDuplicate": "Duplicate trunk in the group"
+    }
+}

@@ -9,6 +9,7 @@ import { getRequestMetrics } from '../../lib/monitoring/metrics'
 import { runProbe, safeRead } from '../../lib/monitoring/probe'
 import { CDR_QUEUE } from '../cdrs/cdrs.queue'
 import { callRpc } from '../kamailio/kamailio.rpc'
+import type { DetailCode } from './monitoring.detail'
 import { createRateTracker, queryRtpengineStats, readHostNetwork } from './monitoring.infra.net'
 import {
     parseHtable,
@@ -25,23 +26,38 @@ const TIMEOUT_MS = 3000
 export const CDR_QUEUE_WARN = 100
 
 type Status = 'up' | 'degraded' | 'down' | 'disabled'
-type Service = { key: string; name: string; status: Status; latencyMs: number | null; detail: string | null }
+type Service = {
+    key: string
+    name: string
+    status: Status
+    latencyMs: number | null
+    // código de `DETAIL_TEXT` (o painel traduz) e parâmetros da frase
+    detail: DetailCode | null
+    detailParams?: Record<string, number>
+}
 
 const service = (
     key: string,
     name: string,
     status: Status,
     latencyMs: number | null,
-    detail: string | null = null,
+    detail: DetailCode | null = null,
+    detailParams?: Record<string, number>,
 ): Service => ({
     key,
     name,
     status,
     latencyMs,
     detail,
+    ...(detailParams && { detailParams }),
 })
 
-const probed = async (key: string, name: string, fn: () => Promise<unknown>, downDetail: string): Promise<Service> => {
+const probed = async (
+    key: string,
+    name: string,
+    fn: () => Promise<unknown>,
+    downDetail: DetailCode,
+): Promise<Service> => {
     const result = await runProbe(key, fn, TIMEOUT_MS)
     return service(key, name, result.status, result.latencyMs, result.status === 'down' ? downDetail : null)
 }
@@ -77,10 +93,10 @@ const readKamailio = async () => {
 
 export const getInfraHealth = async () => {
     const [postgres, cache, rabbit, kamailio, lastCheck, cdrQueue, raw, media, host] = await Promise.all([
-        probed('postgres', 'PostgreSQL', () => db.execute(sql`select 1`), 'Não responde à consulta'),
-        probed('redis', 'Redis', () => redis.ping(), 'Não responde ao ping'),
+        probed('postgres', 'PostgreSQL', () => db.execute(sql`select 1`), 'postgres_down'),
+        probed('redis', 'Redis', () => redis.ping(), 'redis_down'),
         queueProbe(),
-        probed('kamailio', 'Kamailio', () => callRpc('core.uptime'), 'RPC não responde'),
+        probed('kamailio', 'Kamailio', () => callRpc('core.uptime'), 'kamailio_down'),
         redis.get(HEARTBEAT_KEY).catch(() => null),
         getQueueInfo(CDR_QUEUE),
         readKamailio(),
@@ -101,13 +117,7 @@ export const getInfraHealth = async () => {
 
     const lastCheckAt = lastCheck ? new Date(Number(lastCheck)) : null
     const workerStale = !lastCheckAt || Date.now() - lastCheckAt.getTime() > env.MONITOR_POLL_SECONDS * 4000
-    const worker = service(
-        'worker',
-        'Worker',
-        workerStale ? 'down' : 'up',
-        null,
-        workerStale ? 'Sem checagem recente: CDR, reload e monitoramento param' : null,
-    )
+    const worker = service('worker', 'Worker', workerStale ? 'down' : 'up', null, workerStale ? 'worker_stale' : null)
 
     const stats = parseStats(raw.stats)
     const rcvRequests = stats['core:rcv_requests'] ?? null
@@ -147,11 +157,8 @@ export const getInfraHealth = async () => {
             'RTPengine',
             rtpStatus,
             null,
-            rtpStatus === 'up'
-                ? null
-                : rtpengines.length
-                  ? `${rtpActive} de ${rtpengines.length} instâncias respondem`
-                  : 'Sem instância configurada',
+            rtpStatus === 'up' ? null : rtpengines.length ? 'rtpengine_partial' : 'rtpengine_none',
+            rtpengines.length ? { active: rtpActive, total: rtpengines.length } : undefined,
         ),
         worker,
     ]
@@ -203,7 +210,7 @@ const queueProbe = async (): Promise<Service> => {
     if (!env.RABBITMQ_URL) return service('rabbitmq', 'RabbitMQ', 'disabled', null)
     const start = performance.now()
     const info = await getQueueInfo(CDR_QUEUE)
-    if (!info) return service('rabbitmq', 'RabbitMQ', 'down', null, 'Broker não responde')
+    if (!info) return service('rabbitmq', 'RabbitMQ', 'down', null, 'rabbitmq_down')
     return service('rabbitmq', 'RabbitMQ', 'up', Math.round((performance.now() - start) * 100) / 100)
 }
 

@@ -1,3 +1,4 @@
+import { translateMessage } from "@/lib/api-error"
 import { useMemo } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
@@ -188,8 +189,14 @@ function FieldError({
       return null
     }
 
+    // a mensagem do schema zod do cliente chega como chave "ns:chave": traduz antes de deduplicar
     const uniqueErrors = [
-      ...new Map(errors.map((error) => [error?.message, error])).values(),
+      ...new Map(
+        errors.map((error) => {
+          const message = translateMessage(error?.message)
+          return [message, { message }]
+        })
+      ).values(),
     ]
 
     if (uniqueErrors?.length == 1) {

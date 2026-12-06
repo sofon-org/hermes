@@ -1,6 +1,8 @@
 // Dialog de criar e editar tenant (react-hook-form + zod). O domínio SIP não muda depois que o tenant tem contas (o backend responde 409).
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useMemo } from "react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormComboboxField } from "@/components/form/form-combobox-field"
 import { FormSelectField } from "@/components/form/form-select-field"
 import { FormTextField } from "@/components/form/form-text-field"
@@ -21,21 +23,16 @@ import { type TenantForm, tenantFormSchema, tenantToForm, useRoutePlanOptions } 
 import { timeZoneIds, timeZoneLabels } from "@/lib/time-zone"
 import type { TenantFormDialogProps } from "./types"
 
-// listas de fusos montadas uma vez (a lista do navegador tem uns 400 itens)
-const timeZoneOptions = timeZoneIds()
-const timeZoneNames = timeZoneLabels()
-
 export function TenantFormDialog(props: TenantFormDialogProps) {
     const { open, onOpenChange, tenant } = props
+    const { t } = useTranslation("tenants")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden! sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>{tenant ? "Editar tenant" : "Novo tenant"}</DialogTitle>
+                    <DialogTitle>{tenant ? t("form.titleEdit") : t("form.titleNew")}</DialogTitle>
                     <DialogDescription>
-                        {tenant
-                            ? "O domínio SIP não muda depois que o tenant tem contas SIP."
-                            : "Empresa cliente com domínio SIP próprio, limites de canais e plano de rotas."}
+                        {tenant ? t("form.descriptionEdit") : t("form.descriptionNew")}
                     </DialogDescription>
                 </DialogHeader>
                 <TenantFormBody {...props} />
@@ -47,6 +44,10 @@ export function TenantFormDialog(props: TenantFormDialogProps) {
 // Montado só com o dialog aberto, então cada abertura começa com o formulário limpo.
 function TenantFormBody(props: TenantFormDialogProps) {
     const { onOpenChange, tenant } = props
+    const { t } = useTranslation("tenants")
+    // listas de fusos montadas uma vez por abertura (a lista do navegador tem uns 400 itens); os nomes seguem o idioma
+    const timeZoneOptions = useMemo(() => timeZoneIds(), [])
+    const timeZoneNames = useMemo(() => timeZoneLabels(), [])
     const plans = useRoutePlanOptions()
     const settings = useSystemSettings()
     const {
@@ -71,71 +72,76 @@ function TenantFormBody(props: TenantFormDialogProps) {
         <form onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
             <DialogScrollArea>
                 <FieldGroup className="in-data-[has-overflow-y]:pr-3">
-                    <FormTextField control={control} name="name" label="Nome" placeholder="Ex: Empresa X" />
+                    <FormTextField
+                        control={control}
+                        name="name"
+                        label={t("form.name")}
+                        placeholder={t("form.namePlaceholder")}
+                    />
                     <FormTextField
                         control={control}
                         name="sipDomain"
-                        label="Domínio SIP"
+                        label={t("form.sipDomain")}
                         placeholder={
                             settings.sipBaseDomain
-                                ? `empresax.${settings.sipBaseDomain}`
-                                : "empresax.sip.exemplo.com.br"
+                                ? t("form.sipDomainPlaceholder", { base: settings.sipBaseDomain })
+                                : t("form.sipDomainPlaceholderExample")
                         }
                     />
                     <div className="grid grid-cols-2 gap-3">
                         <FormTextField
                             control={control}
                             name="maxInbound"
-                            label="Canais de entrada"
+                            label={t("form.maxInbound")}
                             inputMode="numeric"
                         />
                         <FormTextField
                             control={control}
                             name="maxOutbound"
-                            label="Canais de saída"
+                            label={t("form.maxOutbound")}
                             inputMode="numeric"
                         />
                     </div>
                     <FormSelectField
                         control={control}
                         name="routePlanId"
-                        label="Plano de rotas"
+                        label={t("form.routePlan")}
                         options={plans.ids}
                         labels={plans.labels}
-                        placeholder={plans.loading ? "Carregando..." : "Escolha o plano"}
+                        placeholder={plans.loading ? t("form.loading") : t("form.routePlanPlaceholder")}
                         disabled={plans.loading}
                     />
                     <FormComboboxField
                         control={control}
                         name="timezone"
-                        label="Fuso horário"
+                        label={t("form.timezone")}
                         options={timeZoneOptions}
                         labels={timeZoneNames}
-                        searchPlaceholder="Buscar fuso..."
-                        description="Define o horário das chamadas no portal e nos relatórios da empresa."
+                        searchPlaceholder={t("form.timezoneSearch")}
+                        description={t("form.timezoneDescription")}
                     />
                     <FormTextField
                         control={control}
                         name="ixcContractId"
-                        label="Contrato IXC"
+                        label={t("form.ixcContract")}
                         inputMode="numeric"
-                        description="Número do contrato no IXC. Opcional."
+                        description={t("form.ixcContractDescription")}
                     />
                     <FormTextareaField
                         control={control}
                         name="internalNote"
-                        label="Observação interna"
-                        description="Só a equipe do provedor vê. A empresa cliente não."
-                        placeholder="Ex: contrato negociado, contato do responsável..."
+                        label={t("form.internalNote")}
+                        description={t("form.internalNoteDescription")}
+                        placeholder={t("form.internalNotePlaceholder")}
                     />
                 </FieldGroup>
             </DialogScrollArea>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                    Cancelar
+                    {t("form.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar"}
+                    {isSubmitting ? t("form.saving") : t("form.save")}
                 </Button>
             </DialogFooter>
         </form>

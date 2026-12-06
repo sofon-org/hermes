@@ -15,7 +15,7 @@ export async function metricsRoutes(router: FastifyInstance) {
             onRequest: tenantAdminOnly,
             schema: {
                 tags,
-                summary: 'Canais ativos agora (entrada e saída do tenant, ou total do sistema)',
+                summary: 'Active channels right now (tenant inbound and outbound, or system total)',
                 security,
                 querystring: channelsQuerySchema,
                 response: responses({ 200: ChannelsResponse }, [400, 401, 404, 502]),
@@ -29,7 +29,7 @@ export async function metricsRoutes(router: FastifyInstance) {
             onRequest: tenantAdminOnly,
             schema: {
                 tags,
-                summary: 'Resumo do período: tentativas, ASR, ACD e minutos, por direção, operadora e código SIP',
+                summary: 'Period summary: attempts, ASR, ACD and minutes, by direction, carrier and SIP code',
                 security,
                 querystring: summaryQuerySchema,
                 response: responses({ 200: SummaryResponse }, [400, 401, 404]),

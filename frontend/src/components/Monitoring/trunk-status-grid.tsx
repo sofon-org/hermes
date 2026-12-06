@@ -3,9 +3,17 @@
 import { Link } from "@tanstack/react-router"
 import { format } from "date-fns"
 import { ArrowRightIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { availabilityTone, formatAvailability, formatSpan, sinceShort, type TrunkStatus } from "@/hooks/use-monitoring"
+import {
+    availabilityTone,
+    formatAvailability,
+    formatSpan,
+    sinceShort,
+    type TrunkStatus,
+    translateDetail,
+} from "@/hooks/use-monitoring"
 import { cn } from "@/lib/utils"
 import { cardDanger } from "./card-styles"
 import type { TrunkStatusGridProps } from "./types"
@@ -39,52 +47,53 @@ function StateDot({ state }: { state: TrunkStatus["state"] }) {
 }
 
 function DownDetails({ trunk }: { trunk: TrunkStatus }) {
+    const { t } = useTranslation("monitoring")
     return (
         <div className="mt-3 grid gap-x-8 gap-y-4 border-t border-red-500/20 pt-3 text-xs md:grid-cols-2">
             <div className="space-y-3">
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
                     <div>
-                        <dt className="text-muted-foreground">Caído desde</dt>
+                        <dt className="text-muted-foreground">{t("trunk.downSince")}</dt>
                         <dd className="mt-0.5 font-medium">
                             {trunk.since ? `${format(new Date(trunk.since), "dd/MM HH:mm")} ` : null}
                             <span className="text-muted-foreground font-normal">({sinceShort(trunk.since)})</span>
                         </dd>
                     </div>
                     <div>
-                        <dt className="text-muted-foreground">Falhas em 24 h</dt>
+                        <dt className="text-muted-foreground">{t("trunk.failures24h")}</dt>
                         <dd className="mt-0.5 font-medium tabular-nums">{trunk.failedCalls24h}</dd>
                     </div>
                     <div className="col-span-2">
-                        <dt className="text-muted-foreground">Motivo</dt>
-                        <dd className="mt-0.5 font-medium">{trunk.detail ?? "Sem resposta ao teste OPTIONS"}</dd>
+                        <dt className="text-muted-foreground">{t("trunk.reason")}</dt>
+                        <dd className="mt-0.5 font-medium">
+                            {trunk.detail ? translateDetail(trunk.detail) : t("trunk.noOptionsReply")}
+                        </dd>
                     </div>
                 </dl>
-                <p className="text-muted-foreground">
-                    As chamadas seguem para o próximo tronco do grupo: o failover por timeout continua valendo.
-                </p>
+                <p className="text-muted-foreground">{t("trunk.failoverNote")}</p>
                 <Link
                     to="/cdrs"
                     search={{ trunk: trunk.id }}
                     className="text-foreground inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline"
                 >
-                    Ver chamadas deste tronco
+                    {t("trunk.viewCalls")}
                     <ArrowRightIcon className="size-3.5" />
                 </Link>
             </div>
             {trunk.recentChanges.length > 0 ? (
                 <div>
-                    <p className="text-muted-foreground mb-1.5">Últimas mudanças</p>
+                    <p className="text-muted-foreground mb-1.5">{t("trunk.recentChanges")}</p>
                     <ul className="space-y-1">
                         {trunk.recentChanges.slice(0, 5).map((change) => (
                             <li key={change.at} className="flex items-center justify-between gap-3">
                                 <span className={change.state === "down" ? "text-red-500" : "text-emerald-500"}>
-                                    {change.state === "down" ? "Caiu" : "Voltou"} às{" "}
+                                    {change.state === "down" ? t("trunk.wentDown") : t("trunk.cameBack")}{" "}
                                     {format(new Date(change.at), "HH:mm")}{" "}
                                     <span className="text-muted-foreground">({sinceShort(change.at)})</span>
                                 </span>
                                 {change.previousSeconds !== null ? (
                                     <span className="text-muted-foreground">
-                                        estava {change.state === "down" ? "no ar" : "caído"}{" "}
+                                        {change.state === "down" ? t("trunk.wasUp") : t("trunk.wasDownState")}{" "}
                                         {formatSpan(change.previousSeconds)}
                                     </span>
                                 ) : null}
@@ -98,6 +107,7 @@ function DownDetails({ trunk }: { trunk: TrunkStatus }) {
 }
 
 export function TrunkStatusGrid({ trunks, loading }: TrunkStatusGridProps) {
+    const { t } = useTranslation("monitoring")
     if (loading) {
         return (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3">
@@ -110,9 +120,9 @@ export function TrunkStatusGrid({ trunks, loading }: TrunkStatusGridProps) {
     if (trunks.length === 0) {
         return (
             <p className="text-muted-foreground rounded-xl border px-4 py-6 text-center text-[13px]">
-                Nenhum tronco ativo.{" "}
+                {t("trunk.empty")}{" "}
                 <Link to="/trunks" className="text-foreground underline">
-                    Cadastre uma operadora
+                    {t("trunk.register")}
                 </Link>
                 .
             </p>
@@ -147,7 +157,7 @@ export function TrunkStatusGrid({ trunks, loading }: TrunkStatusGridProps) {
                                               : "text-muted-foreground",
                                     )}
                                 >
-                                    {down ? "Caído" : trunk.state === "up" ? "No ar" : "Aguardando"}
+                                    {down ? t("trunk.down") : trunk.state === "up" ? t("trunk.up") : t("trunk.waiting")}
                                 </p>
                                 <p className="text-muted-foreground mt-0.5 text-[11px]">{sinceShort(trunk.since)}</p>
                             </div>
@@ -155,11 +165,11 @@ export function TrunkStatusGrid({ trunks, loading }: TrunkStatusGridProps) {
                         <div className="mt-3">
                             <UptimeStrip blocks={trunk.uptime.blocks} />
                             <div className="text-muted-foreground mt-1.5 flex items-center justify-between text-[11px]">
-                                <span>24 h atrás</span>
+                                <span>{t("trunk.hoursAgo")}</span>
                                 <span className={cn("font-medium tabular-nums", toneText[tone])}>
-                                    {formatAvailability(trunk.uptime.percent)} disponível
+                                    {t("trunk.available", { percent: formatAvailability(trunk.uptime.percent) })}
                                 </span>
-                                <span>agora</span>
+                                <span>{t("trunk.now")}</span>
                             </div>
                         </div>
                         {down ? <DownDetails trunk={trunk} /> : null}

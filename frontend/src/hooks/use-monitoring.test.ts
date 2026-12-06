@@ -48,7 +48,7 @@ describe("findTrunksDown", () => {
         } as MonitoringOverview
         const issues = findTrunksDown(overview)
         expect(issues).toHaveLength(1)
-        expect(issues[0]?.title).toBe("T-b fora do ar")
+        expect(issues[0]?.title).toBe("T-b is down")
     })
     test("sem dados não há aviso", () => {
         expect(findTrunksDown(null)).toEqual([])
@@ -64,8 +64,8 @@ describe("isMassDrop", () => {
 })
 
 describe("disponibilidade", () => {
-    test("formata em pt-BR e escolhe o tom", () => {
-        expect(formatAvailability(99.9)).toBe("99,9%")
+    test("formata no idioma ativo (en nos testes) e escolhe o tom", () => {
+        expect(formatAvailability(99.9)).toBe("99.9%")
         expect(formatAvailability(null)).toBe("-")
         expect(availabilityTone(100)).toBe("success")
         expect(availabilityTone(97)).toBe("warning")

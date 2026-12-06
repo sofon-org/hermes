@@ -27,7 +27,7 @@ export const updateUserSchema = z
         internalNote: internalNoteSchema,
     })
     .partial()
-    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+    .refine((input) => Object.keys(input).length > 0, 'validation.update_empty')
 
 export const userIdParamsSchema = z.object({ id: idSchema })
 

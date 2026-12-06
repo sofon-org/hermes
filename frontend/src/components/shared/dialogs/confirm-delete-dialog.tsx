@@ -1,5 +1,6 @@
 // Confirmação de ação destrutiva (apagar, encerrar). Fecha só depois que `onConfirm` resolver com sucesso.
 import { type ReactNode, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
     AlertDialog,
     AlertDialogCancel,
@@ -27,10 +28,11 @@ export function ConfirmDeleteDialog({
     onOpenChange,
     title,
     description,
-    confirmLabel = "Apagar",
+    confirmLabel,
     onConfirm,
     children,
 }: ConfirmDeleteDialogProps) {
+    const { t } = useTranslation("shared")
     const [busy, setBusy] = useState(false)
 
     const handleConfirm = async () => {
@@ -51,9 +53,9 @@ export function ConfirmDeleteDialog({
                 </AlertDialogHeader>
                 {children}
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+                    <AlertDialogCancel disabled={busy}>{t("confirm.cancel")}</AlertDialogCancel>
                     <Button variant="destructive" disabled={busy} onClick={handleConfirm}>
-                        {busy ? "Aguarde..." : confirmLabel}
+                        {busy ? t("confirm.wait") : (confirmLabel ?? t("confirm.delete"))}
                     </Button>
                 </AlertDialogFooter>
             </AlertDialogContent>

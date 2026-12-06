@@ -23,7 +23,7 @@ const bin = (name: string) => (env.PG_BIN_DIR ? join(env.PG_BIN_DIR, name) : nam
 // Só uma operação por vez no processo: dump e restore juntos disputam o banco e o disco.
 let busy = false
 const acquire = () => {
-    if (busy) throw new AppError('Já existe um export ou import em andamento', 409)
+    if (busy) throw new AppError('system.busy', 409)
     busy = true
 }
 const release = () => {
@@ -69,7 +69,7 @@ const exited = (child: ChildProcess) =>
 
 const missingBinary = (error: unknown, name: string) =>
     (error as NodeJS.ErrnoException)?.code === 'ENOENT'
-        ? new AppError(`${name} não encontrado no servidor (instale o postgresql-client ou defina PG_BIN_DIR)`, 500)
+        ? new AppError('system.pg_tool_missing', 500, { params: { name } })
         : error
 
 // Stream cifrado do dump, pronto para a resposta HTTP. O lock só solta quando o stream termina ou falha.
@@ -85,7 +85,7 @@ export const createExportStream = async (password: string): Promise<Readable> =>
         await Promise.race([failed, new Promise((resolve) => setTimeout(resolve, 150))])
         const encrypt = await createEncryptStream(password)
         const out = child.stdout?.pipe(encrypt)
-        if (!out) throw new AppError('Falha ao iniciar o pg_dump', 500)
+        if (!out) throw new AppError('system.dump_failed', 500)
         void exited(child).then((code) => {
             if (code !== 0) {
                 logger.error({ event: 'system.export_failed', code, stderr: stderr() })
@@ -140,14 +140,14 @@ export const importBackup = async (body: Readable, password: string) => {
     const plain = join(dir, 'backup.dump')
     try {
         if (!(await isSystemEmpty())) {
-            throw new AppError('Só é possível importar em sistema vazio: já existem empresas cadastradas', 409)
+            throw new AppError('system.import_needs_empty', 409)
         }
         await pipeline(body, createWriteStream(encrypted))
         await decryptFile(encrypted, plain, password)
         await rm(encrypted, { force: true })
 
         const listing = await runPg('pg_restore', ['--list', plain])
-        if (listing.code !== 0) throw new AppError('O arquivo não é um backup do Hermes válido', 400)
+        if (listing.code !== 0) throw new AppError('system.not_a_backup', 400)
 
         const script = join(dir, 'restore.sql')
         const reset = join(dir, 'reset.sql')
@@ -155,7 +155,7 @@ export const importBackup = async (body: Readable, password: string) => {
         const render = await runPg('pg_restore', ['--no-owner', '--no-privileges', `--file=${script}`, plain])
         if (render.code !== 0) {
             logger.error({ event: 'system.import_render_failed', code: render.code, stderr: render.stderr })
-            throw new AppError('Não foi possível ler o backup. Veja o log do servidor.', 400)
+            throw new AppError('system.backup_unreadable', 400)
         }
 
         // transação única e para no primeiro erro: ou restaura tudo ou o banco fica como estava
@@ -170,7 +170,7 @@ export const importBackup = async (body: Readable, password: string) => {
         ])
         if (restore.code !== 0) {
             logger.error({ event: 'system.import_failed', code: restore.code, stderr: restore.stderr })
-            throw new AppError('A restauração falhou e o banco foi mantido como estava. Veja o log do servidor.', 500)
+            throw new AppError('system.restore_failed', 500)
         }
         const migrated = await finishRestore()
         logger.warn({ event: 'system.import_done', migrated })

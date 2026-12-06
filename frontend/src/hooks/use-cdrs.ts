@@ -8,6 +8,7 @@ import { api } from "@/lib/api"
 import { apiBlobError } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
 import { downloadBlob } from "@/lib/download-blob"
+import i18n from "@/lib/i18n"
 import type { Paginated } from "@/lib/pagination"
 import { DEFAULT_TIME_ZONE, dateToZonedLocal, zonedLocalToDate } from "@/lib/time-zone"
 
@@ -16,26 +17,37 @@ export type CdrDirection = Cdr["direction"]
 export type CdrDirectionFilter = CdrDirection | "all"
 export type CdrResultFilter = "all" | "answered" | "failed"
 
-export const cdrDirectionLabels: Record<string, string> = { outbound: "Saída", inbound: "Entrada", internal: "Interna" }
-export const cdrDirectionFilterLabels: Record<string, string> = { all: "Todas as direções", ...cdrDirectionLabels }
-export const cdrResultFilterLabels: Record<string, string> = {
-    all: "Todos os resultados",
-    answered: "Atendidas",
-    failed: "Falhas",
+// Getters resolvem o idioma no uso (a troca de idioma em runtime não pode ficar presa num valor de módulo).
+export const cdrDirectionLabels: Record<string, string> = {
+    get outbound() {
+        return i18n.t("cdrs:direction.outbound")
+    },
+    get inbound() {
+        return i18n.t("cdrs:direction.inbound")
+    },
+    get internal() {
+        return i18n.t("cdrs:direction.internal")
+    },
 }
+export const cdrDirectionFilterLabels = (): Record<string, string> => ({
+    all: i18n.t("cdrs:direction.all"),
+    outbound: cdrDirectionLabels.outbound as string,
+    inbound: cdrDirectionLabels.inbound as string,
+    internal: cdrDirectionLabels.internal as string,
+})
+export const cdrResultFilterLabels = (): Record<string, string> => ({
+    all: i18n.t("cdrs:resultFilter.all"),
+    answered: i18n.t("cdrs:resultFilter.answered"),
+    failed: i18n.t("cdrs:resultFilter.failed"),
+})
 
 // Rótulos amigáveis por "SIP/Q.850" (tabela da fase 3 do plano). 403/21 serve a tenant bloqueado e destino bloqueado.
-const reasonLabels: Record<string, string> = {
-    "480/20": "Conta offline",
-    "486/17": "Ocupado",
-    "404/1": "Número inexistente",
-    "403/21": "Bloqueado",
-    "503/34": "Limite de canais",
-    "503/38": "Operadoras falharam",
-}
+const knownReasons = new Set(["480/20", "486/17", "404/1", "403/21", "503/34", "503/38"])
 
-export const cdrReasonLabel = (sipCode: number, q850Cause: number | null) =>
-    q850Cause === null ? null : (reasonLabels[`${sipCode}/${q850Cause}`] ?? null)
+export const cdrReasonLabel = (sipCode: number, q850Cause: number | null) => {
+    const code = `${sipCode}/${q850Cause}`
+    return q850Cause !== null && knownReasons.has(code) ? i18n.t(`cdrs:reason.${code.replace("/", "_")}`) : null
+}
 
 export const isCdrAnswered = (cdr: Pick<Cdr, "answeredAt">) => cdr.answeredAt !== null
 
@@ -58,9 +70,9 @@ export const lastDaysRange = (days: number, now = new Date(), timeZone = DEFAULT
 export const rangeError = (from: string, to: string, timeZone = DEFAULT_TIME_ZONE) => {
     const start = zonedLocalToDate(from, timeZone).getTime()
     const end = zonedLocalToDate(to, timeZone).getTime()
-    if (Number.isNaN(start) || Number.isNaN(end)) return "Informe o início e o fim do período"
-    if (start >= end) return "O início precisa ser antes do fim"
-    if (end - start > MAX_RANGE_DAYS * DAY_MS) return `Período máximo de ${MAX_RANGE_DAYS} dias`
+    if (Number.isNaN(start) || Number.isNaN(end)) return i18n.t("cdrs:range.required")
+    if (start >= end) return i18n.t("cdrs:range.startBeforeEnd")
+    if (end - start > MAX_RANGE_DAYS * DAY_MS) return i18n.t("cdrs:range.max", { days: MAX_RANGE_DAYS })
     return null
 }
 
@@ -120,11 +132,11 @@ export function useCdrLookups() {
 // Filtros na URL (`/cdrs?tenant=..&trunk=..&direction=outbound&result=failed&from=..&to=..&number=..&page=2`): o F5 e o link
 // compartilhado voltam para a mesma busca. Valor padrão sai da URL; valor inválido é ignorado.
 export type CdrExportFormat = "csv" | "xlsx" | "pdf"
-export const cdrExportLabels: Record<CdrExportFormat, string> = {
-    csv: "CSV (para sistemas)",
-    xlsx: "Excel (.xlsx)",
-    pdf: "PDF (para imprimir)",
-}
+export const cdrExportLabels = (): Record<CdrExportFormat, string> => ({
+    csv: i18n.t("cdrs:export.csv"),
+    xlsx: i18n.t("cdrs:export.xlsx"),
+    pdf: i18n.t("cdrs:export.pdf"),
+})
 
 export type CdrSearch = {
     from?: string
@@ -159,7 +171,7 @@ export const parseCdrSearch = (search: Record<string, unknown>): CdrSearch => {
     }
 }
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 10
 
 // O estado dos filtros vive na URL (`search`); `onChange` aplica um pedaço novo. Mudou filtro: volta para a página 1.
 export function useCdrs(
@@ -183,7 +195,11 @@ export function useCdrs(
     const filters: CdrFilters = { ...range, tenantId, trunkId, direction, result, number: debouncedNumber }
     const filterParams = error ? null : buildCdrFilterParams(filters, timeZone)
 
-    const { data, isLoading: loading } = useQuery({
+    const {
+        data,
+        isLoading: loading,
+        isFetching,
+    } = useQuery({
         queryKey: ["cdrs", filterParams, page],
         queryFn: async () =>
             (
@@ -209,7 +225,7 @@ export function useCdrs(
             })
             downloadBlob(response.data, `cdrs-${format(new Date(), "yyyyMMdd-HHmm")}.${kind}`)
         } catch (err) {
-            toast.error(await apiBlobError(err, "Erro ao exportar CDRs"))
+            toast.error(await apiBlobError(err, i18n.t("cdrs:export.error")))
         } finally {
             setExporting(false)
         }
@@ -225,7 +241,10 @@ export function useCdrs(
         limit: data?.limit ?? PAGE_SIZE,
         page,
         setPage: (value: number) => onChange({ page: value > 1 ? value : undefined }),
+        filterParams,
         loading: loading && filterParams !== null,
+        // trocando de página ou filtro com a lista anterior ainda na tela
+        fetching: isFetching && !loading,
         range,
         setRange: (value: { from: string; to: string }) => change(value),
         rangeError: error,

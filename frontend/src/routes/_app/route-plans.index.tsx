@@ -2,6 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { RoutePlanFormDialog } from "@/components/RoutePlans/route-plan-form-dialog"
 import { RoutePlansTable } from "@/components/RoutePlans/route-plans-table"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
@@ -14,6 +15,7 @@ import { type RoutePlan, useRoutePlans } from "@/hooks/use-route-plans"
 export const Route = createFileRoute("/_app/route-plans/")({ component: RoutePlansPage })
 
 function RoutePlansPage() {
+    const { t } = useTranslation("routePlans")
     const plans = useRoutePlans()
     const [creating, setCreating] = useState(false)
     const [editing, setEditing] = useState<RoutePlan | null>(null)
@@ -22,17 +24,21 @@ function RoutePlansPage() {
     return (
         <>
             <PageHeader
-                title="Planos de rota"
-                description="Cada tenant usa um plano que define por qual grupo de tronco cada prefixo sai."
+                title={t("list.title")}
+                description={t("list.description")}
                 actions={
                     <Button onClick={() => setCreating(true)}>
                         <PlusIcon />
-                        Novo plano
+                        {t("list.new")}
                     </Button>
                 }
             />
             <div className="flex flex-wrap items-center gap-2 pb-3">
-                <SearchInput value={plans.search} onChange={plans.setSearch} placeholder="Buscar por nome" />
+                <SearchInput
+                    value={plans.search}
+                    onChange={plans.setSearch}
+                    placeholder={t("list.searchPlaceholder")}
+                />
             </div>
             <RoutePlansTable
                 plans={plans.plans}
@@ -57,8 +63,10 @@ function RoutePlansPage() {
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar plano"
-                description={`Apagar ${deleting?.name ?? "o plano"} e todas as suas rotas? Plano em uso por algum tenant não pode ser apagado.`}
+                title={t("confirm.deleteTitle")}
+                description={t("confirm.deleteDescription", {
+                    name: deleting?.name ?? t("confirm.deleteFallbackName"),
+                })}
                 onConfirm={() => (deleting ? plans.deletePlan(deleting.id) : Promise.resolve(false))}
             />
         </>

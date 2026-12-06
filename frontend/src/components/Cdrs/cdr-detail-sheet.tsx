@@ -1,4 +1,5 @@
 // Detalhe de uma chamada num sheet: resultado, quem ligou para quem, tenant, tronco, motivo da falha e IP que recusou.
+import { useTranslation } from "react-i18next"
 import { ToneBadge } from "@/components/shared/badges/tone-badge"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { cdrDirectionLabels, cdrReasonLabel, isCdrAnswered } from "@/hooks/use-cdrs"
@@ -17,6 +18,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 export function CdrDetailSheet({ cdr, onClose, tenantNames, tenantZones, trunkNames }: CdrDetailSheetProps) {
+    const { t } = useTranslation("cdrs")
     const answered = cdr ? isCdrAnswered(cdr) : false
     const reason = cdr ? cdrReasonLabel(cdr.sipCode, cdr.q850Cause) : null
     return (
@@ -26,9 +28,9 @@ export function CdrDetailSheet({ cdr, onClose, tenantNames, tenantZones, trunkNa
                     <>
                         <SheetHeader>
                             <SheetTitle className="flex items-center gap-2">
-                                Chamada
+                                {t("detail.title")}
                                 <ToneBadge tone={answered ? "success" : "danger"}>
-                                    {answered ? "Atendida" : "Falha"}
+                                    {answered ? t("result.answered") : t("result.failed")}
                                 </ToneBadge>
                             </SheetTitle>
                             <SheetDescription>
@@ -36,27 +38,31 @@ export function CdrDetailSheet({ cdr, onClose, tenantNames, tenantZones, trunkNa
                             </SheetDescription>
                         </SheetHeader>
                         <dl className="overflow-y-auto px-4 pb-4">
-                            <Row label="Direção">{cdrDirectionLabels[cdr.direction]}</Row>
-                            <Row label="Origem">
+                            <Row label={t("detail.direction")}>{cdrDirectionLabels[cdr.direction]}</Row>
+                            <Row label={t("detail.source")}>
                                 <span className="font-mono text-xs">{cdr.src ?? "-"}</span>
                             </Row>
-                            <Row label="Destino">
+                            <Row label={t("detail.destination")}>
                                 <span className="font-mono text-xs">{cdr.dst ?? "-"}</span>
                             </Row>
-                            <Row label="Tenant">{cdr.tenantId ? (tenantNames.get(cdr.tenantId) ?? "-") : "-"}</Row>
-                            <Row label="Tronco">{cdr.trunkId ? (trunkNames.get(cdr.trunkId) ?? "-") : "-"}</Row>
-                            <Row label="Duração">{formatDuration(cdr.duration)}</Row>
-                            <Row label="Custo estimado">{formatCost(cdr.estimatedCost)}</Row>
-                            <Row label="Código SIP">
+                            <Row label={t("detail.tenant")}>
+                                {cdr.tenantId ? (tenantNames.get(cdr.tenantId) ?? "-") : "-"}
+                            </Row>
+                            <Row label={t("detail.trunk")}>
+                                {cdr.trunkId ? (trunkNames.get(cdr.trunkId) ?? "-") : "-"}
+                            </Row>
+                            <Row label={t("detail.duration")}>{formatDuration(cdr.duration)}</Row>
+                            <Row label={t("detail.estimatedCost")}>{formatCost(cdr.estimatedCost)}</Row>
+                            <Row label={t("detail.sipCode")}>
                                 <span className="font-mono text-xs">{cdr.sipCode}</span>
                             </Row>
-                            <Row label="Causa Q.850">
+                            <Row label={t("detail.q850")}>
                                 {cdr.q850Cause === null ? "-" : `${cdr.q850Cause}${reason ? ` · ${reason}` : ""}`}
                             </Row>
-                            <Row label="IP que recusou">
+                            <Row label={t("detail.rejectIp")}>
                                 <span className="font-mono text-xs">{cdr.rejectIp ?? "-"}</span>
                             </Row>
-                            <Row label="Call-ID">
+                            <Row label={t("detail.callId")}>
                                 <span className="font-mono text-xs">{cdr.callId}</span>
                             </Row>
                         </dl>

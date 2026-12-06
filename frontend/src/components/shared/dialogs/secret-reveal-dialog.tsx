@@ -2,6 +2,7 @@
 // cada um com botão de copiar, "Copiar tudo" e o aviso de que a senha não volta.
 import { CheckIcon, CopyIcon, TriangleAlertIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
+import i18n from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type SecretRevealDialogProps = {
@@ -32,7 +34,7 @@ const writeClipboard = async (text: string) => {
         await navigator.clipboard.writeText(text)
         return true
     } catch {
-        toast.error("Não foi possível copiar, selecione e copie na mão")
+        toast.error(i18n.t("shared:secret.copyFailed"))
         return false
     }
 }
@@ -49,6 +51,7 @@ function CopyRow({
     strong?: boolean
     copyable?: boolean
 }) {
+    const { t } = useTranslation("shared")
     const [copied, setCopied] = useState(false)
     const copy = async () => {
         if (!(await writeClipboard(value))) return
@@ -67,10 +70,10 @@ function CopyRow({
                     variant="ghost"
                     size="sm"
                     onClick={copy}
-                    aria-label={`Copiar ${label.toLowerCase()}`}
+                    aria-label={t("secret.copyField", { label: label.toLowerCase() })}
                 >
                     {copied ? <CheckIcon /> : <CopyIcon />}
-                    {copied ? "Copiado" : "Copiar"}
+                    {copied ? t("secret.copied") : t("secret.copy")}
                 </Button>
             ) : null}
         </div>
@@ -86,11 +89,12 @@ export function SecretRevealDialog({
     username,
     host,
 }: SecretRevealDialogProps) {
+    const { t } = useTranslation("shared")
     const [copiedAll, setCopiedAll] = useState(false)
     const hasAccess = Boolean(username && host)
 
     const copyAll = async () => {
-        if (!(await writeClipboard(`Usuário: ${username}\nHost: ${host}\nSenha: ${secret}`))) return
+        if (!(await writeClipboard(t("secret.copyAllText", { username, host, secret })))) return
         setCopiedAll(true)
         setTimeout(() => setCopiedAll(false), 2000)
     }
@@ -101,35 +105,33 @@ export function SecretRevealDialog({
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>
-                        {hasAccess ? "Use estes dados para registrar o telefone." : `Senha SIP de ${subject}.`}
+                        {hasAccess ? t("secret.useToRegister") : t("secret.sipPassword", { subject })}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex flex-col gap-2.5">
                     <div className="divide-y overflow-hidden rounded-xl border">
                         {hasAccess ? (
                             <>
-                                <CopyRow label="Usuário" value={username as string} />
-                                <CopyRow label="Host" value={host as string} />
+                                <CopyRow label={t("secret.username")} value={username as string} />
+                                <CopyRow label={t("secret.host")} value={host as string} />
                             </>
                         ) : null}
-                        <CopyRow label="Senha" value={secret} strong copyable={!hasAccess} />
+                        <CopyRow label={t("secret.password")} value={secret} strong copyable={!hasAccess} />
                     </div>
                     {hasAccess ? (
                         <Button type="button" onClick={copyAll} className="w-full">
                             {copiedAll ? <CheckIcon /> : <CopyIcon />}
-                            {copiedAll ? "Tudo copiado" : "Copiar usuário, host e senha"}
+                            {copiedAll ? t("secret.copiedAll") : t("secret.copyAll")}
                         </Button>
                     ) : null}
                     <Alert className="mt-1">
                         <TriangleAlertIcon />
-                        <AlertDescription>
-                            Esta senha não aparece de novo. Copie agora; se perder, gere uma nova.
-                        </AlertDescription>
+                        <AlertDescription>{t("secret.warning")}</AlertDescription>
                     </Alert>
                 </div>
                 <DialogFooter>
                     <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                        Já copiei
+                        {t("secret.done")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

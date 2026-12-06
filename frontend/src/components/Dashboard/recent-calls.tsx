@@ -1,6 +1,7 @@
-// Últimas chamadas em linhas: hora, origem para destino, motivo da falha em português e duração.
+// Últimas chamadas em linhas: hora, origem para destino, motivo da falha e duração.
 import { Link } from "@tanstack/react-router"
 import { ArrowRightIcon, PhoneIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ToneBadge } from "@/components/shared/badges/tone-badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cdrReasonLabel, isCdrAnswered } from "@/hooks/use-cdrs"
@@ -9,14 +10,15 @@ import { formatDayTime } from "@/lib/format-datetime"
 import type { RecentCallsProps } from "./types"
 
 export function RecentCalls({ calls, loading, onSelect }: RecentCallsProps) {
+    const { t } = useTranslation("dashboard")
     return (
         <section className="bg-card/40 flex flex-col overflow-hidden rounded-xl border">
             <header className="flex items-center justify-between border-b px-4 py-2.5">
                 <h2 className="text-[13px] font-medium">
-                    Chamadas recentes <span className="text-muted-foreground font-normal">· últimos 7 dias</span>
+                    {t("recent.title")} <span className="text-muted-foreground font-normal">· {t("recent.last7")}</span>
                 </h2>
                 <Link to="/cdrs" className="text-muted-foreground hover:text-foreground text-xs">
-                    Ver todas
+                    {t("recent.viewAll")}
                 </Link>
             </header>
             {loading ? (
@@ -28,7 +30,7 @@ export function RecentCalls({ calls, loading, onSelect }: RecentCallsProps) {
             ) : calls.length === 0 ? (
                 <div className="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 px-4 py-10 text-center text-[13px]">
                     <PhoneIcon className="size-5" />
-                    Nenhuma chamada nos últimos 7 dias. A primeira aparece aqui.
+                    {t("recent.empty")}
                 </div>
             ) : (
                 <ul className="divide-y">
@@ -51,7 +53,9 @@ export function RecentCalls({ calls, loading, onSelect }: RecentCallsProps) {
                                         {call.dst ?? "-"}
                                     </span>
                                     <ToneBadge tone={answered ? "success" : "danger"}>
-                                        {answered ? "Atendida" : (reason ?? `Falha ${call.sipCode}`)}
+                                        {answered
+                                            ? t("recent.answered")
+                                            : (reason ?? t("recent.failure", { code: call.sipCode }))}
                                     </ToneBadge>
                                     <span className="text-muted-foreground w-12 shrink-0 text-right text-xs tabular-nums">
                                         {formatDuration(call.duration)}

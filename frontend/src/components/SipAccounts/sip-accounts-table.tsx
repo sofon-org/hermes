@@ -1,5 +1,6 @@
 // Tabela das contas SIP do tenant (presentacional): URI, autenticação, DDD, limites, status e menu de ações.
 import { KeyRoundIcon, LockIcon, LockOpenIcon, UserRoundIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { statusTones, ToneBadge } from "@/components/shared/badges/tone-badge"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
 import { TableSkeletonRows } from "@/components/shared/feedback/table-skeleton-rows"
@@ -8,8 +9,6 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { sipAuthTypeLabels, sipStatusLabels } from "@/hooks/use-sip-accounts"
 import type { SipAccountsTableProps } from "./types"
-
-const limit = (value: number | null) => value ?? "padrão"
 
 export function SipAccountsTable({
     accounts,
@@ -20,13 +19,15 @@ export function SipAccountsTable({
     onToggleStatus,
     onResetPassword,
 }: SipAccountsTableProps) {
+    const { t } = useTranslation("sipAccounts")
+    const limit = (value: number | null) => value ?? t("table.defaultLimit")
     if (!loading && accounts.length === 0) {
         return (
             <TableEmpty
                 icon={UserRoundIcon}
-                title="Nenhuma conta SIP encontrada"
+                title={t("table.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Crie a primeira conta SIP deste tenant."
+                emptyHint={t("table.emptyHint")}
             />
         )
     }
@@ -35,11 +36,11 @@ export function SipAccountsTable({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Conta</TableHead>
-                    <TableHead>Autenticação</TableHead>
-                    <TableHead>DDD</TableHead>
-                    <TableHead>Canais (entrada / saída)</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t("table.account")}</TableHead>
+                    <TableHead>{t("table.authentication")}</TableHead>
+                    <TableHead>{t("table.areaCode")}</TableHead>
+                    <TableHead>{t("table.channels")}</TableHead>
+                    <TableHead>{t("table.status")}</TableHead>
                     <TableHead className="w-10" />
                 </TableRow>
             </TableHeader>
@@ -76,12 +77,12 @@ export function SipAccountsTable({
                                     {account.authType === "digest" ? (
                                         <DropdownMenuItem onClick={() => onResetPassword(account)}>
                                             <KeyRoundIcon />
-                                            Gerar nova senha
+                                            {t("table.resetPassword")}
                                         </DropdownMenuItem>
                                     ) : null}
                                     <DropdownMenuItem onClick={() => onToggleStatus(account)}>
                                         {account.status === "active" ? <LockIcon /> : <LockOpenIcon />}
-                                        {account.status === "active" ? "Bloquear" : "Desbloquear"}
+                                        {account.status === "active" ? t("table.block") : t("table.unblock")}
                                     </DropdownMenuItem>
                                 </RowActions>
                             </TableCell>

@@ -1,0 +1,105 @@
+{
+    "page": {
+        "title": "Tarifas",
+        "description": "Custo por minuto de cada operadora por prefixo. O grupo em Menor custo usa isso para ordenar.",
+        "import": "Importar CSV",
+        "new": "Nova tarifa",
+        "searchPlaceholder": "Buscar por prefixo",
+        "carrierLabel": "Operadora",
+        "carrierSearch": "Buscar operadora...",
+        "noTrunk": "Cadastre um tronco para definir tarifas.",
+        "trunkNotFound": "Tronco não encontrado. Ele pode ter sido apagado."
+    },
+    "table": {
+        "emptyTitle": "Nenhuma tarifa encontrada",
+        "emptyHint": "Sem tarifa, o tronco vai para o fim da ordem de um grupo por menor custo. Cadastre uma tarifa ou importe um CSV.",
+        "prefix": "Prefixo",
+        "costPerMinute": "Custo por minuto",
+        "connectionFee": "Por discagem",
+        "billing": "Cobrança (mín/incr)",
+        "rowLabel": "prefixo {{prefix}}"
+    },
+    "billing": {
+        "seconds": "{{value}} s"
+    },
+    "dialog": {
+        "titleEdit": "Editar tarifa",
+        "titleNew": "Nova tarifa",
+        "description": "Vale o prefixo mais longo que casar com o destino da chamada.",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando..."
+    },
+    "form": {
+        "prefix": "Prefixo",
+        "prefixPlaceholder": "Ex: 5511",
+        "prefixDescription": "Dígitos do destino em E.164, sem o +.",
+        "costPerMinute": "Custo por minuto (R$)",
+        "costPerMinutePlaceholder": "Ex: 0,045",
+        "costPerMinuteDescription": "Até 6 casas decimais.",
+        "connectionFee": "Custo por discagem (R$)",
+        "connectionFeePlaceholder": "Ex: 0,01",
+        "connectionFeeDescription": "Taxa fixa por chamada atendida, somada ao custo por minuto. 0 se não houver.",
+        "minSeconds": "Mínimo (segundos)",
+        "minSecondsDescription": "Cobra no mínimo isto. 0 = sem mínimo.",
+        "incrementSeconds": "Incremento (segundos)",
+        "incrementSecondsDescription": "Depois do mínimo, de quanto em quanto cobra."
+    },
+    "import": {
+        "title": "Importar tarifas (CSV)",
+        "description": "Uma tarifa por linha: prefixo, custo por minuto, incremento, mínimo e taxa por discagem (as três últimas são opcionais).",
+        "csv": "CSV",
+        "csvHelp": "Separador <code>;</code> (ou tab), vírgula decimal e <code>+</code> no prefixo são aceitos. Incremento vazio vale 1 s, mínimo e taxa vazios valem 0 (30/6 é mínimo 30, incremento 6). Cabeçalho opcional, até 10 mil linhas. Exemplo:",
+        "chooseFile": "Escolher arquivo",
+        "mode": "Modo",
+        "modeLabel": "Modo de importação",
+        "close": "Fechar",
+        "cancel": "Cancelar",
+        "importing": "Importando...",
+        "submit": "Importar",
+        "csvExample": "prefixo;custo;incremento;minimo;taxa\n5511;0,0450;6;30;0\n5521;0,0520;6;30;0,01\n55119;0,0890;1;0;0",
+        "replaceTitle": "Substituir as tarifas do tronco",
+        "replaceDescription": "As tarifas deste tronco que não estiverem no arquivo serão apagadas. Não dá para desfazer. Para só criar e atualizar, use o modo Mesclar.",
+        "replaceConfirm": "Substituir",
+        "summary": "<strong>{{created}}</strong> criadas, <strong>{{updated}}</strong> atualizadas, <strong>{{removed}}</strong> apagadas, <strong>{{rejected}}</strong> recusadas.",
+        "rejectedRow": "Linha {{row}}: {{reason}}",
+        "rejectedRowPrefix": "Linha {{row}} ({{prefix}}): {{reason}}",
+        "errorEmpty": "Cole ou escolha o CSV com as tarifas",
+        "errorHeaderOnly": "O arquivo só tem o cabeçalho",
+        "errorTooMany": "Máximo de 10000 linhas por arquivo",
+        "failed": "Erro ao importar tarifas"
+    },
+    "importMode": {
+        "merge": "Mesclar",
+        "replace": "Substituir"
+    },
+    "importModeHint": {
+        "merge": "Cria as tarifas novas e atualiza as que já existem. Não apaga nada.",
+        "replace": "O arquivo vira a tabela do tronco: as tarifas que não estiverem nele são apagadas."
+    },
+    "confirm": {
+        "deleteTitle": "Apagar tarifa",
+        "deleteDescription": "Apagar a tarifa do prefixo {{prefix}}? Destinos com esse prefixo passam a usar a tarifa mais curta que casar, ou ficam sem custo."
+    },
+    "toast": {
+        "creating": "Criando tarifa...",
+        "created": "Tarifa criada",
+        "createError": "Erro ao criar tarifa",
+        "saving": "Salvando tarifa...",
+        "updated": "Tarifa atualizada",
+        "updateError": "Erro ao atualizar tarifa",
+        "deleting": "Apagando tarifa...",
+        "deleted": "Tarifa apagada",
+        "deleteError": "Erro ao apagar tarifa"
+    },
+    "validation": {
+        "prefix": "Só dígitos, de 1 a 32",
+        "costRequired": "Informe o custo (até 6 casas decimais)",
+        "costTooHigh": "Custo alto demais",
+        "digitsOnly": "Só dígitos",
+        "incrementRange": "De 1 a 3600 segundos",
+        "minRange": "De 0 a 3600 segundos",
+        "feeInvalid": "Valor inválido (até 6 casas decimais)",
+        "feeTooHigh": "Valor alto demais"
+    }
+}

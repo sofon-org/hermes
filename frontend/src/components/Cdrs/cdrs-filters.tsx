@@ -1,5 +1,6 @@
 // Barra de filtros dos CDRs: período, tenant, tronco, direção, resultado e busca por número.
 import { FilterXIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { DateRangePicker } from "@/components/shared/pickers/date-picker"
 import { FilterCombobox } from "@/components/shared/pickers/filter-combobox"
 import { FilterSelect } from "@/components/shared/pickers/filter-select"
@@ -27,9 +28,10 @@ export function CdrsFilters({
     number,
     onNumberChange,
 }: CdrsFiltersProps) {
-    const tenantItems = { all: "Todos os tenants", ...Object.fromEntries(tenants.map((t) => [t.id, t.name])) }
+    const { t } = useTranslation("cdrs")
+    const tenantItems = { all: t("filters.allTenants"), ...Object.fromEntries(tenants.map((t) => [t.id, t.name])) }
 
-    const trunkItems = { all: "Todos os troncos", ...Object.fromEntries(trunks.map((t) => [t.id, t.name])) }
+    const trunkItems = { all: t("filters.allTrunks"), ...Object.fromEntries(trunks.map((t) => [t.id, t.name])) }
 
     return (
         <div className="space-y-2 pb-4">
@@ -37,7 +39,7 @@ export function CdrsFilters({
                 <SearchInput
                     value={number}
                     onChange={onNumberChange}
-                    placeholder="Buscar por número"
+                    placeholder={t("filters.searchNumber")}
                     className="max-w-80"
                 />
                 <div className="flex flex-wrap items-center gap-2">
@@ -50,38 +52,38 @@ export function CdrsFilters({
                         />
                     </div>
                     <FilterCombobox
-                        label="Filtrar por tenant"
+                        label={t("filters.byTenant")}
                         value={tenantId}
                         onValueChange={onTenantChange}
                         items={tenantItems}
-                        searchPlaceholder="Buscar tenant..."
+                        searchPlaceholder={t("filters.searchTenant")}
                         className="w-48"
                     />
                     <FilterCombobox
-                        label="Filtrar por tronco"
+                        label={t("filters.byTrunk")}
                         value={trunkId}
                         onValueChange={onTrunkChange}
                         items={trunkItems}
-                        searchPlaceholder="Buscar tronco..."
+                        searchPlaceholder={t("filters.searchTrunk")}
                         className="w-48"
                     />
                     <FilterSelect
-                        label="Filtrar por direção"
+                        label={t("filters.byDirection")}
                         value={direction}
                         onValueChange={onDirectionChange}
-                        items={cdrDirectionFilterLabels}
+                        items={cdrDirectionFilterLabels()}
                     />
                     <FilterSelect
-                        label="Filtrar por resultado"
+                        label={t("filters.byResult")}
                         value={result}
                         onValueChange={onResultChange}
-                        items={cdrResultFilterLabels}
+                        items={cdrResultFilterLabels()}
                         className="w-44"
                     />
                     {canClear ? (
                         <Button type="button" variant="ghost" size="sm" onClick={onClear}>
                             <FilterXIcon />
-                            Limpar filtros
+                            {t("filters.clear")}
                         </Button>
                     ) : null}
                 </div>

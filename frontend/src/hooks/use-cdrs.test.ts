@@ -11,9 +11,9 @@ import {
 
 describe("cdrReasonLabel", () => {
     it("traduz os pares SIP e Q.850 conhecidos", () => {
-        expect(cdrReasonLabel(480, 20)).toBe("Conta offline")
-        expect(cdrReasonLabel(503, 38)).toBe("Operadoras falharam")
-        expect(cdrReasonLabel(503, 34)).toBe("Limite de canais")
+        expect(cdrReasonLabel(480, 20)).toBe("Account offline")
+        expect(cdrReasonLabel(503, 38)).toBe("Carriers failed")
+        expect(cdrReasonLabel(503, 34)).toBe("Channel limit")
     })
 
     it("devolve null sem Q.850 ou para par desconhecido", () => {
@@ -26,9 +26,9 @@ describe("rangeError", () => {
     it("aceita 24 horas e recusa fim antes do início e mais de 31 dias", () => {
         const { from, to } = lastHoursRange(24, new Date(2026, 10, 25, 12, 0))
         expect(rangeError(from, to)).toBeNull()
-        expect(rangeError(to, from)).toMatch(/antes do fim/)
-        expect(rangeError("2026-10-01T00:00", "2026-11-05T00:00")).toMatch(/31 dias/)
-        expect(rangeError("", to)).toMatch(/Informe/)
+        expect(rangeError(to, from)).toMatch(/before the end/)
+        expect(rangeError("2026-10-01T00:00", "2026-11-05T00:00")).toMatch(/31 days/)
+        expect(rangeError("", to)).toMatch(/Enter/)
     })
 })
 

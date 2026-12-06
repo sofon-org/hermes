@@ -1,6 +1,7 @@
 // Escolha e ordem dos troncos de um grupo: lista ordenada com subir, descer e remover, mais os troncos ainda disponíveis.
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { moveItem } from "@/hooks/use-trunk-groups"
@@ -11,6 +12,7 @@ import type { TrunkOrderPickerProps } from "./types"
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function TrunkOrderPicker({ value, onChange, trunks, loading, invalid }: TrunkOrderPickerProps) {
+    const { t } = useTranslation("trunkGroups")
     const reduce = useReducedMotion()
     const spring = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 500, damping: 40 }
     const fade = { duration: reduce ? 0 : 0.18, ease: EASE }
@@ -30,11 +32,11 @@ export function TrunkOrderPicker({ value, onChange, trunks, loading, invalid }: 
         <div className="space-y-3">
             <ol className={cn("divide-y overflow-hidden rounded-xl border", invalid && "border-destructive")}>
                 {value.length === 0 ? (
-                    <li className="text-muted-foreground px-3 py-2 text-xs">Nenhum tronco escolhido.</li>
+                    <li className="text-muted-foreground px-3 py-2 text-xs">{t("picker.none")}</li>
                 ) : null}
                 <AnimatePresence initial={false}>
                     {value.map((id, index) => {
-                        const name = byId.get(id)?.name ?? "Tronco removido"
+                        const name = byId.get(id)?.name ?? t("picker.removed")
                         return (
                             <motion.li
                                 key={id}
@@ -51,7 +53,7 @@ export function TrunkOrderPicker({ value, onChange, trunks, loading, invalid }: 
                                     type="button"
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label={`Subir ${name}`}
+                                    aria-label={t("picker.moveUp", { name })}
                                     disabled={index === 0}
                                     onClick={() => onChange(moveItem(value, index, -1))}
                                 >
@@ -61,7 +63,7 @@ export function TrunkOrderPicker({ value, onChange, trunks, loading, invalid }: 
                                     type="button"
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label={`Descer ${name}`}
+                                    aria-label={t("picker.moveDown", { name })}
                                     disabled={index === value.length - 1}
                                     onClick={() => onChange(moveItem(value, index, 1))}
                                 >
@@ -71,7 +73,7 @@ export function TrunkOrderPicker({ value, onChange, trunks, loading, invalid }: 
                                     type="button"
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label={`Remover ${name}`}
+                                    aria-label={t("picker.remove", { name })}
                                     onClick={() => onChange(value.filter((item) => item !== id))}
                                 >
                                     <XIcon />
@@ -83,7 +85,7 @@ export function TrunkOrderPicker({ value, onChange, trunks, loading, invalid }: 
             </ol>
             {available.length > 0 ? (
                 <div className="space-y-1.5">
-                    <p className="text-muted-foreground text-xs">Adicionar tronco</p>
+                    <p className="text-muted-foreground text-xs">{t("picker.add")}</p>
                     <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
                         <AnimatePresence initial={false}>
                             {available.map((trunk) => (

@@ -7,5 +7,5 @@ export const getHealth = withErrorHandling(async (_req: FastifyRequest, reply: F
     const { healthy, ...rest } = await HealthService.check()
     return reply
         .status(healthy ? 200 : 503)
-        .send({ success: true, message: healthy ? 'Saudável' : 'Dependência indisponível', healthy, ...rest })
+        .send({ success: true, message: healthy ? 'Healthy' : 'Dependency unavailable', healthy, ...rest })
 })

@@ -4,6 +4,8 @@ import { startOfDay, subDays, subHours } from "date-fns"
 import { useState } from "react"
 import { api } from "@/lib/api"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
+import { formatNumber } from "@/lib/locale"
 
 export type ChannelsResponse = ApiGet<"/api/v1/metrics/channels">
 export type MetricsSummary = ApiGet<"/api/v1/metrics/summary">["summary"]
@@ -11,11 +13,8 @@ export type MetricsTotals = MetricsSummary["totals"]
 
 export const summaryPeriods = ["today", "24h", "7d"] as const
 export type SummaryPeriod = (typeof summaryPeriods)[number]
-export const summaryPeriodLabels: Record<string, string> = {
-    today: "Hoje",
-    "24h": "Últimas 24 horas",
-    "7d": "Últimos 7 dias",
-}
+export const summaryPeriodLabels = (): Record<string, string> =>
+    Object.fromEntries(summaryPeriods.map((period) => [period, i18n.t(`dashboard:periods.${period}`)]))
 
 export const CHANNELS_REFRESH_MS = 5_000
 export const SUMMARY_REFRESH_MS = 60_000
@@ -26,9 +25,10 @@ export const periodRange = (period: SummaryPeriod, now = new Date()) => {
     return { from: from.toISOString(), to: now.toISOString() }
 }
 
-export const formatPercent = (ratio: number) => `${(ratio * 100).toFixed(1).replace(".", ",")}%`
+export const formatPercent = (ratio: number) =>
+    `${formatNumber(ratio * 100, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
 
-export const formatMinutes = (minutes: number) => minutes.toLocaleString("pt-BR", { maximumFractionDigits: 1 })
+export const formatMinutes = (minutes: number) => formatNumber(minutes, { maximumFractionDigits: 1 })
 
 // Duração em segundos como "m:ss" (ou "h:mm:ss" a partir de uma hora).
 export const formatDuration = (seconds: number) => {
@@ -72,8 +72,13 @@ export const findAttention = (summary: MetricsSummary | null): AttentionIssue[] 
         .filter((row) => row.attempts >= MIN_ATTEMPTS_TO_FLAG && row.asr < LOW_ASR)
         .map((row) => ({
             id: row.trunkId,
-            title: `${row.trunkName ?? "Operadora"} com poucas chamadas completando`,
-            detail: `Taxa de atendimento de ${formatPercent(row.asr)} em ${row.attempts} tentativas no período.`,
+            title: i18n.t("dashboard:issues.lowAsr.title", {
+                name: row.trunkName ?? i18n.t("dashboard:issues.lowAsr.fallbackName"),
+            }),
+            detail: i18n.t("dashboard:issues.lowAsr.detail", {
+                asr: formatPercent(row.asr),
+                attempts: row.attempts,
+            }),
         }))
 
 export type MetricTone = "success" | "warning" | "danger"

@@ -1,0 +1,34 @@
+{
+    "sip": {
+        "title": "SIP accounts",
+        "description": "Your company's extensions and the status of each one.",
+        "emptyTitle": "No SIP accounts",
+        "emptyHint": "You have no SIP accounts yet. Contact your administrator.",
+        "account": "Account",
+        "authType": "Authentication",
+        "areaCode": "Area code",
+        "status": "Status"
+    },
+    "dids": {
+        "emptyTitle": "No DIDs",
+        "emptyHint": "You have no DIDs yet. Contact your administrator.",
+        "number": "Number",
+        "destination": "Destination"
+    },
+    "cdrs": {
+        "emptyTitle": "No calls in this period",
+        "emptyHint": "There were no calls for your items between the chosen start and end.",
+        "start": "Start",
+        "direction": "Direction",
+        "source": "From",
+        "destination": "To",
+        "duration": "Duration",
+        "result": "Result",
+        "answered": "Answered",
+        "failure": "Failure {{code}}"
+    },
+    "users": {
+        "title": "Users",
+        "description": "Who can access this panel. Each user sees only the SIP accounts and DIDs you check."
+    }
+}

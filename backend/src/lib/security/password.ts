@@ -10,22 +10,37 @@ export const hashPassword = (plain: string) => Bun.password.hash(plain, { algori
 
 export const verifyPassword = (plain: string, hash: string) => Bun.password.verify(plain, hash)
 
-// Senha gerada para usuário novo: 16 caracteres do CSPRNG, sem símbolos que se confundem (0/O, 1/l/I).
-const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
+// Senha gerada pela API (usuário novo e reset): 16 caracteres do CSPRNG, sem símbolos que se confundem (0/O, 1/l/I) e
+// sempre com minúscula, maiúscula, número e um especial. Os especiais são os comuns que não quebram URL, shell, CSV nem
+// HTML (sem aspas, barras, espaço, $, &, %, < >, ; e :).
+const LOWER = 'abcdefghijkmnpqrstuvwxyz'
+const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+const DIGITS = '23456789'
+const SPECIAL = '!@#*-_=+?'
+const ALL = LOWER + UPPER + DIGITS + SPECIAL
 const PASSWORD_LENGTH = 16
-// maior múltiplo do alfabeto que cabe em um byte: descartar o resto evita viés no sorteio.
-const PASSWORD_LIMIT = 256 - (256 % PASSWORD_ALPHABET.length)
+
+// inteiro uniforme em [0, max): descarta o resto do byte para não viciar o sorteio.
+const randomIndex = (max: number) => {
+    const limit = 256 - (256 % max)
+    for (;;) {
+        const [byte = 0] = crypto.getRandomValues(new Uint8Array(1))
+        if (byte < limit) return byte % max
+    }
+}
+const pick = (alphabet: string) => alphabet.charAt(randomIndex(alphabet.length))
 
 export const generatePassword = () => {
-    let out = ''
-    while (out.length < PASSWORD_LENGTH) {
-        for (const byte of crypto.getRandomValues(new Uint8Array(PASSWORD_LENGTH))) {
-            if (byte < PASSWORD_LIMIT && out.length < PASSWORD_LENGTH) {
-                out += PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length]
-            }
-        }
+    const chars = [pick(LOWER), pick(UPPER), pick(DIGITS), pick(SPECIAL)]
+    while (chars.length < PASSWORD_LENGTH) chars.push(pick(ALL))
+    // Fisher-Yates: sem isso os quatro primeiros seriam sempre minúscula, maiúscula, número e especial
+    for (let i = chars.length - 1; i > 0; i--) {
+        const j = randomIndex(i + 1)
+        const tmp = chars[i] as string
+        chars[i] = chars[j] as string
+        chars[j] = tmp
     }
-    return out
+    return chars.join('')
 }
 
 // Hash descartável para gastar o mesmo tempo quando o usuário não existe: sem isso a resposta do login ficaria mais

@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query"
 import type { MonitoringOverview } from "@/hooks/use-monitoring"
 import { api } from "@/lib/api"
+import i18n from "@/lib/i18n"
 import type { Paginated } from "@/lib/pagination"
 import { buildCdrFilterParams, type Cdr, cdrReasonLabel, isCdrAnswered, lastHoursRange } from "./use-cdrs"
 import type { AttentionIssue, MetricsSummary } from "./use-metrics"
@@ -28,7 +29,8 @@ export function useRecentCalls(limit = 6) {
     return { calls: data ?? [], loading }
 }
 
-export type SetupStep = { id: string; label: string; hint: string; done: boolean; to: string }
+// Rótulo e dica do passo vêm de `dashboard:setup.steps.<id>` na renderização.
+export type SetupStep = { id: string; done: boolean; to: string }
 
 const total = async (url: string, params: Record<string, unknown> = {}) =>
     (await api.get<Paginated<{ id: string }>>(url, { params: { ...params, limit: 1 } })).data
@@ -56,36 +58,26 @@ export function useSetupChecklist() {
             return [
                 {
                     id: "trunk",
-                    label: "Cadastrar uma operadora",
-                    hint: "Um tronco ativo, por IP ou REGISTER",
                     done: trunks.total > 0,
                     to: "/trunks",
                 },
                 {
                     id: "route",
-                    label: "Criar uma rota de saída",
-                    hint: "Prefixo apontando para um grupo de tronco",
                     done: (routes?.routes.length ?? 0) > 0,
                     to: firstPlan ? `/route-plans/${firstPlan.id}` : "/route-plans",
                 },
                 {
                     id: "tenant",
-                    label: "Criar um tenant",
-                    hint: "A empresa cliente, com domínio SIP próprio",
                     done: tenants.total > 0,
                     to: "/tenants/new",
                 },
                 {
                     id: "account",
-                    label: "Criar uma conta SIP",
-                    hint: "O ramal que o telefone vai registrar",
                     done: (accounts?.total ?? 0) > 0,
                     to: firstTenant ? `/tenants/${firstTenant.id}` : "/tenants",
                 },
                 {
                     id: "did",
-                    label: "Atribuir um DID",
-                    hint: "O número de entrada com destino",
                     done: dids.total > 0,
                     to: "/dids",
                 },
@@ -112,8 +104,10 @@ export const findRecentFailures = (calls: Cdr[], now = Date.now()): AttentionIss
     return [
         {
             id: "recent-failures",
-            title: `As últimas ${recent.length} chamadas falharam`,
-            detail: `Motivo mais comum: ${top?.[0] ?? "sem motivo"}. Veja o detalhe no CDR.`,
+            title: i18n.t("dashboard:issues.recentFailures.title", { count: recent.length }),
+            detail: i18n.t("dashboard:issues.recentFailures.detail", {
+                reason: top?.[0] ?? i18n.t("dashboard:issues.recentFailures.noReason"),
+            }),
         },
     ]
 }

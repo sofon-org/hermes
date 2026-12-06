@@ -1,6 +1,7 @@
 // Backup do sistema: baixar o banco inteiro cifrado e restaurar um backup num sistema vazio (migração de servidor).
 import { DownloadIcon, ShieldAlertIcon, UploadIcon } from "lucide-react"
 import { useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -16,12 +17,14 @@ import {
     useSystemBackup,
     useSystemStatus,
 } from "@/hooks/use-system-backup"
+import { translateMessage } from "@/lib/api-error"
 
 function ExportCard({ busy, onExport }: { busy: boolean; onExport: (password: string) => Promise<boolean> }) {
+    const { t } = useTranslation("system")
     const [password, setPassword] = useState("")
     const [confirm, setConfirm] = useState("")
     const parsed = exportFormSchema.safeParse({ password, confirm })
-    const error = !parsed.success && confirm ? parsed.error.issues[0]?.message : null
+    const error = !parsed.success && confirm ? translateMessage(parsed.error.issues[0]?.message) : null
 
     const submit = async () => {
         if (!parsed.success) return
@@ -34,15 +37,12 @@ function ExportCard({ busy, onExport }: { busy: boolean; onExport: (password: st
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Exportar backup</CardTitle>
-                <CardDescription>
-                    Baixa o banco inteiro (empresas, contas SIP, DIDs, troncos, tarifas, usuários e CDRs) num arquivo
-                    cifrado. Serve para backup e para migrar de servidor.
-                </CardDescription>
+                <CardTitle>{t("export.title")}</CardTitle>
+                <CardDescription>{t("export.description")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <Field>
-                    <FieldLabel htmlFor="export-password">Senha do arquivo</FieldLabel>
+                    <FieldLabel htmlFor="export-password">{t("export.password")}</FieldLabel>
                     <Input
                         id="export-password"
                         type="password"
@@ -50,12 +50,10 @@ function ExportCard({ busy, onExport }: { busy: boolean; onExport: (password: st
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                     />
-                    <FieldDescription>
-                        Mínimo de {MIN_BACKUP_PASSWORD} caracteres. Sem ela o arquivo não abre, e não há como recuperar.
-                    </FieldDescription>
+                    <FieldDescription>{t("export.passwordHint", { min: MIN_BACKUP_PASSWORD })}</FieldDescription>
                 </Field>
                 <Field data-invalid={error ? true : undefined}>
-                    <FieldLabel htmlFor="export-confirm">Repita a senha</FieldLabel>
+                    <FieldLabel htmlFor="export-confirm">{t("export.confirm")}</FieldLabel>
                     <Input
                         id="export-confirm"
                         type="password"
@@ -68,7 +66,7 @@ function ExportCard({ busy, onExport }: { busy: boolean; onExport: (password: st
                 </Field>
                 <Button disabled={busy || !parsed.success} onClick={submit}>
                     <DownloadIcon />
-                    {busy ? "Gerando..." : "Baixar backup"}
+                    {busy ? t("export.busy") : t("export.submit")}
                 </Button>
             </CardContent>
         </Card>
@@ -83,6 +81,7 @@ type ImportCardProps = {
 }
 
 function ImportCard({ empty, importing, progress, onImport }: ImportCardProps) {
+    const { t } = useTranslation("system")
     const inputRef = useRef<HTMLInputElement>(null)
     const [file, setFile] = useState<File | null>(null)
     const [password, setPassword] = useState("")
@@ -92,25 +91,23 @@ function ImportCard({ empty, importing, progress, onImport }: ImportCardProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Importar backup</CardTitle>
-                <CardDescription>
-                    Restaura um arquivo exportado por aqui. Só funciona em sistema vazio (sem empresas), por exemplo num
-                    servidor novo que acabou de rodar as migrations.
-                </CardDescription>
+                <CardTitle>{t("import.title")}</CardTitle>
+                <CardDescription>{t("import.description")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 {empty ? null : (
                     <Alert>
                         <ShieldAlertIcon />
-                        <AlertTitle>Este sistema já tem dados</AlertTitle>
+                        <AlertTitle>{t("import.notEmptyTitle")}</AlertTitle>
                         <AlertDescription>
-                            Para não apagar nada por engano, a importação só roda quando não existe nenhuma empresa. Use
-                            um servidor novo, ou restaure com <code>pg_restore</code> (veja o deploy/README).
+                            {t("import.notEmptyBefore")}
+                            <code>pg_restore</code>
+                            {t("import.notEmptyAfter")}
                         </AlertDescription>
                     </Alert>
                 )}
                 <Field>
-                    <FieldLabel htmlFor="import-file">Arquivo (.hbk)</FieldLabel>
+                    <FieldLabel htmlFor="import-file">{t("import.file")}</FieldLabel>
                     <Input
                         id="import-file"
                         ref={inputRef}
@@ -122,7 +119,7 @@ function ImportCard({ empty, importing, progress, onImport }: ImportCardProps) {
                     {file ? <FieldDescription>{formatSize(file.size)}</FieldDescription> : null}
                 </Field>
                 <Field>
-                    <FieldLabel htmlFor="import-password">Senha do arquivo</FieldLabel>
+                    <FieldLabel htmlFor="import-password">{t("import.password")}</FieldLabel>
                     <Input
                         id="import-password"
                         type="password"
@@ -136,9 +133,7 @@ function ImportCard({ empty, importing, progress, onImport }: ImportCardProps) {
                     <div className="space-y-1.5">
                         <Progress value={progress} />
                         <p className="text-muted-foreground text-xs">
-                            {progress < 100
-                                ? `Enviando o arquivo: ${progress}%`
-                                : "Arquivo recebido. O servidor está decifrando e restaurando, não feche esta página."}
+                            {progress < 100 ? t("import.uploading", { progress }) : t("import.processing")}
                         </p>
                     </div>
                 ) : null}
@@ -148,15 +143,15 @@ function ImportCard({ empty, importing, progress, onImport }: ImportCardProps) {
                     onClick={() => setConfirming(true)}
                 >
                     <UploadIcon />
-                    {importing ? "Restaurando..." : "Restaurar backup"}
+                    {importing ? t("import.busy") : t("import.submit")}
                 </Button>
             </CardContent>
             <ConfirmDeleteDialog
                 open={confirming}
                 onOpenChange={setConfirming}
-                title="Restaurar este backup?"
-                description="O banco será substituído pelo conteúdo do arquivo, inclusive os usuários do painel: depois você entra com o login que estava no backup. Se algo falhar, o banco fica como estava."
-                confirmLabel="Restaurar"
+                title={t("import.confirmTitle")}
+                description={t("import.confirmDescription")}
+                confirmLabel={t("import.confirmLabel")}
                 onConfirm={async () => {
                     if (!file) return false
                     const ok = await onImport(file, password)
@@ -173,6 +168,7 @@ function ImportCard({ empty, importing, progress, onImport }: ImportCardProps) {
 }
 
 export function BackupPanel() {
+    const { t } = useTranslation("system")
     const { status } = useSystemStatus()
     const backup = useSystemBackup()
 
@@ -180,11 +176,11 @@ export function BackupPanel() {
         return (
             <Alert>
                 <ShieldAlertIcon />
-                <AlertTitle>Backup restaurado</AlertTitle>
+                <AlertTitle>{t("done.title")}</AlertTitle>
                 <AlertDescription className="space-y-3">
                     <p>{backup.imported}</p>
-                    <p>Reinicie a API e o worker para limpar conexões antigas do banco, e depois entre de novo.</p>
-                    <Button onClick={() => window.location.assign("/login")}>Ir para o login</Button>
+                    <p>{t("done.restart")}</p>
+                    <Button onClick={() => window.location.assign("/login")}>{t("done.login")}</Button>
                 </AlertDescription>
             </Alert>
         )

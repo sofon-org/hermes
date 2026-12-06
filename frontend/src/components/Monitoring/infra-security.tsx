@@ -2,6 +2,7 @@
 // Só clientes entram aqui: o Kamailio não controla o IP das operadoras.
 import { ShieldCheckIcon, ShieldOffIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ToneBadge } from "@/components/shared/badges/tone-badge"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { Button } from "@/components/ui/button"
@@ -48,16 +49,13 @@ function Empty({ text }: { text: string }) {
 }
 
 export function InfraSecurity({ security, kamailio, onUnban }: SecurityProps) {
+    const { t } = useTranslation("monitoring")
     const [target, setTarget] = useState<string | null>(null)
     return (
         <div className="grid gap-6 lg:grid-cols-3">
-            <Section
-                title="IPs banidos"
-                count={security.banned.length}
-                hint="Flood de requisições: o IP fica 5 min sem resposta. Também cai aqui quem passou do limite de senha errada."
-            >
+            <Section title={t("security.banned")} count={security.banned.length} hint={t("security.bannedHint")}>
                 {security.banned.length === 0 ? (
-                    <Empty text="Nenhum IP banido agora" />
+                    <Empty text={t("security.bannedEmpty")} />
                 ) : (
                     <Card className="gap-0 py-0">
                         <ul className="divide-y">
@@ -66,7 +64,7 @@ export function InfraSecurity({ security, kamailio, onUnban }: SecurityProps) {
                                     <ShieldOffIcon className="size-4 shrink-0 text-red-600 dark:text-red-400" />
                                     <span className="flex-1 font-mono text-[13px]">{row.ip}</span>
                                     <Button variant="outline" size="sm" onClick={() => setTarget(row.ip)}>
-                                        Liberar
+                                        {t("security.release")}
                                     </Button>
                                 </li>
                             ))}
@@ -75,12 +73,12 @@ export function InfraSecurity({ security, kamailio, onUnban }: SecurityProps) {
                 )}
             </Section>
             <Section
-                title="Falhas de autenticação"
+                title={t("security.authFailures")}
                 count={security.authFailures.length}
-                hint={`Senha errada por IP nos últimos 15 min. Passou de ${kamailio.authFailLimit}, o IP fica bloqueado até a contagem expirar.`}
+                hint={t("security.authHint", { limit: kamailio.authFailLimit })}
             >
                 {security.authFailures.length === 0 ? (
-                    <Empty text="Nenhuma falha recente" />
+                    <Empty text={t("security.authEmpty")} />
                 ) : (
                     <Card className="gap-0 py-0">
                         <ul className="divide-y">
@@ -92,13 +90,13 @@ export function InfraSecurity({ security, kamailio, onUnban }: SecurityProps) {
                                     </span>
                                     {row.blocked ? (
                                         <>
-                                            <ToneBadge tone="danger">Bloqueado</ToneBadge>
+                                            <ToneBadge tone="danger">{t("security.blocked")}</ToneBadge>
                                             <Button variant="outline" size="sm" onClick={() => setTarget(row.ip)}>
-                                                Liberar
+                                                {t("security.release")}
                                             </Button>
                                         </>
                                     ) : (
-                                        <ToneBadge tone="warning">Atenção</ToneBadge>
+                                        <ToneBadge tone="warning">{t("security.warning")}</ToneBadge>
                                     )}
                                 </li>
                             ))}
@@ -107,12 +105,12 @@ export function InfraSecurity({ security, kamailio, onUnban }: SecurityProps) {
                 )}
             </Section>
             <Section
-                title="Tráfego por IP"
+                title={t("security.traffic")}
                 count={security.traffic.length}
-                hint={`Requisições SIP por IP de cliente na janela atual. O limite é ${kamailio.pikeMaxHits ?? "-"} a cada 2 s; acima disso o IP é banido.`}
+                hint={t("security.trafficHint", { limit: kamailio.pikeMaxHits ?? "-" })}
             >
                 {security.traffic.length === 0 ? (
-                    <Empty text="Sem tráfego de clientes agora" />
+                    <Empty text={t("security.trafficEmpty")} />
                 ) : (
                     <Card className="gap-0 py-0">
                         <ul className="divide-y">
@@ -139,7 +137,9 @@ export function InfraSecurity({ security, kamailio, onUnban }: SecurityProps) {
                                         <span className="text-muted-foreground w-8 text-right text-xs tabular-nums">
                                             {row.hits}
                                         </span>
-                                        {row.banned ? <ToneBadge tone="danger">Banido</ToneBadge> : null}
+                                        {row.banned ? (
+                                            <ToneBadge tone="danger">{t("security.bannedBadge")}</ToneBadge>
+                                        ) : null}
                                     </li>
                                 )
                             })}
@@ -150,9 +150,9 @@ export function InfraSecurity({ security, kamailio, onUnban }: SecurityProps) {
             <ConfirmDeleteDialog
                 open={target !== null}
                 onOpenChange={(open) => !open && setTarget(null)}
-                title={`Liberar ${target ?? ""}?`}
-                description="O IP volta a ser atendido e as falhas de autenticação dele são zeradas. Se for um ataque, ele será banido de novo."
-                confirmLabel="Liberar"
+                title={t("security.confirmTitle", { ip: target ?? "" })}
+                description={t("security.confirmDescription")}
+                confirmLabel={t("security.release")}
                 onConfirm={() => (target ? onUnban(target) : Promise.resolve(false))}
             />
         </div>

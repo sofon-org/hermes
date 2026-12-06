@@ -91,8 +91,8 @@ describe('validateImportRows', () => {
             { prefix: '56', costPerMinute: 0.6, connectionFee: 0, minSeconds: 0, incrementSeconds: 6 },
         ])
         expect(rejected.map((item) => item.row)).toEqual([3, 4, 5])
-        expect(rejected[1]?.reason).toBe('Taxa inválida')
-        expect(rejected[2]?.reason).toBe('Mínimo inválido')
+        expect(rejected[1]?.reason).toBe('validation.rate_fee_invalid')
+        expect(rejected[2]?.reason).toBe('validation.rate_min_invalid')
     })
     test('recusa a linha ruim com a posição e o motivo e segue com as outras', () => {
         const { valid, rejected } = validateImportRows([
@@ -105,9 +105,9 @@ describe('validateImportRows', () => {
         ])
         expect(valid.map((rate) => rate.prefix)).toEqual(['55'])
         expect(rejected.map((item) => item.row)).toEqual([2, 3, 4, 5, 6])
-        expect(rejected[0]?.reason).toContain('Prefixo')
-        expect(rejected[1]).toMatchObject({ prefix: '5511', reason: 'Custo inválido' })
-        expect(rejected[4]?.reason).toBe('Incremento inválido')
+        expect(rejected[0]?.reason).toBe('validation.prefix_length')
+        expect(rejected[1]).toMatchObject({ prefix: '5511', reason: 'validation.rate_cost_invalid' })
+        expect(rejected[4]?.reason).toBe('validation.rate_increment_invalid')
     })
     test('prefixo repetido no arquivo: vale a primeira linha, a outra é recusada', () => {
         const { valid, rejected } = validateImportRows([
@@ -117,6 +117,6 @@ describe('validateImportRows', () => {
         expect(valid).toEqual([
             { prefix: '55', costPerMinute: 0.05, connectionFee: 0, minSeconds: 0, incrementSeconds: 1 },
         ])
-        expect(rejected).toEqual([{ row: 2, prefix: '55', reason: expect.stringContaining('repetido') }])
+        expect(rejected).toEqual([{ row: 2, prefix: '55', reason: 'validation.duplicate_prefix' }])
     })
 })

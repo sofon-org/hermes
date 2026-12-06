@@ -1,10 +1,10 @@
 ---
 name: Hermes
-description: Painel de operação de SIP trunking no estilo do Linear, escuro por padrão, lista densa em linhas, neutros puros e um único acento esmeralda.
+description: Painel de operação de SIP trunking no estilo do Linear, escuro por padrão, lista densa em linhas, neutros puros e um único acento laranja.
 colors:
-  primary-light: "oklch(0.508 0.118 165.612)"
-  primary-dark: "oklch(0.432 0.095 166.913)"
-  primary-foreground: "oklch(0.979 0.021 166.113)"
+  primary-light: "oklch(0.67 0.21 40)"
+  primary-dark: "oklch(0.67 0.21 40)"
+  primary-foreground: "oklch(0.22 0.07 36)"
   background-light: "oklch(1 0 0)"
   foreground-light: "oklch(0.145 0 0)"
   sidebar-light: "oklch(0.985 0 0)"
@@ -23,9 +23,9 @@ colors:
   ring-dark: "oklch(0.556 0 0)"
   destructive-light: "oklch(0.577 0.245 27.325)"
   destructive-dark: "oklch(0.704 0.191 22.216)"
-  chart-emerald-1: "oklch(0.845 0.143 164.978)"
-  chart-emerald-2: "oklch(0.696 0.17 162.48)"
-  chart-emerald-3: "oklch(0.596 0.145 163.225)"
+  chart-orange-1: "oklch(0.85 0.13 80)"
+  chart-orange-2: "oklch(0.77 0.16 62)"
+  chart-orange-3: "oklch(0.70 0.18 48)"
 typography:
   title:
     fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
@@ -115,21 +115,21 @@ components:
 
 Hermes é uma ferramenta de trabalho, não uma vitrine. A referência pinada pelo usuário é o Linear: divisórias de 1px, lista densa em linhas, quase nenhum cartão, teclado em primeiro lugar (Cmd+K e atalhos "G"). O sistema recusa o painel admin de cartões iguais com número grande e ícone.
 
-O tema escuro é o padrão (`ThemeProvider defaultTheme="dark"` em `src/main.tsx`) e existe um gêmeo claro. Os dois usam neutros puros, sem matiz (croma 0), e um único acento esmeralda. Toda a aparência vive nos blocos `:root` e `.dark` de `src/index.css`, com valores escolhidos pelo usuário; trocar de tema é trocar esses valores, não mexer nas telas. A densidade é alta: corpo em 13px, controles de 28px, linhas de lista com 10px de padding vertical.
+O tema escuro é o padrão (`ThemeProvider defaultTheme="dark"` em `src/main.tsx`) e existe um gêmeo claro. Os dois usam neutros puros, sem matiz (croma 0), e um único acento laranja (o do logo, `#E4572E`, subido para matiz 45 para não se confundir com o vermelho de erro). Toda a aparência vive nos blocos `:root` e `.dark` de `src/index.css`, com valores escolhidos pelo usuário; trocar de tema é trocar esses valores, não mexer nas telas. A densidade é alta: corpo em 13px, controles de 28px, linhas de lista com 10px de padding vertical.
 
 Rejeições confirmadas pelo usuário: "nada de borda reta sem radius" (todo elemento tem canto arredondado) e "minimalista mas moderno". Não há imagens raster nem ilustração; a identidade vem de cor, tipo e raio.
 
 **Key Characteristics:**
-- Neutros puros (croma 0) nos dois temas; o único matiz da interface é o esmeralda.
+- Neutros puros (croma 0) nos dois temas; o único matiz da interface é o laranja.
 - Sidebar na variante inset: a cor da sidebar pinta o quadro atrás do painel de conteúdo arredondado. No escuro ela é mais clara que o conteúdo (L 0.205 contra 0.145); no claro é um cinza levemente mais escuro que o branco (L 0.985 contra 1).
-- Um único acento esmeralda para ação primária, seleção, foco e o ponto "ao vivo"; verde, âmbar, vermelho e azul céu só para estado.
+- Um único acento laranja para ação primária, seleção, foco e o ponto "ao vivo"; verde, âmbar, vermelho e azul céu só para estado.
 - Profundidade por camadas tonais e anel de 1px, não por sombra.
 - Inter Variable com algarismos tabulares, escala curta e fixa.
 - Cantos sempre arredondados; raio base de 0.625rem.
 
 ## Colors
 
-Paleta de neutros puros com um esmeralda médio e quatro cores de estado vindas do Tailwind.
+Paleta de neutros puros com um laranja de marca e quatro cores de estado vindas do Tailwind.
 
 ### Primary
 - **Esmeralda de Ação** (oklch(0.508 0.118 165.612) no claro, oklch(0.432 0.095 166.913) no escuro): botão principal, link, anel de seleção de texto (a 40%), ponto pulsante de "canais agora" e escala `chart-1` a `chart-5` (mesmo matiz, do claro ao escuro). No escuro o primário é mais escuro que no claro. Texto sobre ele: oklch(0.979 0.021 166.113). Na sidebar o item primário usa oklch(0.596 0.145 163.225) no claro e oklch(0.696 0.17 162.48) no escuro.
@@ -146,9 +146,9 @@ Paleta de neutros puros com um esmeralda médio e quatro cores de estado vindas 
 - **Sucesso** esmeralda, **Atenção** âmbar, **Perigo** vermelho e **Em curso** azul céu (sky): aplicados como fundo translúcido de 12 a 14% mais texto do mesmo tom (`ToneBadge`, `src/components/shared/badges/tone-badge.tsx`). Vêm da paleta Tailwind (emerald, amber, red, sky), não de tokens próprios. Destrutivo usa `--destructive` (oklch(0.577 0.245 27.325) claro, oklch(0.704 0.191 22.216) escuro).
 
 ### Named Rules
-**The One Voice Rule.** O esmeralda é a única cor de marca. Estado (verde, âmbar, vermelho, azul céu) nunca decora, e o azul céu do selo `info` não é um segundo acento.
+**The One Voice Rule.** O laranja é a única cor de marca. Estado (verde, âmbar, vermelho, azul céu) nunca decora, e o azul céu do selo `info` não é um segundo acento.
 
-**The Pure Neutral Rule.** Neutros têm croma 0; não reintroduza matiz frio ou quente nos cinzas. A cor da interface vem só do esmeralda e do estado.
+**The Pure Neutral Rule.** Neutros têm croma 0; não reintroduza matiz frio ou quente nos cinzas. A cor da interface vem só do laranja e do estado.
 
 ## Typography
 
@@ -206,7 +206,7 @@ Raio base `--radius: 0.625rem`. Escala derivada: sm 0.375rem, md 0.5rem, lg 0.62
 
 ### Buttons
 - **Shape:** `rounded-md` (0.5rem), altura de 28px (xs 20, sm 24, lg 32).
-- **Primary:** fundo esmeralda, texto `primary-foreground`, 12px peso 500; hover a 80%.
+- **Primary:** fundo laranja, texto `primary-foreground`: tom 950 do laranja no escuro (5,4:1) e creme no claro (cerca de 3:1, escolha de marca), 12px peso 500; hover a 80%.
 - **Outline / Secondary / Ghost:** outline com borda e fundo `input/30` no escuro; secondary tonal; ghost só no hover (`muted`).
 - **Destructive:** fundo vermelho a 10 a 20%, texto vermelho, nunca vermelho chapado.
 - **Hover / Focus:** foco com anel de 2px a 30% de `ring`; `active` desloca 1px para baixo; desabilitado a 50%.
@@ -235,14 +235,14 @@ Raio base `--radius: 0.625rem`. Escala derivada: sm 0.375rem, md 0.5rem, lg 0.62
 Diálogo `rounded-xl` sem padding, aberto por Cmd+K em qualquer tela: telas, tenants, criar e ações. Botão "Buscar" na barra superior mostra `⌘K` em um `kbd` arredondado.
 
 ### Metrics Strip
-`dl` em grade com gap de 1px sobre `card/40`, células em `background`, rótulo cinza de 12px e valor de 1.25rem peso 600 tabular; o ASR ganha cor de estado; o ponto esmeralda pulsante marca dado ao vivo e respeita `prefers-reduced-motion`.
+`dl` em grade com gap de 1px sobre `card/40`, células em `background`, rótulo cinza de 12px e valor de 1.25rem peso 600 tabular; o ASR ganha cor de estado; o ponto verde pulsante marca dado ao vivo e respeita `prefers-reduced-motion`.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** mudar a aparência nos tokens de `src/index.css` e não em classes soltas nas telas.
 - **Do** dar `rounded-md` a controles, `rounded-xl` a painéis e dialogs, pílula a selos.
-- **Do** usar esmeralda só para ação, seleção e foco; estado com verde, âmbar, vermelho e azul céu translúcidos.
+- **Do** usar laranja só para ação, seleção e foco; estado com verde, âmbar, vermelho e azul céu translúcidos.
 - **Do** manter neutros em croma 0 nos dois temas.
 - **Do** separar linhas por divisória de 1px e hover em `accent`, em vez de cartões empilhados.
 - **Do** usar `bg-foreground/6` no cabeçalho e no rodapé de dialog, igual nos dois temas.

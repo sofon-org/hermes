@@ -3,7 +3,9 @@ import { createRouter, RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "@/index.css"
-import { AppPending } from "@/components/shared/feedback/app-pending"
+import "@/lib/i18n"
+import { PageSkeleton } from "@/components/shared/feedback/page-skeleton"
+import { LanguageBoundary } from "@/components/shared/providers/language-boundary"
 import { QueryProvider, queryClient } from "@/components/shared/providers/query-provider"
 import { ThemeProvider } from "@/components/shared/providers/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -14,7 +16,7 @@ const router = createRouter({
     routeTree,
     context: { queryClient },
     defaultPreload: "intent",
-    defaultPendingComponent: AppPending,
+    defaultPendingComponent: PageSkeleton,
     // espera de 300 ms antes de mostrar (evita piscar em navegação rápida) e fica no mínimo 600 ms (não some de repente)
     defaultPendingMs: 300,
     defaultPendingMinMs: 600,
@@ -38,12 +40,14 @@ if (!root) throw new Error("#root não encontrado")
 
 createRoot(root).render(
     <StrictMode>
-        <ThemeProvider defaultTheme="dark">
-            <QueryProvider>
-                <TooltipProvider>
-                    <RouterProvider router={router} />
-                </TooltipProvider>
-            </QueryProvider>
-        </ThemeProvider>
+        <LanguageBoundary>
+            <ThemeProvider defaultTheme="dark">
+                <QueryProvider>
+                    <TooltipProvider>
+                        <RouterProvider router={router} />
+                    </TooltipProvider>
+                </QueryProvider>
+            </ThemeProvider>
+        </LanguageBoundary>
     </StrictMode>,
 )

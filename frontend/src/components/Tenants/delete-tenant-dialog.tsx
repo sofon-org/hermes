@@ -1,6 +1,7 @@
 // Confirmação de apagar tenant: lista os DIDs dele e, se houver, devolve os números ao estoque antes de apagar.
 
 import { InfoIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -8,6 +9,7 @@ import { useReleaseDids, useTenantDids } from "@/hooks/use-dids"
 import type { DeleteTenantDialogProps } from "./types"
 
 export function DeleteTenantDialog({ tenant, onOpenChange, onDelete }: DeleteTenantDialogProps) {
+    const { t } = useTranslation("tenants")
     const { dids, loading } = useTenantDids(tenant?.id ?? null)
     const releaseDids = useReleaseDids()
     const hasDids = dids.length > 0
@@ -22,9 +24,9 @@ export function DeleteTenantDialog({ tenant, onOpenChange, onDelete }: DeleteTen
         <ConfirmDeleteDialog
             open={tenant !== null}
             onOpenChange={onOpenChange}
-            title="Apagar tenant"
-            description={`Apagar ${tenant?.name ?? "o tenant"}? As contas SIP e os usuários vão junto.`}
-            confirmLabel={hasDids ? "Devolver números e apagar" : "Apagar"}
+            title={t("delete.title")}
+            description={t("delete.description", { name: tenant?.name ?? t("delete.fallbackName") })}
+            confirmLabel={hasDids ? t("delete.confirmWithDids") : t("delete.confirm")}
             onConfirm={confirm}
         >
             {loading ? (
@@ -32,9 +34,7 @@ export function DeleteTenantDialog({ tenant, onOpenChange, onDelete }: DeleteTen
             ) : hasDids ? (
                 <Alert variant="info" className="my-4">
                     <InfoIcon />
-                    <AlertTitle>
-                        {dids.length === 1 ? "Este número volta" : `Estes ${dids.length} números voltam`} para o estoque
-                    </AlertTitle>
+                    <AlertTitle>{t("delete.returnToStock", { count: dids.length })}</AlertTitle>
                     <AlertDescription>
                         <ul className="mt-1.5 flex flex-wrap gap-1.5">
                             {dids.map((did) => (

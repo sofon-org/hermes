@@ -15,7 +15,7 @@ export async function bootstrapRoutes(router: FastifyInstance) {
             config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
             schema: {
                 tags,
-                summary: 'Se o servidor ainda precisa do primeiro acesso (nenhum usuário cadastrado)',
+                summary: 'Whether the server still needs the first access (no user registered)',
                 response: responses({ 200: BootstrapStatusResponse }, []),
             },
         },
@@ -28,7 +28,7 @@ export async function bootstrapRoutes(router: FastifyInstance) {
             schema: {
                 tags,
                 summary:
-                    'Primeiro acesso: cria o super_admin, o plano de rotas inicial e o domínio SIP base (header x-bootstrap-token quando exigido)',
+                    'First access: creates the super_admin, the initial route plan and the base SIP domain (x-bootstrap-token header when required)',
                 body: bootstrapSchema,
                 response: responses({ 201: AuthUserResponse }, [400, 403, 404, 409, 429, 500]),
             },

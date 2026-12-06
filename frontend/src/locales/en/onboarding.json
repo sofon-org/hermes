@@ -1,0 +1,133 @@
+{
+    "steps": {
+        "company": {
+            "label": "Company",
+            "title": "Company details",
+            "hint": "Name, SIP domain and channel limits."
+        },
+        "account": {
+            "label": "Extension",
+            "title": "First extension",
+            "hint": "You create the other extensions later, on the company page."
+        },
+        "number": {
+            "label": "Number",
+            "title": "Inbound number",
+            "hint": "The number the customer advertises. Calls ring on the extension."
+        },
+        "review": {
+            "label": "Review",
+            "title": "Review and create",
+            "hint": "Check everything. Nothing is created before the final button."
+        }
+    },
+    "didMode": {
+        "stock": "Use a number from stock",
+        "new": "Add a new number",
+        "skip": "Do it later"
+    },
+    "progress": {
+        "tenant": "Company created",
+        "account": "Extension created",
+        "did": "Number assigned to the extension",
+        "caller-id": "Number set as the extension's caller ID"
+    },
+    "failure": {
+        "tenant": "Could not create the company",
+        "account": "The company was created, but the extension was not",
+        "did": "The company and the extension were created, but the number was not assigned",
+        "caller-id": "Everything was created, but the number did not become the extension's caller ID",
+        "unexpected": "unexpected error"
+    },
+    "validation": {
+        "chooseNumber": "Choose the number",
+        "invalidE164": "Invalid E.164 number (e.g. 5511912345678)",
+        "noteMax": "Maximum of 1000 characters",
+        "domainTaken": "Domain already in use by {{owner}}",
+        "numberInUse": "This number is already in use by another company",
+        "numberInStock": "This number is already in stock: choose \"Use a number from stock\""
+    },
+    "wizard": {
+        "back": "Tenants",
+        "title": "New company",
+        "description": "Guided setup: company, extension and number in a single flow. Review everything before creating.",
+        "stepOf": "Step {{step}} of {{total}}",
+        "stepsLabel": "Steps",
+        "previous": "Back",
+        "next": "Continue",
+        "checking": "Checking...",
+        "retry": "Try again",
+        "create": "Create company",
+        "companyName": "Company name",
+        "companyNamePlaceholder": "E.g. Company X",
+        "sipDomain": "SIP domain",
+        "sipDomainPlaceholder": "companyx.sip.example.com",
+        "sipDomainDescription": "Extensions register on this domain. Suggested from the name.",
+        "maxInbound": "Inbound channels",
+        "maxOutbound": "Outbound channels",
+        "routePlan": "Route plan",
+        "loading": "Loading...",
+        "routePlanPlaceholder": "Choose the plan",
+        "routePlanDescription": "Defines which way the company's outbound calls leave.",
+        "username": "Extension username",
+        "usernameDescription": "What the phone uses to register.",
+        "areaCode": "Area code",
+        "allowExternalCallerId": "Allow external caller ID (open BINA)",
+        "allowExternalCallerIdDescription": "The company sends any number it wants as the origin, for example the end customer's.",
+        "didSource": "Where the number comes from",
+        "stockDid": "Number in stock",
+        "searchNumber": "Search number...",
+        "noNumberFound": "No numbers found.",
+        "chooseNumber": "Choose the number",
+        "stockEmpty": "There are no numbers in stock. Add a new one or do it later.",
+        "newNumber": "Number (E.164)",
+        "didNote": "Note (optional)",
+        "didNotePlaceholder": "E.g. carrier, contract, who asked",
+        "didNoteDescription": "Only the team sees this. It is saved on the number.",
+        "useAsCallerId": "Use as the extension's caller ID",
+        "useAsCallerIdDescription": "The extension's outbound calls leave with this number."
+    },
+    "review": {
+        "chipInbound": "{{value}} inbound channels",
+        "chipOutbound": "{{value}} outbound",
+        "chipPlan": "Plan {{plan}}",
+        "account": "Extension",
+        "accountDetail": "Area code {{areaCode}}, {{callerId}}, password generated on create",
+        "externalAllowed": "external caller ID allowed",
+        "externalDenied": "no external caller ID",
+        "number": "Number",
+        "later": "Left for later",
+        "laterDetail": "Assign a number later, on the company page",
+        "numberDetail": "Rings on extension {{username}}",
+        "numberDetailCallerId": "Rings on extension {{username}} and becomes its caller ID",
+        "company": "company",
+        "edit": "Edit",
+        "editAria": "Edit {{label}}"
+    },
+    "preview": {
+        "title": "How it will look",
+        "domainFallback": "company.domain",
+        "nameFallback": "Company name",
+        "accountFallback": "extension",
+        "openCallerId": "Open BINA",
+        "ownCallerId": "Caller ID of its own number",
+        "noNumber": "no number yet",
+        "ringsOn": "rings on extension {{username}}",
+        "channels": "{{inbound}} inbound channels, {{outbound}} outbound"
+    },
+    "success": {
+        "badge": "Setup complete",
+        "title": "{{name}} is ready",
+        "fallbackName": "Company",
+        "subtitle": "The extension can now register and receive calls.",
+        "summary": "Company details",
+        "company": "Company",
+        "sipDomain": "SIP domain",
+        "account": "Extension",
+        "number": "Number",
+        "viewPassword": "View extension password",
+        "another": "Add another",
+        "open": "Open company",
+        "secretTitle": "Extension password"
+    }
+}

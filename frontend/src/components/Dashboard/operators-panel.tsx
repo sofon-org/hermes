@@ -1,17 +1,12 @@
 // Estado das operadoras (troncos): ponto de cor por situação e a taxa de atendimento do período, quando há chamadas.
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { OperatorHealth } from "@/hooks/use-dashboard"
 import { formatPercent } from "@/hooks/use-metrics"
 import { cn } from "@/lib/utils"
 import type { OperatorsPanelProps } from "./types"
 
-const stateLabel: Record<OperatorHealth["state"], string> = {
-    active: "Ativa",
-    failing: "Falhando",
-    inactive: "Inativa",
-    down: "Fora do ar",
-}
 const dotClass: Record<OperatorHealth["state"], string> = {
     active: "bg-emerald-500",
     failing: "bg-red-500",
@@ -20,12 +15,13 @@ const dotClass: Record<OperatorHealth["state"], string> = {
 }
 
 export function OperatorsPanel({ operators, loading }: OperatorsPanelProps) {
+    const { t } = useTranslation("dashboard")
     return (
         <section className="bg-card/40 flex flex-col overflow-hidden rounded-xl border lg:h-0 lg:min-h-full">
             <header className="flex shrink-0 items-center justify-between border-b px-4 py-2.5">
-                <h2 className="text-[13px] font-medium">Operadoras</h2>
+                <h2 className="text-[13px] font-medium">{t("operators.title")}</h2>
                 <Link to="/trunks" className="text-muted-foreground hover:text-foreground text-xs">
-                    Gerenciar
+                    {t("operators.manage")}
                 </Link>
             </header>
             {loading ? (
@@ -35,7 +31,7 @@ export function OperatorsPanel({ operators, loading }: OperatorsPanelProps) {
                     ))}
                 </div>
             ) : operators.length === 0 ? (
-                <p className="text-muted-foreground p-4 text-[13px]">Nenhuma operadora cadastrada.</p>
+                <p className="text-muted-foreground p-4 text-[13px]">{t("operators.empty")}</p>
             ) : (
                 <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
                     {operators.map((operator) => (
@@ -52,10 +48,12 @@ export function OperatorsPanel({ operators, loading }: OperatorsPanelProps) {
                                             "text-red-600 dark:text-red-400",
                                     )}
                                 >
-                                    {stateLabel[operator.state]}
+                                    {t(`operators.state.${operator.state}`)}
                                 </p>
                                 <p className="text-muted-foreground tabular-nums">
-                                    {operator.asr === null ? "sem chamadas" : `ASR ${formatPercent(operator.asr)}`}
+                                    {operator.asr === null
+                                        ? t("operators.noCalls")
+                                        : t("operators.asr", { value: formatPercent(operator.asr) })}
                                 </p>
                             </div>
                         </li>

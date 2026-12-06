@@ -1,6 +1,7 @@
 // Dialog de criar e editar tarifa (react-hook-form + zod): prefixo, custo por minuto, taxa por discagem e cobrança (mínimo/incremento, como 30/6).
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormTextField } from "@/components/form/form-text-field"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,12 +18,13 @@ import type { TrunkRateFormDialogProps } from "./types"
 
 export function TrunkRateFormDialog(props: TrunkRateFormDialogProps) {
     const { open, onOpenChange, rate } = props
+    const { t } = useTranslation("rates")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{rate ? "Editar tarifa" : "Nova tarifa"}</DialogTitle>
-                    <DialogDescription>Vale o prefixo mais longo que casar com o destino da chamada.</DialogDescription>
+                    <DialogTitle>{rate ? t("dialog.titleEdit") : t("dialog.titleNew")}</DialogTitle>
+                    <DialogDescription>{t("dialog.description")}</DialogDescription>
                 </DialogHeader>
                 <TrunkRateFormBody {...props} />
             </DialogContent>
@@ -33,6 +35,7 @@ export function TrunkRateFormDialog(props: TrunkRateFormDialogProps) {
 // Montado só com o dialog aberto, então cada abertura começa com o formulário limpo.
 function TrunkRateFormBody(props: TrunkRateFormDialogProps) {
     const { onOpenChange, rate } = props
+    const { t } = useTranslation("rates")
     const {
         control,
         handleSubmit,
@@ -50,48 +53,48 @@ function TrunkRateFormBody(props: TrunkRateFormDialogProps) {
                 <FormTextField
                     control={control}
                     name="prefix"
-                    label="Prefixo"
-                    placeholder="Ex: 5511"
+                    label={t("form.prefix")}
+                    placeholder={t("form.prefixPlaceholder")}
                     inputMode="numeric"
-                    description="Dígitos do destino em E.164, sem o +."
+                    description={t("form.prefixDescription")}
                 />
                 <FormTextField
                     control={control}
                     name="costPerMinute"
-                    label="Custo por minuto (R$)"
-                    placeholder="Ex: 0,045"
-                    description="Até 6 casas decimais."
+                    label={t("form.costPerMinute")}
+                    placeholder={t("form.costPerMinutePlaceholder")}
+                    description={t("form.costPerMinuteDescription")}
                 />
                 <FormTextField
                     control={control}
                     name="connectionFee"
-                    label="Custo por discagem (R$)"
-                    placeholder="Ex: 0,01"
-                    description="Taxa fixa por chamada atendida, somada ao custo por minuto. 0 se não houver."
+                    label={t("form.connectionFee")}
+                    placeholder={t("form.connectionFeePlaceholder")}
+                    description={t("form.connectionFeeDescription")}
                 />
                 <div className="grid grid-cols-2 gap-3">
                     <FormTextField
                         control={control}
                         name="minSeconds"
-                        label="Mínimo (segundos)"
+                        label={t("form.minSeconds")}
                         inputMode="numeric"
-                        description="Cobra no mínimo isto. 0 = sem mínimo."
+                        description={t("form.minSecondsDescription")}
                     />
                     <FormTextField
                         control={control}
                         name="incrementSeconds"
-                        label="Incremento (segundos)"
+                        label={t("form.incrementSeconds")}
                         inputMode="numeric"
-                        description="Depois do mínimo, de quanto em quanto cobra."
+                        description={t("form.incrementSecondsDescription")}
                     />
                 </div>
             </FieldGroup>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                    Cancelar
+                    {t("dialog.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar"}
+                    {isSubmitting ? t("dialog.saving") : t("dialog.save")}
                 </Button>
             </DialogFooter>
         </form>

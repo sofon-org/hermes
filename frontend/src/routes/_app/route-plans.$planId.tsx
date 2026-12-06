@@ -2,6 +2,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { ArrowLeftIcon, InfoIcon, PlusIcon } from "lucide-react"
 import { useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import { OutboundRouteFormDialog } from "@/components/RoutePlans/outbound-route-form-dialog"
 import { OutboundRoutesTable } from "@/components/RoutePlans/outbound-routes-table"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
@@ -15,6 +16,7 @@ import { useAllTrunkGroups } from "@/hooks/use-trunk-groups"
 export const Route = createFileRoute("/_app/route-plans/$planId")({ component: RoutePlanDetailPage })
 
 function RoutePlanDetailPage() {
+    const { t } = useTranslation("routePlans")
     const { planId } = Route.useParams()
     const { plan, loading: planLoading, notFound } = useRoutePlan(planId)
     const routes = useOutboundRoutes(planId)
@@ -29,19 +31,19 @@ function RoutePlanDetailPage() {
         <>
             <Button variant="ghost" size="sm" className="mb-2 -ml-2" render={<Link to="/route-plans" />}>
                 <ArrowLeftIcon />
-                Planos de rota
+                {t("detail.back")}
             </Button>
             {planLoading ? (
                 <Skeleton className="mb-4 h-10 w-64" />
             ) : (
                 <PageHeader
-                    title={plan?.name ?? (notFound ? "Plano não encontrado" : "Plano de rota")}
-                    description="Rotas do plano: prefixo de destino e grupo de tronco por onde sai."
+                    title={plan?.name ?? (notFound ? t("detail.notFound") : t("detail.fallbackTitle"))}
+                    description={t("detail.description")}
                     actions={
                         plan ? (
                             <Button onClick={() => setCreating(true)}>
                                 <PlusIcon />
-                                Nova rota
+                                {t("detail.newRoute")}
                             </Button>
                         ) : null
                     }
@@ -50,8 +52,7 @@ function RoutePlanDetailPage() {
             <p className="text-muted-foreground mb-3 flex items-start gap-1.5 text-xs">
                 <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
                 <span>
-                    O prefixo mais longo vence. A rota <code className="font-mono">19</code> cobre os números de
-                    emergência (190 a 199), que saem como discados.
+                    <Trans t={t} i18nKey="detail.hint" components={{ code: <code className="font-mono" /> }} />
                 </span>
             </p>
             {notFound ? null : (
@@ -81,8 +82,8 @@ function RoutePlanDetailPage() {
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar rota"
-                description={`Apagar a rota ${deleting?.name ?? ""}? Os números desse prefixo passam a cair na próxima rota que casar.`}
+                title={t("confirm.deleteRouteTitle")}
+                description={t("confirm.deleteRouteDescription", { name: deleting?.name ?? "" })}
                 onConfirm={() => (deleting ? routes.deleteRoute(deleting.id) : Promise.resolve(false))}
             />
         </>

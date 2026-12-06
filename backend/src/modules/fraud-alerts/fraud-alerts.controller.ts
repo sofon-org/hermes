@@ -5,5 +5,5 @@ import { listFraudAlertsQuerySchema } from './schemas/fraud-alert.schema'
 
 export const list = withErrorHandling(async (req, reply) => {
     const result = await FraudAlertsService.listFraudAlerts(listFraudAlertsQuerySchema.parse(req.query))
-    return reply.send({ success: true, message: 'Alertas de fraude listados', ...result })
+    return reply.send({ success: true, message: 'Fraud alerts listed', ...result })
 })

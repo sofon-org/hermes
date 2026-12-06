@@ -1,6 +1,7 @@
 // Paleta de comandos (Cmd+K ou Ctrl+K): ir para uma tela, abrir um tenant, alternar o tema e sair.
 import { useNavigate } from "@tanstack/react-router"
 import { LogOutIcon, MoonIcon, PlusIcon, SunIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { useTheme } from "@/components/shared/providers/theme-provider"
 import {
     Command,
@@ -19,6 +20,7 @@ import { navGroups } from "@/lib/nav"
 type CommandPaletteProps = { open: boolean; onOpenChange: (open: boolean) => void }
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
+    const { t } = useTranslation("nav")
     const navigate = useNavigate()
     const { logout } = useAuth()
     const { theme, setTheme } = useTheme()
@@ -34,30 +36,30 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         <CommandDialog
             open={open}
             onOpenChange={onOpenChange}
-            title="Buscar"
-            description="Ir para uma tela, tenant ou ação"
+            title={t("palette.title")}
+            description={t("palette.description")}
         >
             <Command>
-                <CommandInput placeholder="Ir para uma tela, abrir um tenant..." />
+                <CommandInput placeholder={t("palette.placeholder")} />
                 <CommandList>
-                    <CommandEmpty>Nada encontrado.</CommandEmpty>
+                    <CommandEmpty>{t("palette.empty")}</CommandEmpty>
                     {navGroups.map((group) => (
-                        <CommandGroup key={group.label} heading={group.label}>
+                        <CommandGroup key={group.label} heading={t(group.label)}>
                             {group.items.map((item) => (
                                 <CommandItem
                                     key={item.to}
-                                    value={item.label}
+                                    value={t(item.label)}
                                     onSelect={() => run(() => navigate({ to: item.to }))}
                                 >
                                     <item.icon />
-                                    {item.label}
-                                    <span className="text-muted-foreground text-xs">{item.hint}</span>
+                                    {t(item.label)}
+                                    <span className="text-muted-foreground text-xs">{t(item.hint)}</span>
                                 </CommandItem>
                             ))}
                         </CommandGroup>
                     ))}
                     {tenants.tenants.length > 0 ? (
-                        <CommandGroup heading="Tenants">
+                        <CommandGroup heading={t("palette.tenants")}>
                             {tenants.tenants.map((tenant) => (
                                 <CommandItem
                                     key={tenant.id}
@@ -77,39 +79,39 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         </CommandGroup>
                     ) : null}
                     <CommandSeparator />
-                    <CommandGroup heading="Criar">
+                    <CommandGroup heading={t("palette.create")}>
                         <CommandItem
-                            value="novo tronco operadora"
+                            value={t("palette.newTrunkSearch")}
                             onSelect={() => run(() => navigate({ to: "/trunks", search: { new: true } }))}
                         >
                             <PlusIcon />
-                            Novo tronco
+                            {t("palette.newTrunk")}
                         </CommandItem>
                         <CommandItem
-                            value="nova empresa tenant cliente ramal did"
+                            value={t("palette.newCompanySearch")}
                             onSelect={() => run(() => navigate({ to: "/tenants/new" }))}
                         >
                             <PlusIcon />
-                            Nova empresa (guiado: empresa, ramal e número)
+                            {t("palette.newCompany")}
                         </CommandItem>
                         <CommandItem
-                            value="novo did numero estoque"
+                            value={t("palette.newDidSearch")}
                             onSelect={() => run(() => navigate({ to: "/dids", search: { new: true } }))}
                         >
                             <PlusIcon />
-                            Novo DID (em estoque ou atribuído)
+                            {t("palette.newDid")}
                         </CommandItem>
                     </CommandGroup>
-                    <CommandGroup heading="Ações">
+                    <CommandGroup heading={t("palette.actions")}>
                         <CommandItem
-                            value="alternar tema claro escuro"
+                            value={t("palette.toggleThemeSearch")}
                             onSelect={() => run(() => setTheme(theme === "dark" ? "light" : "dark"))}
                         >
                             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-                            Alternar tema
+                            {t("palette.toggleTheme")}
                         </CommandItem>
                         <CommandItem
-                            value="sair"
+                            value={t("palette.logoutSearch")}
                             onSelect={() =>
                                 run(async () => {
                                     await logout()
@@ -118,7 +120,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                             }
                         >
                             <LogOutIcon />
-                            Sair
+                            {t("sidebar.logout")}
                         </CommandItem>
                     </CommandGroup>
                 </CommandList>

@@ -3,17 +3,43 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod'
 import { ZodError } from 'zod'
+import { type ErrorCode, type ErrorParams, formatErrorMessage, isErrorCode } from './error-codes'
 import { logger } from './logging/logger'
 
+// `code` estável vai na resposta e o painel traduz; `message` sai em inglês do catálogo (ver error-codes.ts).
 export class AppError extends Error {
+    public readonly params?: ErrorParams
+
     constructor(
-        message: string,
+        public readonly code: ErrorCode,
         public statusCode = 400,
-        // erro original de quem foi embrulhado (rede, storage, ERP): só vai para o log, nunca para a resposta.
-        options?: ErrorOptions,
+        // `cause`: erro original de quem foi embrulhado (rede, storage, ERP), só vai para o log, nunca para a resposta.
+        options?: ErrorOptions & { params?: ErrorParams },
     ) {
-        super(message, options)
+        super(formatErrorMessage(code, options?.params), options)
+        this.params = options?.params
     }
+}
+
+// Parâmetros que o Zod expõe por issue e que o painel usa para montar a frase (mínimo, máximo, formato esperado).
+const ZOD_PARAM_KEYS = ['minimum', 'maximum', 'expected', 'format', 'origin', 'values'] as const
+
+const toValidationError = (issue: { path: PropertyKey[] | string; code: string; message: string }) => {
+    const path = Array.isArray(issue.path) ? issue.path.map(String).join('.') : String(issue.path)
+    const params: ErrorParams = {}
+    // `.refine(fn, { message, params })` põe os parâmetros do schema em `issue.params`
+    Object.assign(params, (issue as { params?: ErrorParams }).params)
+    for (const key of ZOD_PARAM_KEYS) {
+        const value = (issue as Record<string, unknown>)[key]
+        if (typeof value === 'string' || typeof value === 'number') params[key] = value
+        else if (typeof value === 'bigint') params[key] = Number(value)
+        else if (Array.isArray(value)) params[key] = value.join(', ')
+    }
+    // mensagem customizada do schema é um código do catálogo; as padrão do Zod viram `zod.<issue.code>`
+    if (isErrorCode(issue.message)) {
+        return { path, code: issue.message, message: formatErrorMessage(issue.message, params), params }
+    }
+    return { path, code: `zod.${issue.code}`, message: issue.message, params }
 }
 
 const isFastifyClientError = (error: unknown): error is { statusCode: number; message: string } => {
@@ -27,29 +53,50 @@ export function handleError(reply: FastifyReply, error: unknown, req: FastifyReq
 
     if (error instanceof ZodError) {
         // path do Zod é lista, o contrato de erro é string (senão a resposta 400 falha na serialização e vira 500)
-        const errors = error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message }))
-        return reply.code(400).send({ success: false, message: 'Erro de validação', errors })
+        return reply.code(400).send({
+            success: false,
+            code: 'validation.failed',
+            message: formatErrorMessage('validation.failed'),
+            errors: error.issues.map(toValidationError),
+        })
     }
 
     if (hasZodFastifySchemaValidationErrors(error)) {
         return reply.code(400).send({
             success: false,
-            message: 'Erro de validação',
-            errors: error.validation.map((issue) => ({ path: issue.instancePath, message: issue.message })),
+            code: 'validation.failed',
+            message: formatErrorMessage('validation.failed'),
+            errors: error.validation.map((issue) => {
+                const zodIssue = (issue.params as { issue?: Parameters<typeof toValidationError>[0] } | undefined)
+                    ?.issue
+                return zodIssue
+                    ? toValidationError({
+                          ...zodIssue,
+                          path: issue.instancePath.replace(/^\//, '').replace(/\//g, '.'),
+                      })
+                    : { path: issue.instancePath, code: 'zod.invalid', message: issue.message ?? 'Invalid value' }
+            }),
         })
     }
 
     if (error instanceof AppError) {
-        return reply.code(error.statusCode).send({ success: false, message: error.message })
+        return reply.code(error.statusCode).send({
+            success: false,
+            code: error.code,
+            message: error.message,
+            ...(error.params && { params: error.params }),
+        })
     }
 
     // erro de cliente do próprio Fastify (corpo vazio ou malformado, content-type não suportado): 4xx, não 500
     if (isFastifyClientError(error)) {
-        return reply.code(error.statusCode).send({ success: false, message: error.message })
+        return reply.code(error.statusCode).send({ success: false, code: 'http.bad_request', message: error.message })
     }
 
     logger.error({ event: 'request.unhandled_error', reqId: req.id, err: error })
-    return reply.code(500).send({ success: false, message: 'Erro interno do servidor' })
+    return reply
+        .code(500)
+        .send({ success: false, code: 'server.internal', message: formatErrorMessage('server.internal') })
 }
 
 // Envolve um handler de controller: qualquer erro lançado (validação, regra de negócio, ERP) vira a resposta padrão por
@@ -82,8 +129,8 @@ export const getPgErrorCode = (error: unknown): string | undefined => {
 
 // Apagar linha ainda referenciada. FK `ON DELETE RESTRICT` responde 23001 (restrict_violation), `NO ACTION` responde
 // Em `catch` de insert/update com índice único: violação (23505) vira 409 com a mensagem do recurso, o resto sobe como veio.
-export function rethrowUniqueConflict(error: unknown, message: string): never {
-    if (getPgErrorCode(error) === '23505') throw new AppError(message, 409)
+export function rethrowUniqueConflict(error: unknown, code: ErrorCode): never {
+    if (getPgErrorCode(error) === '23505') throw new AppError(code, 409)
     throw error
 }
 

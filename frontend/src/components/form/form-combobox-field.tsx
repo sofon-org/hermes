@@ -3,6 +3,7 @@
 import { ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
 import { type Control, Controller, type FieldPath, type FieldValues } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
@@ -29,11 +30,12 @@ export function FormComboboxField<T extends FieldValues>({
     options,
     labels,
     description,
-    placeholder = "Escolha",
-    searchPlaceholder = "Buscar...",
-    emptyText = "Nada encontrado.",
+    placeholder,
+    searchPlaceholder,
+    emptyText,
     disabled,
 }: FormComboboxFieldProps<T>) {
+    const { t } = useTranslation("shared")
     const [open, setOpen] = useState(false)
     return (
         <Controller
@@ -60,15 +62,15 @@ export function FormComboboxField<T extends FieldValues>({
                                 }
                             >
                                 <span className={cn("truncate", !selected && "text-muted-foreground")}>
-                                    {selected ?? placeholder}
+                                    {selected ?? placeholder ?? t("combobox.choose")}
                                 </span>
                                 <ChevronDownIcon className="text-muted-foreground pointer-events-none size-3.5" />
                             </PopoverTrigger>
                             <PopoverContent align="start" className="w-(--anchor-width) gap-0 p-0">
                                 <Command className="gap-1.5 p-1.5">
-                                    <CommandInput placeholder={searchPlaceholder} />
+                                    <CommandInput placeholder={searchPlaceholder ?? t("filter.searchPlaceholder")} />
                                     <CommandList>
-                                        <CommandEmpty>{emptyText}</CommandEmpty>
+                                        <CommandEmpty>{emptyText ?? t("filter.empty")}</CommandEmpty>
                                         {options.map((option) => (
                                             <CommandItem
                                                 key={option}

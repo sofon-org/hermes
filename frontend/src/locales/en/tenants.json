@@ -1,0 +1,108 @@
+{
+    "status": {
+        "all": "All statuses",
+        "active": "Active",
+        "blocked": "Blocked"
+    },
+    "blockSource": {
+        "manual": "from the panel",
+        "ixc": "by IXC"
+    },
+    "validation": {
+        "channelsNumber": "Enter a number",
+        "channelsMax": "Maximum of 10000",
+        "nameRequired": "Enter the name",
+        "nameMax": "Maximum of 255 characters",
+        "sipDomainInvalid": "Invalid SIP domain (e.g. company.sip.example.com)",
+        "routePlanRequired": "Choose the route plan",
+        "timezoneRequired": "Choose the time zone",
+        "digitsOnly": "Digits only",
+        "contractInvalid": "Enter a valid contract"
+    },
+    "toast": {
+        "creating": "Creating tenant...",
+        "created": "Tenant created",
+        "createError": "Failed to create tenant",
+        "saving": "Saving tenant...",
+        "updated": "Tenant updated",
+        "updateError": "Failed to update tenant",
+        "statusUpdating": "Updating status...",
+        "unblocked": "Tenant unblocked",
+        "blocked": "Tenant blocked",
+        "statusError": "Failed to update status",
+        "deleting": "Deleting tenant...",
+        "deleted": "Tenant deleted",
+        "deleteError": "Failed to delete tenant"
+    },
+    "list": {
+        "title": "Tenants",
+        "description": "The provider's customer companies. Open a tenant to manage its SIP accounts.",
+        "newCompany": "New company",
+        "blockTitle": "Block tenant",
+        "blockDescription": "Block {{name}}? It stops making and receiving new calls, calls in progress continue, and its panel loses access. You can unblock it later.",
+        "blockFallbackName": "the tenant",
+        "blockConfirm": "Block"
+    },
+    "filters": {
+        "searchPlaceholder": "Search by name or domain",
+        "statusLabel": "Filter by status"
+    },
+    "table": {
+        "emptyTitle": "No tenants found",
+        "emptyHint": "Add the first tenant.",
+        "name": "Name",
+        "sipDomain": "SIP domain",
+        "channels": "Channels (inbound / outbound)",
+        "routePlan": "Route plan",
+        "status": "Status",
+        "sipAccounts": "SIP accounts",
+        "users": "Users",
+        "block": "Block",
+        "unblock": "Unblock"
+    },
+    "form": {
+        "titleEdit": "Edit tenant",
+        "titleNew": "New tenant",
+        "descriptionEdit": "The SIP domain cannot change once the tenant has SIP accounts.",
+        "descriptionNew": "Customer company with its own SIP domain, channel limits and route plan.",
+        "name": "Name",
+        "namePlaceholder": "E.g. Company X",
+        "sipDomain": "SIP domain",
+        "sipDomainPlaceholder": "companyx.{{base}}",
+        "sipDomainPlaceholderExample": "companyx.sip.example.com",
+        "maxInbound": "Inbound channels",
+        "maxOutbound": "Outbound channels",
+        "routePlan": "Route plan",
+        "loading": "Loading...",
+        "routePlanPlaceholder": "Choose the plan",
+        "timezone": "Time zone",
+        "timezoneSearch": "Search time zone...",
+        "timezoneDescription": "Sets the call times in the portal and in the company's reports.",
+        "ixcContract": "IXC contract",
+        "ixcContractDescription": "Contract number in IXC. Optional.",
+        "internalNote": "Internal note",
+        "internalNoteDescription": "Only the provider's team sees this. The customer company does not.",
+        "internalNotePlaceholder": "E.g. negotiated contract, contact person...",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving..."
+    },
+    "delete": {
+        "title": "Delete tenant",
+        "description": "Delete {{name}}? Its SIP accounts and users go with it.",
+        "fallbackName": "the tenant",
+        "confirmWithDids": "Return numbers and delete",
+        "confirm": "Delete",
+        "returnToStock_one": "This number goes back to stock",
+        "returnToStock_other": "These {{count}} numbers go back to stock"
+    },
+    "detail": {
+        "back": "Tenants",
+        "notFoundTitle": "Tenant not found",
+        "notFoundDescription": "It may have been deleted.",
+        "channels": "Channels: {{inbound}} inbound / {{outbound}} outbound",
+        "plan": "Plan: {{plan}}",
+        "ixcContract": "IXC contract {{id}}",
+        "edit": "Edit tenant"
+    }
+}

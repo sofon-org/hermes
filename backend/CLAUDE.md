@@ -19,7 +19,7 @@ API e worker do Hermes. Arquitetura copiada do `crm-callcenter/backend` (mesmos 
 - **Nunca rodar `db:migrate`, `DROP`, `DELETE` amplo ou `docker compose down -v` sem o usuário pedir**, exceto no banco de dev recém-criado.
 - IDs CUID2 (`text`), timestamps `timestamptz(3)` (`db/schema/columns.ts`). Enum sempre `pgEnum`, o Zod deriva de `.enumValues`.
 - Toda env passa por `lib/env.ts` (lida na hora do acesso; `assertEnv()` no boot lista todas as inválidas). Variável vazia vale como ausente.
-- Código em inglês, comentários e mensagens HTTP em pt-BR, sem travessão.
+- Código em inglês, comentários em pt-BR, sem travessão. Erro da API é `AppError(code, status, { params })` com `code` do catálogo `lib/error-codes.ts`: a resposta leva `code`, `params` e `message` em **inglês**, e o painel traduz pelo `code` (`frontend/src/locales/*/errors.json`). Código novo no catálogo exige a chave nas duas línguas. Mensagem de schema Zod também é código do catálogo (parâmetros via `{ message, params }`); as padrão do Zod viram `zod.<code>`.
 - Ciclo de import intencional, exceção à regra do crm: `dids.schema.ts` e `sip-accounts.schema.ts` importam um ao outro porque a FK é circular no banco (destino do DID e DID padrão de CallerID). As referências são preguiçosas (`(): AnyPgColumn =>`). Não quebrar: tirar o `.references` faz o `db:generate` apagar a FK, e o Drizzle não declara FK fora da tabela.
 
 ## Multi-tenant e papéis

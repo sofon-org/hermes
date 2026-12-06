@@ -1,0 +1,116 @@
+{
+    "page": {
+        "title": "Contas SIP",
+        "description": "Ramais de cada empresa: criar, bloquear, trocar senha e limites.",
+        "chooseCompany": "Escolher empresa",
+        "chooseCompanyOption": "Escolha a empresa",
+        "searchCompany": "Buscar empresa...",
+        "emptyTitle": "Escolha uma empresa",
+        "emptyDescription": "Selecione acima para ver e criar as contas SIP dela."
+    },
+    "authType": {
+        "digest": "Usuário e senha (digest)",
+        "ip": "Por IP"
+    },
+    "status": {
+        "active": "Ativa",
+        "blocked": "Bloqueada",
+        "all": "Todos os status"
+    },
+    "validation": {
+        "onlyDigits": "Só dígitos",
+        "maxChannels": "Máximo de 10000",
+        "invalidUsername": "Usuário inválido (2 a 64: letras, dígitos, ponto, hífen, sublinhado)",
+        "invalidAreaCode": "DDD inválido (2 dígitos, ex: 11)",
+        "enterIp": "Informe ao menos um IP",
+        "maxIps": "Máximo de 20 IPs",
+        "invalidIp": "IP inválido",
+        "duplicateIp": "IP repetido"
+    },
+    "toast": {
+        "creating": "Criando conta SIP...",
+        "created": "Conta SIP criada",
+        "createError": "Erro ao criar conta SIP",
+        "saving": "Salvando conta SIP...",
+        "updated": "Conta SIP atualizada",
+        "updateError": "Erro ao atualizar conta SIP",
+        "updatingStatus": "Atualizando status...",
+        "unblocked": "Conta desbloqueada",
+        "blocked": "Conta bloqueada",
+        "statusError": "Erro ao atualizar status",
+        "generatingPassword": "Gerando senha...",
+        "passwordGenerated": "Senha gerada",
+        "passwordError": "Erro ao gerar senha",
+        "deleting": "Apagando conta SIP...",
+        "deleted": "Conta SIP apagada",
+        "deleteError": "Erro ao apagar conta SIP"
+    },
+    "secret": {
+        "created": "Conta SIP criada",
+        "newPassword": "Nova senha SIP"
+    },
+    "form": {
+        "newTitle": "Nova conta SIP",
+        "editTitle": "Editar conta SIP",
+        "newDescription": "Na autenticação por usuário e senha, a senha é gerada e mostrada uma única vez.",
+        "editDescription": "Usuário e tipo de autenticação não mudam. Para trocar, apague e crie de novo.",
+        "username": "Usuário",
+        "areaCode": "DDD",
+        "authentication": "Autenticação",
+        "addresses": "IPs autorizados",
+        "addressesHint": "Um por linha ou separados por vírgula. A lista inteira é substituída ao salvar.",
+        "maxInbound": "Canais de entrada",
+        "maxOutbound": "Canais de saída",
+        "tenantDefault": "Padrão do tenant",
+        "routePlan": "Plano de rotas",
+        "routePlanHint": "Vazio usa o plano do tenant.",
+        "tenantPlan": "Plano do tenant",
+        "callerIdDid": "DID de caller ID",
+        "callerIdDidHint": "Número que aparece como origem nas chamadas de saída.",
+        "noDid": "Nenhum",
+        "allowExternalCallerId": "Permitir caller ID externo",
+        "allowExternalCallerIdHint": "Deixa a conta enviar um número de origem que não é um DID do tenant.",
+        "internalNote": "Observação interna",
+        "internalNoteHint": "Só a equipe do provedor vê. A empresa cliente não.",
+        "internalNotePlaceholder": "Ex: contrato negociado, contato do responsável...",
+        "cancel": "Cancelar",
+        "saving": "Salvando...",
+        "save": "Salvar"
+    },
+    "filters": {
+        "searchUser": "Buscar por usuário",
+        "byStatus": "Filtrar por status"
+    },
+    "section": {
+        "title": "Contas SIP",
+        "new": "Nova conta SIP"
+    },
+    "table": {
+        "emptyTitle": "Nenhuma conta SIP encontrada",
+        "emptyHint": "Crie a primeira conta SIP deste tenant.",
+        "account": "Conta",
+        "authentication": "Autenticação",
+        "areaCode": "DDD",
+        "channels": "Canais (entrada / saída)",
+        "status": "Status",
+        "defaultLimit": "padrão",
+        "resetPassword": "Gerar nova senha",
+        "block": "Bloquear",
+        "unblock": "Desbloquear"
+    },
+    "blockDialog": {
+        "title": "Bloquear conta SIP",
+        "description": "Bloquear {{name}}? O telefone perde o registro e a conta deixa de fazer e receber chamadas. Dá para desbloquear depois.",
+        "theAccount": "a conta",
+        "confirm": "Bloquear"
+    },
+    "deleteDialog": {
+        "title": "Apagar conta SIP",
+        "description": "Apagar {{name}}? Conta usada como destino de um DID não pode ser apagada: troque o destino do DID antes."
+    },
+    "resetDialog": {
+        "title": "Gerar nova senha",
+        "description": "A senha atual de {{name}} deixa de funcionar e o telefone precisa ser reconfigurado. A nova senha aparece uma única vez.",
+        "confirm": "Gerar nova senha"
+    }
+}

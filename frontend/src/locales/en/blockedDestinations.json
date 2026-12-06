@@ -1,0 +1,45 @@
+{
+    "page": {
+        "title": "Blocked destinations",
+        "description": "Prefixes that no outbound call completes to, across all tenants.",
+        "new": "Block destination",
+        "searchPlaceholder": "Search by prefix or description"
+    },
+    "table": {
+        "emptyTitle": "No blocked destinations",
+        "emptyHint": "Block a prefix so no call goes out to it.",
+        "prefix": "Prefix",
+        "description": "Description",
+        "blockedAt": "Blocked on"
+    },
+    "dialog": {
+        "title": "Block destination",
+        "description": "No outbound call completes to numbers with this prefix.",
+        "prefix": "Prefix",
+        "prefixPlaceholder": "E.g. 55900",
+        "prefixDescription": "E.164 without the +, digits only.",
+        "descriptionField": "Description",
+        "descriptionPlaceholder": "E.g. Premium services",
+        "cancel": "Cancel",
+        "submit": "Block",
+        "saving": "Saving..."
+    },
+    "confirm": {
+        "unblockTitle": "Unblock destination",
+        "unblockDescription": "Unblock the prefix {{prefix}}? Calls to it complete again.",
+        "unblockConfirm": "Unblock"
+    },
+    "toast": {
+        "blocking": "Blocking destination...",
+        "blocked": "Destination blocked",
+        "blockError": "Failed to block destination",
+        "unblocking": "Unblocking...",
+        "unblocked": "Destination unblocked",
+        "unblockError": "Failed to unblock destination"
+    },
+    "validation": {
+        "prefix": "Digits only, 1 to 32 (E.164 without +)",
+        "descriptionRequired": "Enter the description",
+        "max255": "Maximum of 255 characters"
+    }
+}

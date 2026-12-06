@@ -13,8 +13,8 @@ import type { LoginInput } from './schemas/login.schema'
 
 export type { AuthUser } from './auth.types'
 
-const INVALID_CREDENTIALS = 'E-mail ou senha inválidos'
-const INVALID_SESSION = 'Sessão inválida ou expirada'
+const INVALID_CREDENTIALS = 'auth.invalid_credentials'
+const INVALID_SESSION = 'auth.invalid_session'
 
 type UserWithTenant = { user: typeof users.$inferSelect; tenantStatus: string | null; tenantTimezone: string | null }
 
@@ -70,7 +70,7 @@ export const login = async (input: LoginInput) => {
     if (!row || !passwordMatches) throw new AppError(INVALID_CREDENTIALS, 401)
 
     // só depois de provar a senha: quem não sabe a senha não descobre o status da conta.
-    if (!isUsable(row)) throw new AppError('Usuário ou tenant bloqueado', 403)
+    if (!isUsable(row)) throw new AppError('auth.account_blocked', 403)
 
     await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, row.user.id))
     return { user: toAuthUser(row), tokens: await issueTokens(row.user.id, createId()) }

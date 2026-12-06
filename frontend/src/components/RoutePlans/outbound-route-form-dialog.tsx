@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormSelectField } from "@/components/form/form-select-field"
 import { FormTextField } from "@/components/form/form-text-field"
 import { TrunkGroupFormDialog } from "@/components/TrunkGroups/trunk-group-form-dialog"
@@ -23,12 +24,13 @@ import type { OutboundRouteFormDialogProps } from "./types"
 
 export function OutboundRouteFormDialog(props: OutboundRouteFormDialogProps) {
     const { open, onOpenChange, route } = props
+    const { t } = useTranslation("routePlans")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{route ? "Editar rota" : "Nova rota"}</DialogTitle>
-                    <DialogDescription>Números que começam com o prefixo saem pelo grupo de tronco.</DialogDescription>
+                    <DialogTitle>{route ? t("routeDialog.titleEdit") : t("routeDialog.titleNew")}</DialogTitle>
+                    <DialogDescription>{t("routeDialog.description")}</DialogDescription>
                 </DialogHeader>
                 <OutboundRouteFormBody {...props} />
             </DialogContent>
@@ -38,6 +40,7 @@ export function OutboundRouteFormDialog(props: OutboundRouteFormDialogProps) {
 
 function OutboundRouteFormBody(props: OutboundRouteFormDialogProps) {
     const { onOpenChange, route } = props
+    const { t } = useTranslation("routePlans")
     const { groups, loading } = useAllTrunkGroups()
     const createTrunkGroup = useCreateTrunkGroup()
     const [groupDialogOpen, setGroupDialogOpen] = useState(false)
@@ -70,52 +73,66 @@ function OutboundRouteFormBody(props: OutboundRouteFormDialogProps) {
         <>
             <form onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
                 <FieldGroup>
-                    <FormTextField control={control} name="name" label="Nome" placeholder="Ex: Brasil fixo" />
+                    <FormTextField
+                        control={control}
+                        name="name"
+                        label={t("routeDialog.name")}
+                        placeholder={t("routeDialog.namePlaceholder")}
+                    />
                     <div className="grid grid-cols-[1fr_7rem] gap-3">
                         <FormTextField
                             control={control}
                             name="prefix"
-                            label="Prefixo"
+                            label={t("routeDialog.prefix")}
                             inputMode="numeric"
-                            placeholder="Ex: 5511"
+                            placeholder={t("routeDialog.prefixPlaceholder")}
                         />
-                        <FormTextField control={control} name="priority" label="Prioridade" inputMode="numeric" />
+                        <FormTextField
+                            control={control}
+                            name="priority"
+                            label={t("routeDialog.priority")}
+                            inputMode="numeric"
+                        />
                     </div>
                     <div className="text-muted-foreground -mt-2 space-y-2 text-xs/relaxed">
                         <p>
-                            <span className="text-foreground font-medium">Prefixo.</span> Como o número começa, sem +.
+                            <span className="text-foreground font-medium">{t("routeDialog.prefixHelpTitle")}</span>{" "}
+                            {t("routeDialog.prefixHelp1")}
                             <br />
-                            Ex: 55 (Brasil), 5511 (SP), 55119 (celulares de SP).
-                            <br />O mais longo vence. Vazio vale para qualquer número.
+                            {t("routeDialog.prefixHelp2")}
+                            <br />
+                            {t("routeDialog.prefixHelp3")}
                         </p>
                         <p>
-                            <span className="text-foreground font-medium">Prioridade.</span> Desempata o mesmo prefixo.
-                            <br />A maior vence (0 a 1000).
+                            <span className="text-foreground font-medium">{t("routeDialog.priorityHelpTitle")}</span>{" "}
+                            {t("routeDialog.priorityHelp1")}
+                            <br />
+                            {t("routeDialog.priorityHelp2")}
                         </p>
                     </div>
                     {noGroups ? (
                         <Field>
-                            <FieldLabel>Grupo de tronco</FieldLabel>
+                            <FieldLabel>{t("routeDialog.group")}</FieldLabel>
                             <Button type="button" variant="outline" onClick={() => setGroupDialogOpen(true)}>
-                                <PlusIcon /> Criar o primeiro grupo
+                                <PlusIcon /> {t("routeDialog.createFirstGroup")}
                             </Button>
                         </Field>
                     ) : (
                         <FormSelectField
                             control={control}
                             name="trunkGroupId"
-                            label="Grupo de tronco"
+                            label={t("routeDialog.group")}
                             options={groups.map((group) => group.id)}
                             labels={groupLabels}
-                            placeholder={loading ? "Carregando..." : "Escolha o grupo"}
+                            placeholder={loading ? t("routeDialog.loading") : t("routeDialog.chooseGroup")}
                             disabled={loading}
                             action={
                                 <Button
                                     type="button"
                                     variant="outline"
                                     size="icon"
-                                    aria-label="Novo grupo de tronco"
-                                    title="Novo grupo de tronco"
+                                    aria-label={t("routeDialog.newGroup")}
+                                    title={t("routeDialog.newGroup")}
                                     onClick={() => setGroupDialogOpen(true)}
                                 >
                                     <PlusIcon />
@@ -126,10 +143,10 @@ function OutboundRouteFormBody(props: OutboundRouteFormDialogProps) {
                 </FieldGroup>
                 <DialogFooter>
                     <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                        Cancelar
+                        {t("routeDialog.cancel")}
                     </Button>
                     <Button type="submit" disabled={isSubmitting || noGroups}>
-                        {isSubmitting ? "Salvando..." : "Salvar"}
+                        {isSubmitting ? t("routeDialog.saving") : t("routeDialog.save")}
                     </Button>
                 </DialogFooter>
             </form>

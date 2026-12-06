@@ -1,6 +1,7 @@
 // Dialog de criar e editar tronco (react-hook-form + zod). Usuário, realm e senha só aparecem no tipo REGISTER.
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormSelectField } from "@/components/form/form-select-field"
 import { FormTextField } from "@/components/form/form-text-field"
 import { DialogScrollArea } from "@/components/shared/dialogs/dialog-scroll-area"
@@ -31,15 +32,14 @@ import type { TrunkFormDialogProps } from "./types"
 
 export function TrunkFormDialog(props: TrunkFormDialogProps) {
     const { open, onOpenChange, trunk } = props
+    const { t } = useTranslation("trunks")
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden! sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>{trunk ? "Editar tronco" : "Novo tronco"}</DialogTitle>
+                    <DialogTitle>{trunk ? t("dialog.titleEdit") : t("dialog.titleNew")}</DialogTitle>
                     <DialogDescription>
-                        {trunk
-                            ? "Mudar usuário ou realm exige a senha de novo. Senha vazia mantém a atual."
-                            : "Operadora por onde as chamadas de saída saem e as de entrada chegam."}
+                        {trunk ? t("dialog.descriptionEdit") : t("dialog.descriptionNew")}
                     </DialogDescription>
                 </DialogHeader>
                 <TrunkFormBody {...props} />
@@ -51,6 +51,7 @@ export function TrunkFormDialog(props: TrunkFormDialogProps) {
 // Montado só com o dialog aberto, então cada abertura começa com o formulário limpo.
 function TrunkFormBody(props: TrunkFormDialogProps) {
     const { onOpenChange, trunk } = props
+    const { t } = useTranslation("trunks")
     const {
         control,
         handleSubmit,
@@ -70,82 +71,97 @@ function TrunkFormBody(props: TrunkFormDialogProps) {
         <form onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
             <DialogScrollArea>
                 <FieldGroup className="in-data-[has-overflow-y]:pr-3">
-                    <FormTextField control={control} name="name" label="Nome" placeholder="Ex: Operadora X" />
+                    <FormTextField
+                        control={control}
+                        name="name"
+                        label={t("form.name")}
+                        placeholder={t("form.namePlaceholder")}
+                    />
                     <FormSelectField
                         control={control}
                         name="authType"
-                        label="Autenticação"
+                        label={t("form.authType")}
                         options={trunkAuthTypes}
-                        labels={trunkAuthTypeLabels}
+                        labels={trunkAuthTypeLabels()}
                     />
                     <div className="grid grid-cols-[1fr_6rem_6rem] gap-3">
-                        <FormTextField control={control} name="host" label="Host" placeholder="IP ou hostname" />
-                        <FormTextField control={control} name="port" label="Porta" inputMode="numeric" />
+                        <FormTextField
+                            control={control}
+                            name="host"
+                            label={t("form.host")}
+                            placeholder={t("form.hostPlaceholder")}
+                        />
+                        <FormTextField control={control} name="port" label={t("form.port")} inputMode="numeric" />
                         <FormSelectField
                             control={control}
                             name="transport"
-                            label="Transporte"
+                            label={t("form.transport")}
                             options={trunkTransports}
                             labels={trunkTransportLabels}
                         />
                     </div>
                     {authType === "register" ? (
                         <>
-                            <FormTextField control={control} name="username" label="Usuário" autoComplete="off" />
+                            <FormTextField
+                                control={control}
+                                name="username"
+                                label={t("form.username")}
+                                autoComplete="off"
+                            />
                             <FormTextField
                                 control={control}
                                 name="authRealm"
-                                label="Realm"
-                                description="Domínio da operadora no desafio de autenticação."
+                                label={t("form.realm")}
+                                description={t("form.realmDescription")}
                             />
                             <FormTextField
                                 control={control}
                                 name="password"
-                                label="Senha"
+                                label={t("form.password")}
                                 type="password"
                                 autoComplete="new-password"
-                                description={trunk ? "Deixe em branco para manter a senha atual." : undefined}
+                                description={trunk ? t("form.passwordKeep") : undefined}
                             />
                         </>
                     ) : null}
                     <FormSelectField
                         control={control}
                         name="numberFormat"
-                        label="Formato do número"
+                        label={t("form.numberFormat")}
                         options={trunkNumberFormats}
-                        labels={trunkNumberFormatLabels}
-                        description="Como a operadora espera receber o número de destino."
+                        labels={trunkNumberFormatLabels()}
+                        description={t("form.numberFormatDescription")}
                     />
                     <FormTextField
                         control={control}
                         name="techPrefix"
-                        label="Prefixo técnico"
+                        label={t("form.techPrefix")}
                         inputMode="numeric"
-                        description="Dígitos colados antes do número, se a operadora exigir. Opcional."
+                        description={t("form.techPrefixDescription")}
                     />
                     <FormTextField
                         control={control}
                         name="inboundAddress"
-                        label="IP de entrada"
-                        description="IP de onde a operadora envia as chamadas. Vazio usa o próprio host, quando for IP."
+                        label={t("form.inboundAddress")}
+                        description={t("form.inboundAddressDescription")}
                     />
                     {trunk ? (
                         <FormSelectField
                             control={control}
                             name="status"
-                            label="Status"
+                            label={t("form.status")}
                             options={trunkStatuses}
-                            labels={trunkStatusLabels}
+                            labels={trunkStatusLabels()}
                         />
                     ) : null}
                 </FieldGroup>
             </DialogScrollArea>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                    Cancelar
+                    {t("dialog.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar"}
+                    {isSubmitting ? t("dialog.saving") : t("dialog.save")}
                 </Button>
             </DialogFooter>
         </form>

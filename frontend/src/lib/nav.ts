@@ -16,60 +16,66 @@ import {
     UsersIcon,
 } from "lucide-react"
 
+// label, hint e o label do grupo são chaves do namespace `nav`: quem renderiza traduz (o idioma muda em runtime).
 // hint: o que a tela é, em poucas palavras (tooltip do menu e paleta de comandos)
 export type NavItem = { to: string; label: string; hint: string; icon: LucideIcon }
 export type NavGroup = { label: string; items: NavItem[] }
 
 export const navGroups: NavGroup[] = [
     {
-        label: "Geral",
+        label: "groups.general",
         items: [
-            { to: "/", label: "Painel", hint: "o que está acontecendo agora", icon: LayoutDashboardIcon },
-            { to: "/cdrs", label: "Chamadas (CDR)", hint: "histórico e motivo de falha", icon: HistoryIcon },
+            { to: "/", label: "items.dashboard.label", hint: "items.dashboard.hint", icon: LayoutDashboardIcon },
+            { to: "/cdrs", label: "items.cdrs.label", hint: "items.cdrs.hint", icon: HistoryIcon },
             {
                 to: "/monitoring",
-                label: "Monitoramento",
-                hint: "troncos e ramais no ar ou caídos",
+                label: "items.monitoring.label",
+                hint: "items.monitoring.hint",
                 icon: ActivityIcon,
             },
         ],
     },
     {
-        label: "Clientes",
+        label: "groups.clients",
         items: [
-            { to: "/tenants", label: "Tenants", hint: "empresas clientes", icon: Building2Icon },
-            { to: "/sip-accounts", label: "Contas SIP", hint: "ramais de cada empresa", icon: UserRoundIcon },
-            { to: "/users", label: "Usuários", hint: "quem acessa o painel de cada empresa", icon: UsersIcon },
-            { to: "/dids", label: "DIDs", hint: "números de entrada", icon: PhoneIncomingIcon },
+            { to: "/tenants", label: "items.tenants.label", hint: "items.tenants.hint", icon: Building2Icon },
+            {
+                to: "/sip-accounts",
+                label: "items.sipAccounts.label",
+                hint: "items.sipAccounts.hint",
+                icon: UserRoundIcon,
+            },
+            { to: "/users", label: "items.users.label", hint: "items.users.hint", icon: UsersIcon },
+            { to: "/dids", label: "items.dids.label", hint: "items.dids.hint", icon: PhoneIncomingIcon },
         ],
     },
     {
-        label: "Roteamento",
+        label: "groups.routing",
         items: [
-            { to: "/trunks", label: "Troncos", hint: "operadoras", icon: NetworkIcon },
+            { to: "/trunks", label: "items.trunks.label", hint: "items.trunks.hint", icon: NetworkIcon },
             {
                 to: "/trunk-groups",
-                label: "Grupos de tronco",
-                hint: "ordem de tentativa das operadoras",
+                label: "items.trunkGroups.label",
+                hint: "items.trunkGroups.hint",
                 icon: LayersIcon,
             },
-            { to: "/rates", label: "Tarifas", hint: "custo por minuto de cada operadora", icon: CoinsIcon },
-            { to: "/route-plans", label: "Planos de rota", hint: "prefixo de destino para grupo", icon: RouteIcon },
+            { to: "/rates", label: "items.rates.label", hint: "items.rates.hint", icon: CoinsIcon },
+            { to: "/route-plans", label: "items.routePlans.label", hint: "items.routePlans.hint", icon: RouteIcon },
             {
                 to: "/blocked-destinations",
-                label: "Destinos bloqueados",
-                hint: "prefixos que ninguém pode discar",
+                label: "items.blockedDestinations.label",
+                hint: "items.blockedDestinations.hint",
                 icon: BanIcon,
             },
         ],
     },
     {
-        label: "Sistema",
+        label: "groups.system",
         items: [
             {
                 to: "/system",
-                label: "Backup",
-                hint: "exportar e importar o sistema",
+                label: "items.backup.label",
+                hint: "items.backup.hint",
                 icon: DatabaseBackupIcon,
             },
         ],
@@ -79,13 +85,30 @@ export const navGroups: NavGroup[] = [
 // Portal da empresa: contas SIP, DIDs e chamadas dos itens que o usuário pode ver; só o admin gerencia usuários.
 export const portalNavGroups = (isTenantAdmin: boolean): NavGroup[] => [
     {
-        label: "Minha empresa",
+        label: "groups.myCompany",
         items: [
-            { to: "/portal", label: "Contas SIP", hint: "ramais e status", icon: UserRoundIcon },
-            { to: "/portal/dids", label: "DIDs", hint: "números de entrada", icon: PhoneIncomingIcon },
-            { to: "/portal/cdrs", label: "Chamadas", hint: "histórico de chamadas", icon: HistoryIcon },
+            {
+                to: "/portal",
+                label: "items.portalSipAccounts.label",
+                hint: "items.portalSipAccounts.hint",
+                icon: UserRoundIcon,
+            },
+            {
+                to: "/portal/dids",
+                label: "items.portalDids.label",
+                hint: "items.portalDids.hint",
+                icon: PhoneIncomingIcon,
+            },
+            { to: "/portal/cdrs", label: "items.portalCdrs.label", hint: "items.portalCdrs.hint", icon: HistoryIcon },
             ...(isTenantAdmin
-                ? [{ to: "/portal/users", label: "Usuários", hint: "quem acessa o painel", icon: UsersIcon }]
+                ? [
+                      {
+                          to: "/portal/users",
+                          label: "items.portalUsers.label",
+                          hint: "items.portalUsers.hint",
+                          icon: UsersIcon,
+                      },
+                  ]
                 : []),
         ],
     },

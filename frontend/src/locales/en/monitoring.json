@@ -1,0 +1,171 @@
+{
+    "page": {
+        "title": "Monitoring",
+        "description": "Telephony: trunks and extensions. Infrastructure: services, CDR queue, SIP traffic and network blocks."
+    },
+    "tabs": {
+        "telephony": "Telephony",
+        "infra": "Infrastructure",
+        "extensions": "Extensions",
+        "events": "History"
+    },
+    "trunksTitle": "Trunks",
+    "searchTenant": "Search company",
+    "onlyProblems": "Only with problems",
+    "filterType": "Filter by type",
+    "eventTypes": {
+        "all": "Trunks and extensions",
+        "trunk": "Trunks only",
+        "extension": "Extensions only"
+    },
+    "eventState": {
+        "up": "came back",
+        "down": "went down",
+        "online": "registered",
+        "offline": "went down"
+    },
+    "block": {
+        "up": "up",
+        "down": "down",
+        "unknown": "no data"
+    },
+    "ago": "{{span}} ago",
+    "issues": {
+        "trunkDown": {
+            "title": "{{name}} is down",
+            "detail": "Not answering the probe at {{host}}:{{port}} {{since}}. Calls go to the next trunk in the group."
+        }
+    },
+    "live": {
+        "updated": "Updated {{since}}",
+        "none": "No check"
+    },
+    "events": {
+        "emptyTitle": "No events yet",
+        "emptyHint": "When a trunk or extension goes down or comes back, it shows up here.",
+        "wasDown": " (was down for {{span}})"
+    },
+    "groups": {
+        "emptyTitle": "No companies found",
+        "emptyHint": "There are no monitored SIP accounts with a password yet. They show up here on the next check.",
+        "massDrop": "Mass outage",
+        "barLabel": "{{online}} online and {{offline}} offline",
+        "ofTotal": "of {{total}} online",
+        "online": "online {{since}}",
+        "offline": "offline {{since}}"
+    },
+    "summary": {
+        "stale": "No check {{since}}. The worker may be stopped, so the states below may be outdated.",
+        "neverChecked": "No check yet. Start the worker (bun run worker) to monitor.",
+        "trunksUp": "Trunks up",
+        "trunksDown": "{{count}} down",
+        "allResponding": "all responding",
+        "extOnline": "Extensions online",
+        "extOnlineHint": "of {{total}} accounts with a password",
+        "extOffline": "Extensions offline",
+        "extOfflineHint": "not registered right now"
+    },
+    "trunk": {
+        "empty": "No active trunks.",
+        "register": "Add a carrier",
+        "down": "Down",
+        "up": "Up",
+        "waiting": "Waiting",
+        "hoursAgo": "24 h ago",
+        "now": "now",
+        "available": "{{percent}} available",
+        "downSince": "Down since",
+        "failures24h": "Failures in 24 h",
+        "reason": "Reason",
+        "noOptionsReply": "No reply to the OPTIONS probe",
+        "failoverNote": "Calls continue to the next trunk in the group: timeout failover still applies.",
+        "viewCalls": "View calls for this trunk",
+        "recentChanges": "Latest changes",
+        "wentDown": "Went down at",
+        "cameBack": "Came back at",
+        "wasUp": "was up for",
+        "wasDownState": "was down for"
+    },
+    "uptime": {
+        "label": "Availability over the last 24 hours"
+    },
+    "infra": {
+        "failed": "The API did not answer the infrastructure read.",
+        "services": "Services",
+        "load": "Load and capacity",
+        "network": "Network traffic",
+        "blocks": "Blocks"
+    },
+    "service": {
+        "responding": "Responding",
+        "status": {
+            "up": "Healthy",
+            "degraded": "Degraded",
+            "down": "Down",
+            "disabled": "Disabled"
+        }
+    },
+    "metrics": {
+        "queue": "CDRs in queue",
+        "noConsumer": "No worker consuming: CDRs wait in the queue",
+        "queueHigh": "Above {{warnAt}}: writing is delayed",
+        "consumers_one": "{{count}} consumer",
+        "consumers_other": "{{count}} consumers",
+        "channels": "Active channels",
+        "channelsHint": "Calls in progress right now",
+        "sipPerSecond": "SIP per second",
+        "requestsSinceBoot": "{{value}} requests since boot",
+        "kamailioMemory": "Kamailio memory",
+        "memoryOf": "{{used}} of {{total}}",
+        "kamailioUptime": "Kamailio up for",
+        "droppedErrors": "{{dropped}} dropped, {{errors}} with errors",
+        "apiP95": "API: p95 latency",
+        "apiLatencyHint": "p50 {{p50}} ms, max {{max}} ms",
+        "api5xx": "API: 5xx errors",
+        "apiMemory": "API: memory",
+        "apiUptime": "Up for {{span}}"
+    },
+    "net": {
+        "media": "Media (RTP)",
+        "mediaHint": "{{packets}} packets/s, {{sessions}} sessions",
+        "mediaNoReply": "RTPengine not answering on the control port",
+        "relayed": "Relayed media",
+        "relayedHint": "{{packets}} packets since boot",
+        "lost": "Media loss and errors",
+        "lostHint": "{{errors}} send errors since boot",
+        "nic": "Network card",
+        "nicHint": "↑ {{tx}} sent, {{rxBytes}} received and {{txBytes}} sent since boot",
+        "nicOnlyLinux": "Only available on the Linux server (this machine has no /proc/net/dev)",
+        "note": "Media shows what RTPengine relays: each packet comes in and goes out once, so received and sent are equal. The network card adds up the whole server (SIP, API, database), without loopback or Docker interfaces."
+    },
+    "security": {
+        "banned": "Banned IPs",
+        "bannedHint": "Request flood: the IP gets no answer for 5 min. Anyone over the wrong password limit also lands here.",
+        "bannedEmpty": "No banned IPs right now",
+        "authFailures": "Authentication failures",
+        "authHint": "Wrong password per IP in the last 15 min. Past {{limit}}, the IP stays blocked until the count expires.",
+        "authEmpty": "No recent failures",
+        "traffic": "Traffic per IP",
+        "trafficHint": "SIP requests per client IP in the current window. The limit is {{limit}} every 2 s; above that the IP is banned.",
+        "trafficEmpty": "No client traffic right now",
+        "release": "Release",
+        "blocked": "Blocked",
+        "warning": "Warning",
+        "bannedBadge": "Banned",
+        "confirmTitle": "Release {{ip}}?",
+        "confirmDescription": "The IP is served again and its authentication failures are reset. If it is an attack, it will be banned again.",
+        "unbanning": "Releasing IP...",
+        "unbanned": "{{ip}} released",
+        "unbanFailed": "Could not release the IP"
+    },
+    "detail": {
+        "trunk_no_options": "No reply to the OPTIONS probe",
+        "postgres_down": "Does not answer the query",
+        "redis_down": "Does not answer the ping",
+        "kamailio_down": "RPC does not answer",
+        "rabbitmq_down": "Broker does not answer",
+        "worker_stale": "No recent check: CDR, reload and monitoring stop",
+        "rtpengine_partial": "{{active}} of {{total}} instances answer",
+        "rtpengine_none": "No instance configured"
+    }
+}

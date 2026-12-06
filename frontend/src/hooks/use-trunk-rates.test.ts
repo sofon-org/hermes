@@ -16,10 +16,10 @@ const plain = (text: string) => text.replace(/ /g, " ")
 
 describe("formatCost", () => {
     it("usa 2 casas e até 6 quando o valor precisa", () => {
-        expect(plain(formatCost(0.05))).toBe("R$ 0,05")
-        expect(plain(formatCost(0.045))).toBe("R$ 0,045")
-        expect(plain(formatCost(0.000123))).toBe("R$ 0,000123")
-        expect(plain(formatCost(0))).toBe("R$ 0,00")
+        expect(plain(formatCost(0.05))).toBe("R$0.05")
+        expect(plain(formatCost(0.045))).toBe("R$0.045")
+        expect(plain(formatCost(0.000123))).toBe("R$0.000123")
+        expect(plain(formatCost(0))).toBe("R$0.00")
     })
 
     it("nulo e indefinido viram traço", () => {

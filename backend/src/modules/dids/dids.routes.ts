@@ -15,7 +15,7 @@ export async function didsRoutes(router: FastifyInstance) {
             onRequest: [authenticate],
             schema: {
                 tags,
-                summary: 'Lista DIDs (super_admin filtra por tenant e por estoque; os demais veem só os do tenant)',
+                summary: 'Lists DIDs (super_admin filters by tenant and by stock; others see only their tenant DIDs)',
                 security,
                 querystring: listDidsQuerySchema,
                 response: responses({ 200: DidListResponse }, [400, 401]),

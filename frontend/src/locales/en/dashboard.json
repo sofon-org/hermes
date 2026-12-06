@@ -1,0 +1,120 @@
+{
+    "page": {
+        "title": "Dashboard",
+        "description": "What is happening in the operation right now"
+    },
+    "periodSelect": "Summary period",
+    "periods": {
+        "today": "Today",
+        "24h": "Last 24 hours",
+        "7d": "Last 7 days"
+    },
+    "attention": {
+        "allClear": "No carrier or call with problems right now.",
+        "viewMonitoring": "View monitoring",
+        "viewCalls": "View calls"
+    },
+    "issues": {
+        "recentFailures": {
+            "title": "The last {{count}} calls failed",
+            "detail": "Most common reason: {{reason}}. See the details in the CDR.",
+            "noReason": "no reason"
+        },
+        "lowAsr": {
+            "title": "{{name}} has few calls completing",
+            "fallbackName": "Carrier",
+            "detail": "Answer rate of {{asr}} across {{attempts}} attempts in the period."
+        }
+    },
+    "metrics": {
+        "channelsNow": "Channels now",
+        "ongoing": "Calls in progress",
+        "split": "{{inbound}} inbound, {{outbound}} outbound",
+        "attempts": "Attempts",
+        "answeredCount": "{{count}} answered",
+        "asr": "ASR",
+        "asrHint": "Answer rate",
+        "acd": "ACD",
+        "acdHint": "Average call duration",
+        "minutes": "Minutes",
+        "minutesHint": "Minutes of answered calls"
+    },
+    "operators": {
+        "title": "Carriers",
+        "manage": "Manage",
+        "empty": "No carriers registered.",
+        "noCalls": "no calls",
+        "asr": "ASR {{value}}",
+        "state": {
+            "active": "Active",
+            "failing": "Failing",
+            "inactive": "Inactive",
+            "down": "Down"
+        }
+    },
+    "recent": {
+        "title": "Recent calls",
+        "last7": "last 7 days",
+        "viewAll": "View all",
+        "empty": "No calls in the last 7 days. The first one shows up here.",
+        "answered": "Answered",
+        "failure": "Failure {{code}}"
+    },
+    "setup": {
+        "title": "Set up a customer",
+        "progress": "{{done}} of {{total}}",
+        "error": "Could not build the checklist right now.",
+        "allDone": "All set. Only the first test call is missing.",
+        "steps": {
+            "trunk": {
+                "label": "Add a carrier",
+                "hint": "An active trunk, by IP or REGISTER"
+            },
+            "route": {
+                "label": "Create an outbound route",
+                "hint": "A prefix pointing to a trunk group"
+            },
+            "tenant": {
+                "label": "Create a tenant",
+                "hint": "The customer company, with its own SIP domain"
+            },
+            "account": {
+                "label": "Create a SIP account",
+                "hint": "The extension the phone will register"
+            },
+            "did": {
+                "label": "Assign a DID",
+                "hint": "The inbound number with a destination"
+            }
+        }
+    },
+    "summary": {
+        "byDirection": "By direction",
+        "direction": "Direction",
+        "byTrunk": "By carrier",
+        "trunk": "Carrier",
+        "bySip": "By SIP code",
+        "sip": "SIP",
+        "q850": "Q.850 cause",
+        "reason": "Reason",
+        "calls": "Calls",
+        "attempts": "Attempts",
+        "answered": "Answered",
+        "asr": "ASR",
+        "acd": "ACD",
+        "minutes": "Minutes",
+        "empty": "No calls in the period",
+        "answeredReason": "Answered"
+    },
+    "chart": {
+        "perDay": "Calls per day",
+        "perHour": "Calls per hour",
+        "answered": "Answered",
+        "failed": "Failed",
+        "empty": "No calls in the period"
+    },
+    "topTenants": {
+        "title": "Top 5 companies by calls",
+        "empty": "No calls in the period"
+    }
+}

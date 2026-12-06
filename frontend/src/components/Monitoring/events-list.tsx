@@ -1,15 +1,17 @@
 // Histórico de quedas e voltas, mais recente primeiro: o que aconteceu, quando e quanto durou o estado anterior.
 import { ActivityIcon, NetworkIcon, PhoneIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { toneClasses } from "@/components/shared/badges/tone-badge"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { eventStateLabels, formatSpan } from "@/hooks/use-monitoring"
+import { eventStateLabel, formatSpan, translateDetail } from "@/hooks/use-monitoring"
 import { formatDateTime } from "@/lib/format-datetime"
 import { cn } from "@/lib/utils"
 import type { EventsListProps } from "./types"
 
 export function EventsList({ events, loading }: EventsListProps) {
+    const { t } = useTranslation("monitoring")
     if (loading) {
         return (
             <div className="space-y-2">
@@ -23,9 +25,9 @@ export function EventsList({ events, loading }: EventsListProps) {
         return (
             <TableEmpty
                 icon={ActivityIcon}
-                title="Nenhum evento ainda"
+                title={t("events.emptyTitle")}
                 hasFilters={false}
-                emptyHint="Quando um tronco ou ramal cair ou voltar, aparece aqui."
+                emptyHint={t("events.emptyHint")}
             />
         )
     }
@@ -47,13 +49,15 @@ export function EventsList({ events, loading }: EventsListProps) {
                             </span>
                             <div className="min-w-0 flex-1">
                                 <p className="truncate text-[13px]">
-                                    <span className="font-medium">{event.name}</span> {eventStateLabels[event.state]}
+                                    <span className="font-medium">{event.name}</span> {eventStateLabel(event.state)}
                                     {event.previousSeconds !== null && !bad
-                                        ? ` (ficou fora ${formatSpan(event.previousSeconds)})`
+                                        ? t("events.wasDown", { span: formatSpan(event.previousSeconds) })
                                         : ""}
                                 </p>
                                 {event.detail && bad ? (
-                                    <p className="text-muted-foreground truncate text-xs">{event.detail}</p>
+                                    <p className="text-muted-foreground truncate text-xs">
+                                        {translateDetail(event.detail)}
+                                    </p>
                                 ) : null}
                             </div>
                             <span className="text-muted-foreground shrink-0 text-xs whitespace-nowrap tabular-nums">

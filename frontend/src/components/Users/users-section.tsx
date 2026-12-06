@@ -1,6 +1,7 @@
 // Lista de usuários de um tenant com criar, editar escopo, bloquear, gerar nova senha e apagar (tudo destrutivo pede confirmação).
 import { KeyRoundIcon, LockIcon, LockOpenIcon, PlusIcon, UsersIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { statusTones, ToneBadge } from "@/components/shared/badges/tone-badge"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { SecretRevealDialog } from "@/components/shared/dialogs/secret-reveal-dialog"
@@ -13,10 +14,13 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useAuth } from "@/hooks/use-auth"
-import { type User, type UserSecret, userRoleLabels, userStatusLabels, useUsers } from "@/hooks/use-users"
+import { type User, type UserSecret, userRoleLabel, userStatusLabel, useUsers } from "@/hooks/use-users"
 import { UserFormDialog } from "./user-form-dialog"
 
-export function UsersSection({ tenantId }: { tenantId: string }) {
+// `tenantId` null = administradores do sistema (equipe interna com acesso total, fora de qualquer empresa).
+export function UsersSection({ tenantId }: { tenantId: string | null }) {
+    const { t } = useTranslation("users")
+    const platform = tenantId === null
     const { user: me, isSuperAdmin } = useAuth()
     const [secret, setSecret] = useState<UserSecret | null>(null)
     const users = useUsers(tenantId, setSecret)
@@ -32,31 +36,35 @@ export function UsersSection({ tenantId }: { tenantId: string }) {
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-                <h2 className="text-sm font-medium">Usuários do painel</h2>
+                <h2 className="text-sm font-medium">{t(platform ? "section.adminsTitle" : "section.title")}</h2>
                 <Button onClick={() => setCreating(true)}>
                     <PlusIcon />
-                    Novo usuário
+                    {t(platform ? "section.newAdmin" : "section.new")}
                 </Button>
             </div>
             <div className="pb-3">
-                <SearchInput value={users.search} onChange={users.setSearch} placeholder="Buscar por nome ou e-mail" />
+                <SearchInput
+                    value={users.search}
+                    onChange={users.setSearch}
+                    placeholder={t("section.searchPlaceholder")}
+                />
             </div>
             {!users.loading && users.users.length === 0 ? (
                 <TableEmpty
                     icon={UsersIcon}
-                    title="Nenhum usuário encontrado"
+                    title={t("section.emptyTitle")}
                     hasFilters={users.hasFilters}
-                    emptyHint="Crie um usuário e escolha os DIDs e contas SIP que ele pode ver."
+                    emptyHint={t(platform ? "section.adminsEmptyHint" : "section.emptyHint")}
                 />
             ) : (
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Nome</TableHead>
-                            <TableHead>E-mail</TableHead>
-                            <TableHead>Papel</TableHead>
-                            <TableHead>Acesso</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead>{t("section.name")}</TableHead>
+                            <TableHead>{t("section.email")}</TableHead>
+                            <TableHead>{t("section.role")}</TableHead>
+                            <TableHead>{t("section.access")}</TableHead>
+                            <TableHead>{t("section.status")}</TableHead>
                             <TableHead className="w-10" />
                         </TableRow>
                     </TableHeader>
@@ -68,15 +76,15 @@ export function UsersSection({ tenantId }: { tenantId: string }) {
                                 <TableRow key={row.id}>
                                     <TableCell className="font-medium">{row.name}</TableCell>
                                     <TableCell className="text-xs">{row.email}</TableCell>
-                                    <TableCell className="text-muted-foreground">{userRoleLabels[row.role]}</TableCell>
+                                    <TableCell className="text-muted-foreground">{userRoleLabel(row.role)}</TableCell>
                                     <TableCell className="text-muted-foreground text-xs">
                                         {row.role === "user"
-                                            ? `${row.sipAccountIds.length} conta(s) SIP, ${row.didIds.length} DID(s)`
-                                            : "Tudo do tenant"}
+                                            ? `${t("section.sipAccounts", { count: row.sipAccountIds.length })}, ${t("section.dids", { count: row.didIds.length })}`
+                                            : t(platform ? "section.allSystem" : "section.allTenant")}
                                     </TableCell>
                                     <TableCell>
                                         <ToneBadge tone={statusTones[row.status] ?? "neutral"}>
-                                            {userStatusLabels[row.status]}
+                                            {userStatusLabel(row.status)}
                                         </ToneBadge>
                                     </TableCell>
                                     <TableCell>
@@ -88,7 +96,7 @@ export function UsersSection({ tenantId }: { tenantId: string }) {
                                             >
                                                 <DropdownMenuItem onClick={() => setResetting(row)}>
                                                     <KeyRoundIcon />
-                                                    Gerar nova senha
+                                                    {t("section.resetPassword")}
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem
                                                     onClick={() =>
@@ -99,7 +107,9 @@ export function UsersSection({ tenantId }: { tenantId: string }) {
                                                     }
                                                 >
                                                     {row.status === "active" ? <LockIcon /> : <LockOpenIcon />}
-                                                    {row.status === "active" ? "Bloquear" : "Desbloquear"}
+                                                    {row.status === "active"
+                                                        ? t("section.block")
+                                                        : t("section.unblock")}
                                                 </DropdownMenuItem>
                                             </RowActions>
                                         ) : null}
@@ -133,24 +143,24 @@ export function UsersSection({ tenantId }: { tenantId: string }) {
             <ConfirmDeleteDialog
                 open={blocking !== null}
                 onOpenChange={(open) => !open && setBlocking(null)}
-                title="Bloquear usuário"
-                description={`Bloquear ${blocking?.name ?? "o usuário"}? Ele perde o acesso ao painel na hora. Dá para desbloquear depois.`}
-                confirmLabel="Bloquear"
+                title={t("section.blockTitle")}
+                description={t("section.blockDescription", { name: blocking?.name ?? t("section.fallbackName") })}
+                confirmLabel={t("section.block")}
                 onConfirm={() => (blocking ? users.changeStatus(blocking.id, "blocked") : Promise.resolve(false))}
             />
             <ConfirmDeleteDialog
                 open={resetting !== null}
                 onOpenChange={(open) => !open && setResetting(null)}
-                title="Gerar nova senha"
-                description={`A senha atual de ${resetting?.name ?? "o usuário"} deixa de funcionar e as sessões abertas caem. A nova senha aparece uma única vez.`}
-                confirmLabel="Gerar nova senha"
+                title={t("section.resetTitle")}
+                description={t("section.resetDescription", { name: resetting?.name ?? t("section.fallbackName") })}
+                confirmLabel={t("section.resetPassword")}
                 onConfirm={() => (resetting ? users.resetPassword(resetting.id) : Promise.resolve(false))}
             />
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar usuário"
-                description={`Apagar ${deleting?.name ?? "o usuário"}? Ele perde o acesso e não dá para desfazer.`}
+                title={t("section.deleteTitle")}
+                description={t("section.deleteDescription", { name: deleting?.name ?? t("section.fallbackName") })}
                 onConfirm={() => (deleting ? users.deleteUser(deleting.id) : Promise.resolve(false))}
             />
             <SecretRevealDialog

@@ -1,5 +1,6 @@
 // Lista de itens com caixa de seleção e busca (DIDs e contas SIP que o usuário enxerga). Até 100 itens, os mesmos das listas auxiliares.
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,6 +15,7 @@ type ScopeChecklistProps = {
 }
 
 export function ScopeChecklist({ title, emptyText, ids, labels, value, onChange }: ScopeChecklistProps) {
+    const { t } = useTranslation("users")
     const [query, setQuery] = useState("")
     const selected = useMemo(() => new Set(value), [value])
     const visible = ids.filter((id) => (labels[id] ?? "").toLowerCase().includes(query.trim().toLowerCase()))
@@ -24,7 +26,7 @@ export function ScopeChecklist({ title, emptyText, ids, labels, value, onChange 
         <div className="space-y-1.5">
             <div className="flex items-center justify-between">
                 <Label>{title}</Label>
-                <span className="text-muted-foreground text-xs">{value.length} selecionado(s)</span>
+                <span className="text-muted-foreground text-xs">{t("scope.selected", { count: value.length })}</span>
             </div>
             {ids.length === 0 ? (
                 <p className="text-muted-foreground rounded-xl border border-dashed p-3 text-xs">{emptyText}</p>
@@ -33,7 +35,7 @@ export function ScopeChecklist({ title, emptyText, ids, labels, value, onChange 
                     <Input
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
-                        placeholder="Buscar..."
+                        placeholder={t("scope.searchPlaceholder")}
                         className="rounded-b-none border-0 border-b shadow-none"
                     />
                     <ul className="max-h-36 overflow-y-auto p-1">
@@ -53,7 +55,7 @@ export function ScopeChecklist({ title, emptyText, ids, labels, value, onChange 
                             </li>
                         ))}
                         {visible.length === 0 ? (
-                            <li className="text-muted-foreground px-2 py-1.5 text-xs">Nada encontrado.</li>
+                            <li className="text-muted-foreground px-2 py-1.5 text-xs">{t("scope.nothingFound")}</li>
                         ) : null}
                     </ul>
                 </div>

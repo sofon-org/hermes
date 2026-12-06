@@ -8,6 +8,7 @@ Plataforma de SIP trunking para empresas clientes de um provedor (alternativa ao
 | `kamailio/` | SIP proxy (imagem oficial 6.0), configurado só por env | `kamailio/kamailio.cfg` |
 | `rtpengine/` | Proxy de mídia, userspace ou kernel opcional (Debian trixie) | `rtpengine/entrypoint.sh` |
 | `frontend/` | Painel web da equipe: Vite, React 19, TanStack Router e Query, shadcn/ui, Tailwind v4 | `frontend/CLAUDE.md` |
+| `landing/` | Landing de apresentação: Vite, React 19, Tailwind v4, shadcn/ui e MagicUI (Dither, bento grid). `cd landing && bun install && bun run dev` abre em `127.0.0.1:5190`. Só conteúdo real: números vêm de `docs/performance-medicoes.md` | |
 | `deploy/` | Produção no Dokploy: compose, `.env.example`, firewall, backup, usuário restrito do Kamailio e Homer | `deploy/README.md` |
 | `scripts/` | Testes SIP: `bun scripts/sip-options.ts`, `scripts/test-phase2.sh`, `test-phase4.sh`, `test-phase7.sh` (com `fake-ixc.ts`), `test-lcr.sh` (grupo por custo, cria e apaga o que usa pela API), `test-trunk-auth.sh` (operadora que desafia o INVITE com 401), `test-bina.sh` (BINA aberta: P-Asserted-Identity, Remote-Party-ID e From) e `load-test.sh` (regressão e carga, precisa do perfil `test`; helpers em `scripts/lib/sipp.sh`) e a imagem sipp em `scripts/sipp/` | |
 

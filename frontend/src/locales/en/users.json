@@ -1,0 +1,113 @@
+{
+    "status": {
+        "active": "Active",
+        "blocked": "Blocked",
+        "inactive": "Inactive"
+    },
+    "role": {
+        "super_admin": "System administrator",
+        "admin": "Administrator",
+        "user": "User"
+    },
+    "validation": {
+        "nameRequired": "Enter the name",
+        "emailInvalid": "Invalid email"
+    },
+    "secret": {
+        "created": "User created",
+        "newPassword": "New password generated"
+    },
+    "toast": {
+        "creating": "Creating user...",
+        "created": "User created",
+        "createError": "Failed to create user",
+        "saving": "Saving user...",
+        "updated": "User updated",
+        "updateError": "Failed to update user",
+        "statusUpdating": "Updating status...",
+        "unblocked": "User unblocked",
+        "blocked": "User blocked",
+        "statusError": "Failed to update status",
+        "resetting": "Generating password...",
+        "reset": "Password generated",
+        "resetError": "Failed to generate password",
+        "deleting": "Deleting user...",
+        "deleted": "User deleted",
+        "deleteError": "Failed to delete user"
+    },
+    "section": {
+        "title": "Panel users",
+        "new": "New user",
+        "searchPlaceholder": "Search by name or email",
+        "emptyTitle": "No users found",
+        "emptyHint": "Create a user and choose the DIDs and SIP accounts they can see.",
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "access": "Access",
+        "status": "Status",
+        "sipAccounts_one": "{{count}} SIP account",
+        "sipAccounts_other": "{{count}} SIP accounts",
+        "dids_one": "{{count}} DID",
+        "dids_other": "{{count}} DIDs",
+        "allTenant": "Everything in the tenant",
+        "resetPassword": "Generate new password",
+        "block": "Block",
+        "unblock": "Unblock",
+        "blockTitle": "Block user",
+        "blockDescription": "Block {{name}}? They lose access to the panel immediately. You can unblock them later.",
+        "resetTitle": "Generate new password",
+        "resetDescription": "{{name}}'s current password stops working and open sessions are signed out. The new password is shown only once.",
+        "deleteTitle": "Delete user",
+        "deleteDescription": "Delete {{name}}? They lose access and this cannot be undone.",
+        "fallbackName": "the user",
+        "adminsTitle": "System administrators",
+        "newAdmin": "New administrator",
+        "adminsEmptyHint": "Create an administrator to give someone full access to the system.",
+        "allSystem": "Full system access"
+    },
+    "form": {
+        "titleEdit": "Edit user",
+        "titleNew": "New user",
+        "descriptionEdit": "The email cannot change. The user sees only what is checked.",
+        "descriptionNew": "The password is generated and shown only once. The user sees only what is checked.",
+        "name": "Name",
+        "namePlaceholder": "Jane Smith",
+        "email": "Email",
+        "emailPlaceholder": "jane@company.com",
+        "role": "Role",
+        "roleDescription": "Administrator sees everything in the tenant and creates users. User sees only what is checked.",
+        "sipAccounts": "SIP accounts",
+        "sipAccountsEmpty": "This tenant has no SIP accounts yet.",
+        "dids": "DIDs",
+        "didsEmpty": "This tenant has no DIDs yet.",
+        "internalNote": "Internal note",
+        "internalNoteDescription": "Only the provider's team sees this. The customer company does not.",
+        "internalNotePlaceholder": "E.g. negotiated contract, contact person...",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving...",
+        "titleNewAdmin": "New administrator",
+        "descriptionNewAdmin": "Full access to the whole system, outside any company. The password is generated and shown only once."
+    },
+    "scope": {
+        "selected_one": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "searchPlaceholder": "Search...",
+        "nothingFound": "Nothing found."
+    },
+    "page": {
+        "title": "Users",
+        "description": "Who can access each company's panel. Create the administrator and they create the others.",
+        "chooseTenantLabel": "Choose company",
+        "chooseTenantPlaceholder": "Choose the company",
+        "searchTenant": "Search company...",
+        "emptyTitle": "Choose a company",
+        "emptyDescription": "Select one above to view and create its users.",
+        "adminsDescription": "The provider's team with full access to the system, outside any company."
+    },
+    "tabs": {
+        "companies": "Company users",
+        "admins": "Administrators"
+    }
+}

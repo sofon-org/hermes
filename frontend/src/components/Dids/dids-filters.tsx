@@ -1,4 +1,5 @@
 // Barra de filtros da listagem de DIDs: busca por número, tenant e estoque.
+import { useTranslation } from "react-i18next"
 import { FilterCombobox } from "@/components/shared/pickers/filter-combobox"
 import { FilterSelect } from "@/components/shared/pickers/filter-select"
 import { SearchInput } from "@/components/shared/pickers/search-input"
@@ -14,22 +15,23 @@ export function DidsFilters({
     stock,
     onStockChange,
 }: DidsFiltersProps) {
+    const { t } = useTranslation("dids")
     return (
         <div className="flex flex-wrap items-center gap-2 pb-3">
-            <SearchInput value={search} onChange={onSearchChange} placeholder="Buscar por número" />
+            <SearchInput value={search} onChange={onSearchChange} placeholder={t("filters.searchNumber")} />
             <FilterCombobox
-                label="Filtrar por tenant"
+                label={t("filters.byTenant")}
                 value={tenantId}
                 onValueChange={onTenantChange}
-                items={{ all: "Todos os tenants", ...tenantLabels }}
-                searchPlaceholder="Buscar tenant..."
+                items={{ all: t("filters.allTenants"), ...tenantLabels }}
+                searchPlaceholder={t("filters.searchTenant")}
                 className="w-56"
             />
             <FilterSelect
-                label="Filtrar por estoque"
+                label={t("filters.byStock")}
                 value={stock}
                 onValueChange={onStockChange}
-                items={didStockFilterLabels}
+                items={didStockFilterLabels()}
             />
         </div>
     )

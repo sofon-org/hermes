@@ -11,7 +11,7 @@ const fields = {
         .string()
         .trim()
         .toLowerCase()
-        .regex(/^[a-z0-9.:-]{1,255}$/, 'Host inválido (IP ou hostname)'),
+        .regex(/^[a-z0-9.:-]{1,255}$/, 'validation.host_invalid'),
     port: z.number().int().min(1).max(65535).default(5060),
     transport: z.enum(sipTransportEnum.enumValues).default('udp'),
     inboundAddress: ipSchema.nullable().default(null),
@@ -19,7 +19,7 @@ const fields = {
     techPrefix: z
         .string()
         .trim()
-        .regex(/^\d{0,16}$/, 'Prefixo técnico deve ter só dígitos')
+        .regex(/^\d{0,16}$/, 'validation.tech_prefix_digits')
         .default(''),
     username: z.string().trim().min(1).max(128).nullable().default(null),
     authRealm: z.string().trim().min(1).max(255).nullable().default(null),
@@ -35,7 +35,7 @@ const registerNeedsCredentials = (input: {
 
 export const createTrunkSchema = z
     .strictObject(fields)
-    .refine(registerNeedsCredentials, 'Tronco por REGISTER exige usuário, realm e senha')
+    .refine(registerNeedsCredentials, 'validation.register_credentials')
 
 // Na edição, trocar para REGISTER ou mudar usuário/realm exige a senha de novo (o HA1 depende dos três).
 export const updateTrunkSchema = z
@@ -57,7 +57,7 @@ export const updateTrunkSchema = z
         status: z.enum(trunkStatusEnum.enumValues),
     })
     .partial()
-    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+    .refine((input) => Object.keys(input).length > 0, 'validation.update_empty')
 
 export const trunkIdParamsSchema = z.object({ id: idSchema })
 

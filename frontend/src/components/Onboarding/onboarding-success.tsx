@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react"
 import { ArrowRightIcon, BuildingIcon, CheckIcon, GlobeIcon, KeyRoundIcon, PhoneIcon, UserIcon } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { SecretRevealDialog } from "@/components/shared/dialogs/secret-reveal-dialog"
 import { Confetti } from "@/components/shared/effects/confetti"
 import { Badge } from "@/components/ui/badge"
@@ -27,6 +28,7 @@ function SummaryRow({ icon: Icon, label, value }: { icon: LucideIcon; label: str
 }
 
 export function OnboardingSuccess({ result, companyName }: OnboardingSuccessProps) {
+    const { t } = useTranslation("onboarding")
     const reduce = useReducedMotion()
     const [secretOpen, setSecretOpen] = useState(true)
     const domain = result.account?.sipUri.split("@")[1] ?? ""
@@ -45,30 +47,38 @@ export function OnboardingSuccess({ result, companyName }: OnboardingSuccessProp
                         initial={reduce ? false : { scale: 0.4, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={{ type: "spring", stiffness: 380, damping: 18 }}
-                        className="bg-primary/25 ring-primary/15 flex size-16 items-center justify-center rounded-full text-emerald-600 ring-8 dark:text-emerald-400"
+                        className="flex size-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 ring-8 ring-emerald-500/10 dark:text-emerald-400"
                     >
                         <CheckIcon className="size-8" strokeWidth={2.5} />
                     </motion.span>
-                    <Badge className="bg-primary/25 text-emerald-700 dark:text-emerald-300">Cadastro concluído</Badge>
+                    <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                        {t("success.badge")}
+                    </Badge>
                     <div className="space-y-1">
-                        <h2 className="text-xl font-semibold tracking-tight">{companyName || "Empresa"} está pronta</h2>
-                        <p className="text-muted-foreground text-[13px]">
-                            O ramal já pode registrar e receber chamadas.
-                        </p>
+                        <h2 className="text-xl font-semibold tracking-tight">
+                            {t("success.title", { name: companyName || t("success.fallbackName") })}
+                        </h2>
+                        <p className="text-muted-foreground text-[13px]">{t("success.subtitle")}</p>
                     </div>
                 </div>
                 <Separator />
                 <CardContent className="px-6 py-5">
                     <section className="space-y-1">
-                        <h3 className="text-sm font-medium">Dados da empresa</h3>
+                        <h3 className="text-sm font-medium">{t("success.summary")}</h3>
                         <dl className="divide-y">
-                            <SummaryRow icon={BuildingIcon} label="Empresa" value={companyName} />
-                            {domain ? <SummaryRow icon={GlobeIcon} label="Domínio SIP" value={domain} /> : null}
+                            <SummaryRow icon={BuildingIcon} label={t("success.company")} value={companyName} />
+                            {domain ? (
+                                <SummaryRow icon={GlobeIcon} label={t("success.sipDomain")} value={domain} />
+                            ) : null}
                             {result.account ? (
-                                <SummaryRow icon={UserIcon} label="Ramal" value={result.account.username} />
+                                <SummaryRow
+                                    icon={UserIcon}
+                                    label={t("success.account")}
+                                    value={result.account.username}
+                                />
                             ) : null}
                             {result.didNumber ? (
-                                <SummaryRow icon={PhoneIcon} label="Número" value={result.didNumber} />
+                                <SummaryRow icon={PhoneIcon} label={t("success.number")} value={result.didNumber} />
                             ) : null}
                         </dl>
                     </section>
@@ -77,17 +87,17 @@ export function OnboardingSuccess({ result, companyName }: OnboardingSuccessProp
                     {result.password ? (
                         <Button variant="ghost" onClick={() => setSecretOpen(true)}>
                             <KeyRoundIcon />
-                            Ver senha do ramal
+                            {t("success.viewPassword")}
                         </Button>
                     ) : (
                         <span />
                     )}
                     <div className="flex flex-wrap gap-2">
                         <Button variant="outline" onClick={() => window.location.reload()}>
-                            Cadastrar outra
+                            {t("success.another")}
                         </Button>
                         <Button render={<Link to="/tenants/$tenantId" params={{ tenantId: result.tenantId }} />}>
-                            Abrir empresa
+                            {t("success.open")}
                             <ArrowRightIcon />
                         </Button>
                     </div>
@@ -97,7 +107,7 @@ export function OnboardingSuccess({ result, companyName }: OnboardingSuccessProp
                 <SecretRevealDialog
                     open={secretOpen}
                     onOpenChange={setSecretOpen}
-                    title="Senha do ramal"
+                    title={t("success.secretTitle")}
                     subject={result.account?.sipUri ?? ""}
                     secret={result.password}
                     username={result.account?.username}

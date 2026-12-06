@@ -1,0 +1,77 @@
+{
+    "status": {
+        "all": "All statuses",
+        "active": "Active",
+        "blocked": "Blocked",
+        "inactive": "Inactive"
+    },
+    "validation": {
+        "internalNoteMax": "Maximum of 1000 characters"
+    },
+    "pagination": {
+        "records_one": "record",
+        "records_other": "records",
+        "cappedHint": "(refine the filter or export the CSV to see everything)",
+        "previous": "Previous",
+        "next": "Next",
+        "pageOf": "Page {{page}} of {{pages}}",
+        "goTo": "Go to page",
+        "go": "Go"
+    },
+    "rowActions": {
+        "label": "Actions for {{label}}",
+        "edit": "Edit",
+        "delete": "Delete"
+    },
+    "tableEmpty": {
+        "adjustFilters": "Adjust the search or filters."
+    },
+    "filter": {
+        "searchPlaceholder": "Search...",
+        "empty": "Nothing found."
+    },
+    "combobox": {
+        "choose": "Choose"
+    },
+    "confirm": {
+        "cancel": "Cancel",
+        "wait": "Please wait...",
+        "delete": "Delete"
+    },
+    "queryError": "Error loading data",
+    "secret": {
+        "copyFailed": "Could not copy, select the text and copy it manually",
+        "copyField": "Copy {{label}}",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyAllText": "User: {{username}}\nHost: {{host}}\nPassword: {{secret}}",
+        "useToRegister": "Use these details to register the phone.",
+        "sipPassword": "SIP password for {{subject}}.",
+        "username": "User",
+        "host": "Host",
+        "password": "Password",
+        "copiedAll": "All copied",
+        "copyAll": "Copy user, host and password",
+        "warning": "This password will not be shown again. Copy it now; if you lose it, generate a new one.",
+        "done": "I have copied it"
+    },
+    "datePicker": {
+        "clear": "Clear date",
+        "selectDate": "Select a date",
+        "selectDateTime": "Select date and time",
+        "selectRange": "Select a period",
+        "time": "Time"
+    },
+    "timeZone": {
+        "saoPaulo": "Brasília (São Paulo, Rio, Belo Horizonte)",
+        "bahia": "Bahia",
+        "fortaleza": "Fortaleza, Recife, Belém",
+        "cuiaba": "Cuiabá",
+        "campoGrande": "Campo Grande",
+        "manaus": "Manaus",
+        "portoVelho": "Porto Velho",
+        "boaVista": "Boa Vista",
+        "rioBranco": "Rio Branco",
+        "noronha": "Fernando de Noronha"
+    }
+}

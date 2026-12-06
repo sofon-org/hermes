@@ -2,6 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { PageHeader } from "@/components/shared/layout/page-header"
 import { PaginationBar } from "@/components/shared/layout/pagination-bar"
@@ -14,6 +15,7 @@ import { type TrunkGroup, useTrunkGroups } from "@/hooks/use-trunk-groups"
 export const Route = createFileRoute("/_app/trunk-groups")({ component: TrunkGroupsPage })
 
 function TrunkGroupsPage() {
+    const { t } = useTranslation("trunkGroups")
     const groups = useTrunkGroups()
     const [creating, setCreating] = useState(false)
     const [editing, setEditing] = useState<TrunkGroup | null>(null)
@@ -22,17 +24,21 @@ function TrunkGroupsPage() {
     return (
         <>
             <PageHeader
-                title="Grupos de tronco"
-                description="Lista ordenada de troncos: a chamada tenta um por vez, na ordem."
+                title={t("page.title")}
+                description={t("page.description")}
                 actions={
                     <Button onClick={() => setCreating(true)}>
                         <PlusIcon />
-                        Novo grupo
+                        {t("page.new")}
                     </Button>
                 }
             />
             <div className="flex flex-wrap items-center gap-2 pb-3">
-                <SearchInput value={groups.search} onChange={groups.setSearch} placeholder="Buscar por nome" />
+                <SearchInput
+                    value={groups.search}
+                    onChange={groups.setSearch}
+                    placeholder={t("page.searchPlaceholder")}
+                />
             </div>
             <TrunkGroupsTable
                 groups={groups.groups}
@@ -67,8 +73,10 @@ function TrunkGroupsPage() {
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar grupo"
-                description={`Apagar ${deleting?.name ?? "o grupo"}? Grupo usado por alguma rota não pode ser apagado.`}
+                title={t("confirm.deleteTitle")}
+                description={t("confirm.deleteDescription", {
+                    name: deleting?.name ?? t("confirm.deleteFallbackName"),
+                })}
                 onConfirm={() => (deleting ? groups.deleteGroup(deleting.id) : Promise.resolve(false))}
             />
         </>

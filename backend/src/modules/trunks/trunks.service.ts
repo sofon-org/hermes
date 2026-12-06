@@ -13,8 +13,8 @@ import type { CreateTrunkInput, ListTrunksQuery, UpdateTrunkInput } from './sche
 
 type TrunkRow = typeof trunks.$inferSelect
 
-const NOT_FOUND = 'Tronco não encontrado'
-const NAME_CONFLICT = 'Já existe um tronco com esse nome'
+const NOT_FOUND = 'trunk.not_found'
+const NAME_CONFLICT = 'trunk.name_conflict'
 const TARGETS = ['drouting', 'dispatcher', 'permissions', 'dialplan', 'uac'] as const
 
 const toPublicTrunk = (row: TrunkRow) => ({
@@ -58,9 +58,9 @@ const resolveCredentials = (
     const authRealm = input.authRealm !== undefined ? input.authRealm : (current?.authRealm ?? null)
     const credentialsChanged =
         current?.authType !== 'register' || username !== current?.username || authRealm !== current?.authRealm
-    if (!username || !authRealm) throw new AppError('Tronco por REGISTER exige usuário e realm', 400)
+    if (!username || !authRealm) throw new AppError('trunk.register_needs_credentials', 400)
     if (input.password) return { authType, username, authRealm, ha1: computeHa1(username, authRealm, input.password) }
-    if (credentialsChanged || !current?.ha1) throw new AppError('Informe a senha do REGISTER', 400)
+    if (credentialsChanged || !current?.ha1) throw new AppError('trunk.register_needs_password', 400)
     return { authType, username, authRealm, ha1: current.ha1 }
 }
 
@@ -126,8 +126,7 @@ export const deleteTrunk = async (id: string) => {
     try {
         await db.delete(trunks).where(eq(trunks.id, id))
     } catch (error) {
-        if (isReferencedRowError(error))
-            throw new AppError('Tronco está em grupo de tronco: tire do grupo ou inative em vez de apagar', 409)
+        if (isReferencedRowError(error)) throw new AppError('trunk.in_group', 409)
         throw error
     }
     await requestReload(...TARGETS)

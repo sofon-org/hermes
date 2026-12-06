@@ -92,6 +92,7 @@ export const InfraResponse = z.object({
                 status: serviceStatus,
                 latencyMs: z.number().nullable(),
                 detail: z.string().nullable(),
+                detailParams: z.record(z.string(), z.number()).optional(),
             }),
         ),
         cdrQueue: z.object({

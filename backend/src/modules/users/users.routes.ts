@@ -15,7 +15,7 @@ export async function usersRoutes(router: FastifyInstance) {
             onRequest: tenantAdminOnly,
             schema: {
                 tags,
-                summary: 'Lista usuários (super_admin vê todos, os demais só o próprio tenant)',
+                summary: 'Lists users (super_admin sees all, others only their own tenant)',
                 security,
                 querystring: listUsersQuerySchema,
                 response: responses({ 200: UserListResponse }, [400, 401]),
@@ -29,7 +29,7 @@ export async function usersRoutes(router: FastifyInstance) {
             onRequest: tenantAdminOnly,
             schema: {
                 tags,
-                summary: 'Busca um usuário',
+                summary: 'Gets a user',
                 security,
                 params: userIdParamsSchema,
                 response: responses({ 200: UserResponse }, [400, 401, 404]),
@@ -43,7 +43,7 @@ export async function usersRoutes(router: FastifyInstance) {
             onRequest: tenantAdminOnly,
             schema: {
                 tags,
-                summary: 'Cria usuário com senha gerada (devolvida uma única vez)',
+                summary: 'Creates a user with a generated password (returned only once)',
                 security,
                 body: createUserSchema,
                 response: responses({ 201: UserWithPasswordResponse }, [400, 401, 403, 404, 409]),
@@ -72,7 +72,7 @@ export async function usersRoutes(router: FastifyInstance) {
             onRequest: tenantAdminOnly,
             schema: {
                 tags,
-                summary: 'Gera senha nova (devolvida uma vez) e derruba as sessões da conta',
+                summary: 'Generates a new password (returned once) and ends the account sessions',
                 security,
                 params: userIdParamsSchema,
                 response: responses({ 200: UserWithPasswordResponse }, [400, 401, 403, 404]),
@@ -86,7 +86,7 @@ export async function usersRoutes(router: FastifyInstance) {
             onRequest: tenantAdminOnly,
             schema: {
                 tags,
-                summary: 'Apaga usuário e derruba as sessões',
+                summary: 'Deletes a user and ends the sessions',
                 security,
                 params: userIdParamsSchema,
                 response: responses({ 200: messageResponse }, [400, 401, 403, 404]),

@@ -1,13 +1,14 @@
 // Tabela de tenants (presentacional): nome com link para o detalhe, domínio SIP, canais, plano, status e menu de ações.
 import { Link } from "@tanstack/react-router"
 import { Building2Icon, LockIcon, LockOpenIcon, UserRoundIcon, UsersIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { statusTones, ToneBadge } from "@/components/shared/badges/tone-badge"
 import { TableEmpty } from "@/components/shared/feedback/table-empty"
 import { TableSkeletonRows } from "@/components/shared/feedback/table-skeleton-rows"
 import { RowActions } from "@/components/shared/layout/row-actions"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { blockSourceLabels, tenantStatusLabels } from "@/hooks/use-tenants"
+import { blockSourceLabel, tenantStatusLabel } from "@/hooks/use-tenants"
 import type { TenantsTableProps } from "./types"
 
 export function TenantsTable({
@@ -19,13 +20,14 @@ export function TenantsTable({
     onDelete,
     onToggleStatus,
 }: TenantsTableProps) {
+    const { t } = useTranslation("tenants")
     if (!loading && tenants.length === 0) {
         return (
             <TableEmpty
                 icon={Building2Icon}
-                title="Nenhum tenant encontrado"
+                title={t("table.emptyTitle")}
                 hasFilters={hasFilters}
-                emptyHint="Cadastre o primeiro tenant."
+                emptyHint={t("table.emptyHint")}
             />
         )
     }
@@ -34,11 +36,11 @@ export function TenantsTable({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Domínio SIP</TableHead>
-                    <TableHead>Canais (entrada / saída)</TableHead>
-                    <TableHead>Plano de rotas</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t("table.name")}</TableHead>
+                    <TableHead>{t("table.sipDomain")}</TableHead>
+                    <TableHead>{t("table.channels")}</TableHead>
+                    <TableHead>{t("table.routePlan")}</TableHead>
+                    <TableHead>{t("table.status")}</TableHead>
                     <TableHead className="w-10" />
                 </TableRow>
             </TableHeader>
@@ -66,8 +68,8 @@ export function TenantsTable({
                             </TableCell>
                             <TableCell>
                                 <ToneBadge tone={statusTones[tenant.status]}>
-                                    {tenantStatusLabels[tenant.status]}
-                                    {tenant.blockedBy ? ` ${blockSourceLabels[tenant.blockedBy]}` : ""}
+                                    {tenantStatusLabel(tenant.status)}
+                                    {tenant.blockedBy ? ` ${blockSourceLabel(tenant.blockedBy)}` : ""}
                                 </ToneBadge>
                             </TableCell>
                             <TableCell>
@@ -80,15 +82,15 @@ export function TenantsTable({
                                         render={<Link to="/sip-accounts" search={{ tenant: tenant.id }} />}
                                     >
                                         <UserRoundIcon />
-                                        Contas SIP
+                                        {t("table.sipAccounts")}
                                     </DropdownMenuItem>
                                     <DropdownMenuItem render={<Link to="/users" search={{ tenant: tenant.id }} />}>
                                         <UsersIcon />
-                                        Usuários
+                                        {t("table.users")}
                                     </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onToggleStatus(tenant)}>
                                         {tenant.status === "active" ? <LockIcon /> : <LockOpenIcon />}
-                                        {tenant.status === "active" ? "Bloquear" : "Desbloquear"}
+                                        {tenant.status === "active" ? t("table.block") : t("table.unblock")}
                                     </DropdownMenuItem>
                                 </RowActions>
                             </TableCell>

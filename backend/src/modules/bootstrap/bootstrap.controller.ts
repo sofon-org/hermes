@@ -6,7 +6,7 @@ import * as BootstrapService from './bootstrap.service'
 import { bootstrapSchema } from './schemas/bootstrap.schema'
 
 export const status = withErrorHandling(async (_req, reply) =>
-    reply.send({ success: true, message: 'Situação do primeiro acesso', status: await BootstrapService.getStatus() }),
+    reply.send({ success: true, message: 'First access status', status: await BootstrapService.getStatus() }),
 )
 
 export const run = withErrorHandling(async (req, reply) => {
@@ -15,5 +15,5 @@ export const run = withErrorHandling(async (req, reply) => {
     await BootstrapService.runBootstrap(input, typeof token === 'string' ? token : undefined)
     const { user, tokens } = await AuthService.login({ email: input.email, password: input.password })
     setAuthCookies(reply, tokens)
-    return reply.status(201).send({ success: true, message: 'Servidor configurado', user })
+    return reply.status(201).send({ success: true, message: 'Server configured', user })
 })

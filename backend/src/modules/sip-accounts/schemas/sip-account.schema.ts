@@ -15,7 +15,7 @@ const addresses = z
 const fields = {
     username: sipUsernameSchema,
     authType: z.enum(sipAccountAuthTypeEnum.enumValues),
-    areaCode: z.string().regex(/^[1-9]\d$/, 'DDD inválido'),
+    areaCode: z.string().regex(/^[1-9]\d$/, 'validation.area_code_invalid'),
     maxInbound: channels,
     maxOutbound: channels,
     callerIdDidId: idSchema.nullable(),
@@ -41,13 +41,13 @@ export const createSipAccountSchema = z
         addresses: addresses.default([]),
         internalNote: fields.internalNote.optional(),
     })
-    .refine(ipNeedsAddress, 'Autenticação por IP exige ao menos um endereço')
+    .refine(ipNeedsAddress, 'sip_account.ip_required')
 
 export const updateSipAccountSchema = z
     .strictObject({ ...fields, status: z.enum(sipAccountStatusEnum.enumValues) })
     .omit({ username: true })
     .partial()
-    .refine((input) => Object.keys(input).length > 0, 'Informe ao menos um campo para atualizar')
+    .refine((input) => Object.keys(input).length > 0, 'validation.update_empty')
 
 export const sipAccountParamsSchema = z.object({ tenantId: idSchema, id: idSchema })
 

@@ -2,11 +2,13 @@
 // Passar o mouse num bloco abre na hora a janela de horário e o estado.
 import { format } from "date-fns"
 import { useState } from "react"
-import { BLOCK_MINUTES, blockLabels } from "@/hooks/use-monitoring"
+import { useTranslation } from "react-i18next"
+import { BLOCK_MINUTES, blockLabel } from "@/hooks/use-monitoring"
 import { cn } from "@/lib/utils"
 import type { UptimeStripProps } from "./types"
 
 export function UptimeStrip({ blocks, now = Date.now() }: UptimeStripProps) {
+    const { t } = useTranslation("monitoring")
     const [active, setActive] = useState<number | null>(null)
     const range = (index: number) => {
         const end = now - (blocks.length - 1 - index) * BLOCK_MINUTES * 60_000
@@ -28,16 +30,12 @@ export function UptimeStrip({ blocks, now = Date.now() }: UptimeStripProps) {
                             state === "down" && "text-red-500",
                         )}
                     >
-                        {blockLabels[state]}
+                        {blockLabel(state)}
                     </p>
                     <p className="text-muted-foreground mt-0.5 tabular-nums">{range(active)}</p>
                 </div>
             ) : null}
-            <div
-                className="flex h-6 items-stretch gap-[2px]"
-                role="img"
-                aria-label="Disponibilidade nas últimas 24 horas"
-            >
+            <div className="flex h-6 items-stretch gap-[2px]" role="img" aria-label={t("uptime.label")}>
                 {blocks.map((block, index) => (
                     <span
                         // blocos são posicionais e nunca reordenam

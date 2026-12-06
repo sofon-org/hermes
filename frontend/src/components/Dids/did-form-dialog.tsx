@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useEffect, useRef } from "react"
 import { useForm, useWatch } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormComboboxField } from "@/components/form/form-combobox-field"
 import { FormSelectField } from "@/components/form/form-select-field"
 import { FormTextField } from "@/components/form/form-text-field"
@@ -33,27 +34,16 @@ import type { DidFormDialogProps } from "./types"
 
 type Mode = "create" | "edit" | "assign"
 
-const copy: Record<Mode, { title: string; description: string }> = {
-    create: {
-        title: "Novo DID",
-        description: "Número E.164. Sem tenant, o número fica em estoque (livre, sem destino).",
-    },
-    edit: {
-        title: "Editar destino do DID",
-        description: "Só o destino muda. Para outro tenant, devolva o DID ao estoque e atribua de novo.",
-    },
-    assign: { title: "Atribuir DID a um tenant", description: "Escolha o tenant e para onde as chamadas vão." },
-}
-
 export function DidFormDialog(props: DidFormDialogProps) {
     const { open, onOpenChange, did } = props
+    const { t } = useTranslation("dids")
     const mode: Mode = did === null ? "create" : did.tenantId ? "edit" : "assign"
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden! sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>{copy[mode].title}</DialogTitle>
-                    <DialogDescription>{copy[mode].description}</DialogDescription>
+                    <DialogTitle>{t(`form.${mode}.title`)}</DialogTitle>
+                    <DialogDescription>{t(`form.${mode}.description`)}</DialogDescription>
                 </DialogHeader>
                 <DidFormBody {...props} />
             </DialogContent>
@@ -64,6 +54,7 @@ export function DidFormDialog(props: DidFormDialogProps) {
 // Montado só com o dialog aberto, então cada abertura começa com o formulário limpo.
 function DidFormBody(props: DidFormDialogProps) {
     const { onOpenChange, did, tenantLabels } = props
+    const { t } = useTranslation("dids")
     const assigning = did !== null && !did.tenantId
     const {
         control,
@@ -83,7 +74,7 @@ function DidFormBody(props: DidFormDialogProps) {
     // criar aceita estoque; atribuir e editar só tenants reais
     const withStock = did === null
     const tenantOptions = withStock ? [STOCK, ...Object.keys(tenantLabels)] : Object.keys(tenantLabels)
-    const tenantSelectLabels = withStock ? { [STOCK]: "Em estoque (sem tenant)", ...tenantLabels } : tenantLabels
+    const tenantSelectLabels = withStock ? { [STOCK]: t("form.stockOption"), ...tenantLabels } : tenantLabels
 
     // Conta de outro tenant não vale: trocar o tenant limpa a conta escolhida (não roda na abertura).
     const firstTenant = useRef(tenantId)
@@ -93,7 +84,7 @@ function DidFormBody(props: DidFormDialogProps) {
 
     const onSubmit = async (values: DidForm) => {
         if (assigning && isStock(values.tenantId)) {
-            setError("tenantId", { message: "Escolha o tenant" })
+            setError("tenantId", { message: "dids:validation.chooseTenant" })
             return
         }
         const ok = props.did === null ? await props.onCreate(values) : await props.onUpdate(values)
@@ -107,26 +98,26 @@ function DidFormBody(props: DidFormDialogProps) {
                     <FormTextField
                         control={control}
                         name="number"
-                        label="Número"
+                        label={t("form.number")}
                         placeholder="5511912345678"
                         inputMode="numeric"
-                        description="E.164 sem o +, com o 55 do país."
+                        description={t("form.numberHint")}
                         disabled={did !== null}
                     />
                     <FormSelectField
                         control={control}
                         name="tenantId"
-                        label="Tenant"
+                        label={t("form.tenant")}
                         options={tenantOptions}
                         labels={tenantSelectLabels}
-                        placeholder="Escolha o tenant"
+                        placeholder={t("form.tenantPlaceholder")}
                         disabled={did !== null && !assigning}
                     />
                     {stock ? null : (
                         <FormSelectField
                             control={control}
                             name="destinationType"
-                            label="Destino"
+                            label={t("form.destination")}
                             options={didDestinationTypes}
                             labels={didDestinationLabels}
                         />
@@ -135,22 +126,22 @@ function DidFormBody(props: DidFormDialogProps) {
                         <FormComboboxField
                             control={control}
                             name="destinationSipAccountId"
-                            label="Conta SIP"
-                            searchPlaceholder="Buscar conta SIP..."
-                            emptyText="Nenhuma conta encontrada."
+                            label={t("form.sipAccount")}
+                            searchPlaceholder={t("form.searchAccount")}
+                            emptyText={t("form.noAccountFound")}
                             options={accounts.ids}
                             labels={accounts.labels}
                             placeholder={
                                 !tenantId
-                                    ? "Escolha o tenant antes"
+                                    ? t("form.chooseTenantFirst")
                                     : accounts.loading
-                                      ? "Carregando..."
-                                      : "Escolha a conta"
+                                      ? t("form.loading")
+                                      : t("form.chooseAccount")
                             }
                             disabled={!tenantId || accounts.loading}
                             description={
                                 tenantId && !accounts.loading && accounts.ids.length === 0
-                                    ? "Este tenant ainda não tem contas SIP."
+                                    ? t("form.noAccounts")
                                     : undefined
                             }
                         />
@@ -159,13 +150,13 @@ function DidFormBody(props: DidFormDialogProps) {
                             <FormTextField
                                 control={control}
                                 name="destinationAddress"
-                                label="IP do PABX"
+                                label={t("form.pbxIp")}
                                 placeholder="203.0.113.10"
                             />
                             <FormTextField
                                 control={control}
                                 name="destinationPort"
-                                label="Porta"
+                                label={t("form.port")}
                                 inputMode="numeric"
                                 placeholder="5060"
                             />
@@ -174,18 +165,18 @@ function DidFormBody(props: DidFormDialogProps) {
                     <FormTextareaField
                         control={control}
                         name="internalNote"
-                        label="Observação interna"
-                        description="Só a equipe do provedor vê. A empresa cliente não."
-                        placeholder="Ex: contrato negociado, contato do responsável..."
+                        label={t("form.internalNote")}
+                        description={t("form.internalNoteHint")}
+                        placeholder={t("form.internalNotePlaceholder")}
                     />
                 </FieldGroup>
             </DialogScrollArea>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-                    Cancelar
+                    {t("form.cancel")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar"}
+                    {isSubmitting ? t("form.saving") : t("form.save")}
                 </Button>
             </DialogFooter>
         </form>

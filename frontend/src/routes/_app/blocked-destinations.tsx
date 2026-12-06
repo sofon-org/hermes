@@ -2,6 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { BlockedDestinationFormDialog } from "@/components/BlockedDestinations/blocked-destination-form-dialog"
 import { BlockedDestinationsTable } from "@/components/BlockedDestinations/blocked-destinations-table"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
@@ -14,6 +15,7 @@ import { type BlockedDestination, useBlockedDestinations } from "@/hooks/use-blo
 export const Route = createFileRoute("/_app/blocked-destinations")({ component: BlockedDestinationsPage })
 
 function BlockedDestinationsPage() {
+    const { t } = useTranslation("blockedDestinations")
     const blocked = useBlockedDestinations()
     const [creating, setCreating] = useState(false)
     const [deleting, setDeleting] = useState<BlockedDestination | null>(null)
@@ -21,12 +23,12 @@ function BlockedDestinationsPage() {
     return (
         <>
             <PageHeader
-                title="Destinos bloqueados"
-                description="Prefixos para os quais nenhuma chamada de saída completa, em todos os tenants."
+                title={t("page.title")}
+                description={t("page.description")}
                 actions={
                     <Button onClick={() => setCreating(true)}>
                         <PlusIcon />
-                        Bloquear destino
+                        {t("page.new")}
                     </Button>
                 }
             />
@@ -34,7 +36,7 @@ function BlockedDestinationsPage() {
                 <SearchInput
                     value={blocked.search}
                     onChange={blocked.setSearch}
-                    placeholder="Buscar por prefixo ou descrição"
+                    placeholder={t("page.searchPlaceholder")}
                 />
             </div>
             <BlockedDestinationsTable
@@ -60,9 +62,9 @@ function BlockedDestinationsPage() {
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Desbloquear destino"
-                description={`Desbloquear o prefixo ${deleting?.prefix ?? ""}? Chamadas para ele voltam a completar.`}
-                confirmLabel="Desbloquear"
+                title={t("confirm.unblockTitle")}
+                description={t("confirm.unblockDescription", { prefix: deleting?.prefix ?? "" })}
+                confirmLabel={t("confirm.unblockConfirm")}
                 onConfirm={() => (deleting ? blocked.deleteDestination(deleting.id) : Promise.resolve(false))}
             />
         </>

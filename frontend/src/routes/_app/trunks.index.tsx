@@ -2,6 +2,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ConfirmDeleteDialog } from "@/components/shared/dialogs/confirm-delete-dialog"
 import { PageHeader } from "@/components/shared/layout/page-header"
 import { PaginationBar } from "@/components/shared/layout/pagination-bar"
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/_app/trunks/")({
 })
 
 function TrunksPage() {
+    const { t } = useTranslation("trunks")
     const trunks = useTrunks()
     const { new: openNew } = Route.useSearch()
     const navigate = useNavigate({ from: Route.fullPath })
@@ -33,12 +35,12 @@ function TrunksPage() {
     return (
         <>
             <PageHeader
-                title="Troncos"
-                description="Operadoras por onde as chamadas saem e chegam."
+                title={t("page.title")}
+                description={t("page.description")}
                 actions={
                     <Button onClick={() => setCreating(true)}>
                         <PlusIcon />
-                        Novo tronco
+                        {t("page.new")}
                     </Button>
                 }
             />
@@ -80,9 +82,11 @@ function TrunksPage() {
             <ConfirmDeleteDialog
                 open={disabling !== null}
                 onOpenChange={(open) => !open && setDisabling(null)}
-                title="Inativar tronco"
-                description={`Inativar ${disabling?.name ?? "o tronco"}? Ele sai dos grupos de tronco e deixa de receber e enviar chamadas. Dá para ativar depois.`}
-                confirmLabel="Inativar"
+                title={t("confirm.deactivateTitle")}
+                description={t("confirm.deactivateDescription", {
+                    name: disabling?.name ?? t("confirm.deactivateFallbackName"),
+                })}
+                confirmLabel={t("confirm.deactivateConfirm")}
                 onConfirm={() =>
                     disabling ? trunks.changeTrunkStatus(disabling.id, "inactive") : Promise.resolve(false)
                 }
@@ -90,8 +94,10 @@ function TrunksPage() {
             <ConfirmDeleteDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="Apagar tronco"
-                description={`Apagar ${deleting?.name ?? "o tronco"}? Tronco que está em um grupo não pode ser apagado: tire-o do grupo antes ou inative.`}
+                title={t("confirm.deleteTitle")}
+                description={t("confirm.deleteDescription", {
+                    name: deleting?.name ?? t("confirm.deleteFallbackName"),
+                })}
                 onConfirm={() => (deleting ? trunks.deleteTrunk(deleting.id) : Promise.resolve(false))}
             />
         </>

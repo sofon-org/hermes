@@ -17,8 +17,8 @@ const call = (minutesAgo: number, answered: boolean) =>
 describe("findRecentFailures", () => {
     it("avisa quando todas as chamadas recentes falharam", () => {
         const [issue] = findRecentFailures([call(5, false), call(10, false), call(20, false)], NOW)
-        expect(issue?.title).toBe("As últimas 3 chamadas falharam")
-        expect(issue?.detail).toContain("Operadoras falharam")
+        expect(issue?.title).toBe("The last 3 calls failed")
+        expect(issue?.detail).toContain("Most common reason")
     })
 
     it("não avisa com uma chamada atendida, com poucas chamadas ou com chamadas antigas", () => {

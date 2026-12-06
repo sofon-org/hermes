@@ -7,24 +7,32 @@ import { api } from "@/lib/api"
 import { apiBlobError, apiError } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
 import { downloadBlob } from "@/lib/download-blob"
+import i18n from "@/lib/i18n"
+import { formatNumber } from "@/lib/locale"
 
 export type SystemStatus = ApiGet<"/api/v1/system/status">["status"]
 
 export const MIN_BACKUP_PASSWORD = 12
 
-const password = z.string().min(MIN_BACKUP_PASSWORD, `Use pelo menos ${MIN_BACKUP_PASSWORD} caracteres`).max(256)
+const password = z.string().min(MIN_BACKUP_PASSWORD, "system:validation.passwordMin").max(256)
 
 // Export: a senha é digitada duas vezes, porque um erro de digitação aqui deixa o backup sem como abrir.
 export const exportFormSchema = z
     .object({ password, confirm: z.string() })
-    .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "As senhas não conferem" })
+    .refine((value) => value.password === value.confirm, {
+        path: ["confirm"],
+        message: "system:validation.passwordMismatch",
+    })
 
-export const importFormSchema = z.object({ password, file: z.instanceof(File, { message: "Escolha o arquivo .hbk" }) })
+export const importFormSchema = z.object({
+    password,
+    file: z.instanceof(File, { message: "system:validation.fileRequired" }),
+})
 
 export const formatSize = (bytes: number) =>
     bytes >= 1024 ** 3
-        ? `${(bytes / 1024 ** 3).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} GB`
-        : `${(bytes / 1024 ** 2).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`
+        ? `${formatNumber(bytes / 1024 ** 3, { maximumFractionDigits: 2 })} GB`
+        : `${formatNumber(bytes / 1024 ** 2, { maximumFractionDigits: 1 })} MB`
 
 const filenameOf = (disposition: unknown) =>
     /filename="([^"]+)"/.exec(String(disposition ?? ""))?.[1] ?? "hermes-backup.hbk"
@@ -47,7 +55,7 @@ export function useSystemBackup() {
 
     const exportBackup = async (secret: string) => {
         setExporting(true)
-        const id = toast.loading("Gerando o backup. Em bancos grandes isso leva alguns minutos...")
+        const id = toast.loading(i18n.t("system:toast.generating"))
         try {
             const response = await api.post<Blob>(
                 "/system/export",
@@ -55,10 +63,10 @@ export function useSystemBackup() {
                 { responseType: "blob", timeout: 0 },
             )
             downloadBlob(response.data, filenameOf(response.headers["content-disposition"]))
-            toast.success("Backup baixado. Guarde o arquivo e a senha em lugares separados.", { id })
+            toast.success(i18n.t("system:toast.downloaded"), { id })
             return true
         } catch (err) {
-            toast.error(await apiBlobError(err, "Não foi possível gerar o backup"), { id })
+            toast.error(await apiBlobError(err, i18n.t("system:toast.exportFailed")), { id })
             return false
         } finally {
             setExporting(false)
@@ -80,7 +88,7 @@ export function useSystemBackup() {
             setImported(response.data.message)
             return true
         } catch (err) {
-            toast.error(apiError(err, "Não foi possível restaurar o backup"))
+            toast.error(apiError(err, i18n.t("system:toast.importFailed")))
             return false
         } finally {
             setImporting(false)

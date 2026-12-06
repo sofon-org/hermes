@@ -18,8 +18,8 @@ import { validateImportRows } from './trunk-rates.import'
 
 type RateRow = typeof trunkRates.$inferSelect
 
-const NOT_FOUND = 'Tarifa não encontrada'
-const PREFIX_CONFLICT = 'Esse tronco já tem tarifa para esse prefixo'
+const NOT_FOUND = 'trunk_rate.not_found'
+const PREFIX_CONFLICT = 'trunk_rate.prefix_conflict'
 const CHUNK = 1000
 
 // valor que o INSERT tentou gravar, no ON CONFLICT DO UPDATE
@@ -127,8 +127,7 @@ export const importTrunkRates = async (trunkId: string, { rows, mode }: ImportTr
     await requireTrunk(trunkId)
     const { valid, rejected } = validateImportRows(rows)
     // replace sem nenhuma linha válida apagaria a tabela inteira por causa de um arquivo errado
-    if (mode === 'replace' && valid.length === 0)
-        throw new AppError('Nenhuma linha válida no arquivo: nada foi alterado', 400)
+    if (mode === 'replace' && valid.length === 0) throw new AppError('trunk_rate.no_valid_rows', 400)
 
     const result = await db.transaction(async (tx) => {
         const existing = new Set(

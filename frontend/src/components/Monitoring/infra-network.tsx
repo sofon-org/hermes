@@ -1,12 +1,14 @@
 // Tráfego de rede: mídia (RTP) retransmitida pelo RTPengine e recebido e enviado pelas placas do servidor.
 // A taxa vem da diferença entre duas leituras, então a primeira aparece vazia.
+import { useTranslation } from "react-i18next"
 import { Card } from "@/components/ui/card"
 import type { InfraHealth } from "@/hooks/use-monitoring"
+import { formatNumber } from "@/lib/locale"
 import { cn } from "@/lib/utils"
 import { cardDanger } from "./card-styles"
 
 const number = (value: number | null, digits = 0) =>
-    value === null ? "-" : value.toLocaleString("pt-BR", { maximumFractionDigits: digits })
+    value === null ? "-" : formatNumber(value, { maximumFractionDigits: digits })
 
 // Bytes por segundo em bits por segundo, a unidade que se usa para link: "1,2 Mbps".
 export const formatBitrate = (bytesPerSecond: number | null) => {
@@ -37,45 +39,49 @@ function Metric({ label, value, hint, danger }: { label: string; value: string; 
 }
 
 export function InfraNetwork({ network }: { network: InfraHealth["network"] }) {
+    const { t } = useTranslation("monitoring")
     const { media, host } = network
     return (
         <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Metric
-                    label="Mídia (RTP)"
+                    label={t("net.media")}
                     value={media ? formatBitrate(media.bytesPerSecond) : "-"}
                     hint={
                         media
-                            ? `${number(media.packetsPerSecond)} pacotes/s, ${number(media.sessions)} sessões`
-                            : "RTPengine sem resposta na porta de controle"
+                            ? t("net.mediaHint", {
+                                  packets: number(media.packetsPerSecond),
+                                  sessions: number(media.sessions),
+                              })
+                            : t("net.mediaNoReply")
                     }
                 />
                 <Metric
-                    label="Mídia retransmitida"
+                    label={t("net.relayed")}
                     value={media ? formatTotalBytes(media.relayedBytes) : "-"}
-                    hint={media ? `${number(media.relayedPackets)} pacotes desde o boot` : "-"}
+                    hint={media ? t("net.relayedHint", { packets: number(media.relayedPackets) }) : "-"}
                 />
                 <Metric
-                    label="Perda e erros de mídia"
+                    label={t("net.lost")}
                     value={media ? number(media.packetsLost) : "-"}
                     danger={media !== null && (media.packetsLost ?? 0) + (media.packetErrors ?? 0) > 0}
-                    hint={media ? `${number(media.packetErrors)} erros de envio desde o boot` : "-"}
+                    hint={media ? t("net.lostHint", { errors: number(media.packetErrors) }) : "-"}
                 />
                 <Metric
-                    label="Placa de rede"
+                    label={t("net.nic")}
                     value={host ? `↓ ${formatBitrate(host.rxBytesPerSecond)}` : "-"}
                     hint={
                         host
-                            ? `↑ ${formatBitrate(host.txBytesPerSecond)} enviado, ${formatTotalBytes(host.rxBytes)} recebido e ${formatTotalBytes(host.txBytes)} enviado desde o boot`
-                            : "Só disponível no servidor Linux (nesta máquina não há /proc/net/dev)"
+                            ? t("net.nicHint", {
+                                  tx: formatBitrate(host.txBytesPerSecond),
+                                  rxBytes: formatTotalBytes(host.rxBytes),
+                                  txBytes: formatTotalBytes(host.txBytes),
+                              })
+                            : t("net.nicOnlyLinux")
                     }
                 />
             </div>
-            <p className="text-muted-foreground text-xs">
-                A mídia mostra o que o RTPengine retransmite: cada pacote entra e sai uma vez, então recebido e enviado
-                são iguais. A placa de rede soma o servidor todo (SIP, API, banco), sem loopback nem interfaces do
-                Docker.
-            </p>
+            <p className="text-muted-foreground text-xs">{t("net.note")}</p>
         </div>
     )
 }

@@ -1,8 +1,9 @@
-// Relatório do CDR para leitura humana (XLSX e PDF): colunas em português, nomes no lugar de ids, horário no fuso da empresa.
+// Relatório do CDR para leitura humana (XLSX e PDF): colunas no idioma do pedido (en ou pt-BR), nomes no lugar de ids, horário no fuso da empresa.
 // O CSV continua o formato de máquina (ids e horário ISO em UTC).
 import { PassThrough, type Readable } from 'node:stream'
 import ExcelJS from 'exceljs'
 import PDFDocument from 'pdfkit'
+import type { Locale } from '../../lib/locale'
 
 export type ReportCdr = {
     startedAt: Date
@@ -20,6 +21,7 @@ export type ReportCdr = {
 }
 
 export type ReportMeta = {
+    locale: Locale
     timeZone: string
     from: Date
     to: Date
@@ -30,55 +32,147 @@ export type ReportMeta = {
     omitted: number
 }
 
-const DIRECTION_LABELS = { outbound: 'Saída', inbound: 'Entrada', internal: 'Interna' } as const
-
-const REASON_LABELS: Record<string, string> = {
-    '480/20': 'Conta offline',
-    '486/17': 'Ocupado',
-    '404/1': 'Número inexistente',
-    '403/21': 'Bloqueado',
-    '503/34': 'Limite de canais',
-    '503/38': 'Operadoras falharam',
+type Labels = {
+    sheet: string
+    title: string
+    period: string
+    to: string
+    generatedAt: (date: string) => string
+    summary: (count: number, date: string) => string
+    xlsxTruncated: (written: number) => string
+    pdfTruncated: (shown: number, omitted: number) => string
+    direction: Record<ReportCdr['direction'], string>
+    columns: Record<
+        'startedAt' | 'direction' | 'tenant' | 'src' | 'dst' | 'did' | 'trunk' | 'duration' | 'result' | 'cost',
+        string
+    >
+    answered: string
+    failure: (reason: string) => string
+    failureSip: (code: number) => string
+    reasons: Record<string, string>
 }
 
-export const resultOf = (row: Pick<ReportCdr, 'answered' | 'sipCode' | 'q850Cause'>) => {
-    if (row.answered) return 'Atendida'
-    const reason = row.q850Cause === null ? null : REASON_LABELS[`${row.sipCode}/${row.q850Cause}`]
-    return reason ? `Falha: ${reason}` : `Falha (SIP ${row.sipCode})`
+const LABELS: Record<Locale, Labels> = {
+    en: {
+        sheet: 'Calls',
+        title: 'Calls (CDR)',
+        period: 'Period',
+        to: 'to',
+        generatedAt: (date) => `Generated at ${date}`,
+        summary: (count, date) => `${count} calls, generated at ${date}`,
+        xlsxTruncated: (written) =>
+            `Limited to the ${written} most recent calls (Excel row limit). Use the CSV for the full period.`,
+        pdfTruncated: (shown, omitted) =>
+            `Showing the ${shown} most recent calls: ${omitted} more were left out. Use XLSX or CSV for the full period.`,
+        direction: { outbound: 'Outbound', inbound: 'Inbound', internal: 'Internal' },
+        columns: {
+            startedAt: 'Date and time',
+            direction: 'Direction',
+            tenant: 'Company',
+            src: 'From',
+            dst: 'To',
+            did: 'DID',
+            trunk: 'Trunk',
+            duration: 'Duration',
+            result: 'Result',
+            cost: 'Estimated cost',
+        },
+        answered: 'Answered',
+        failure: (reason) => `Failed: ${reason}`,
+        failureSip: (code) => `Failed (SIP ${code})`,
+        reasons: {
+            '480/20': 'Account offline',
+            '486/17': 'Busy',
+            '404/1': 'Number does not exist',
+            '403/21': 'Blocked',
+            '503/34': 'Channel limit',
+            '503/38': 'Carriers failed',
+        },
+    },
+    'pt-BR': {
+        sheet: 'Chamadas',
+        title: 'Chamadas (CDR)',
+        period: 'Período',
+        to: 'a',
+        generatedAt: (date) => `Gerado em ${date}`,
+        summary: (count, date) => `${count} chamadas, gerado em ${date}`,
+        xlsxTruncated: (written) =>
+            `Limitado às ${written} chamadas mais recentes (limite de linhas do Excel). Use o CSV para o período completo.`,
+        pdfTruncated: (shown, omitted) =>
+            `Mostrando as ${shown} chamadas mais recentes: outras ${omitted} ficaram de fora. Use XLSX ou CSV para o período completo.`,
+        direction: { outbound: 'Saída', inbound: 'Entrada', internal: 'Interna' },
+        columns: {
+            startedAt: 'Data e hora',
+            direction: 'Direção',
+            tenant: 'Empresa',
+            src: 'Origem',
+            dst: 'Destino',
+            did: 'DID',
+            trunk: 'Tronco',
+            duration: 'Duração',
+            result: 'Resultado',
+            cost: 'Custo estimado',
+        },
+        answered: 'Atendida',
+        failure: (reason) => `Falha: ${reason}`,
+        failureSip: (code) => `Falha (SIP ${code})`,
+        reasons: {
+            '480/20': 'Conta offline',
+            '486/17': 'Ocupado',
+            '404/1': 'Número inexistente',
+            '403/21': 'Bloqueado',
+            '503/34': 'Limite de canais',
+            '503/38': 'Operadoras falharam',
+        },
+    },
+}
+
+export const resultOf = (row: Pick<ReportCdr, 'answered' | 'sipCode' | 'q850Cause'>, locale: Locale = 'en') => {
+    const labels = LABELS[locale]
+    if (row.answered) return labels.answered
+    const reason = row.q850Cause === null ? null : labels.reasons[`${row.sipCode}/${row.q850Cause}`]
+    return reason ? labels.failure(reason) : labels.failureSip(row.sipCode)
 }
 
 export const formatDuration = (seconds: number) =>
     `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
-const dateTimeFormat = (timeZone: string) =>
-    new Intl.DateTimeFormat('pt-BR', { timeZone, dateStyle: 'short', timeStyle: 'medium' })
+const dateTimeFormat = (timeZone: string, locale: Locale) =>
+    new Intl.DateTimeFormat(locale === 'pt-BR' ? 'pt-BR' : 'en-US', {
+        timeZone,
+        dateStyle: 'short',
+        timeStyle: 'medium',
+    })
 
 type Column = { header: string; width: number; value: (row: ReportCdr, format: Intl.DateTimeFormat) => string | number }
 
-const columns = (internal: boolean): Column[] => [
-    { header: 'Data e hora', width: 17, value: (row, format) => format.format(row.startedAt) },
-    { header: 'Direção', width: 9, value: (row) => DIRECTION_LABELS[row.direction] },
-    ...(internal ? [{ header: 'Empresa', width: 20, value: (row: ReportCdr) => row.tenantName ?? '-' }] : []),
-    { header: 'Origem', width: 16, value: (row) => row.src ?? '-' },
-    { header: 'Destino', width: 16, value: (row) => row.dst ?? '-' },
-    { header: 'DID', width: 14, value: (row) => row.did ?? '-' },
-    ...(internal ? [{ header: 'Tronco', width: 16, value: (row: ReportCdr) => row.trunkName ?? '-' }] : []),
-    { header: 'Duração', width: 9, value: (row) => formatDuration(row.duration) },
-    { header: 'Resultado', width: 22, value: (row) => resultOf(row) },
-    ...(internal
-        ? [
-              {
-                  header: 'Custo estimado',
-                  width: 13,
-                  value: (row: ReportCdr) => (row.estimatedCost === null ? '-' : row.estimatedCost.toFixed(4)),
-              },
-          ]
-        : []),
-]
+const columns = (internal: boolean, locale: Locale): Column[] => {
+    const { columns: names, direction } = LABELS[locale]
+    return [
+        { header: names.startedAt, width: 17, value: (row, format) => format.format(row.startedAt) },
+        { header: names.direction, width: 9, value: (row) => direction[row.direction] },
+        ...(internal ? [{ header: names.tenant, width: 20, value: (row: ReportCdr) => row.tenantName ?? '-' }] : []),
+        { header: names.src, width: 16, value: (row) => row.src ?? '-' },
+        { header: names.dst, width: 16, value: (row) => row.dst ?? '-' },
+        { header: names.did, width: 14, value: (row) => row.did ?? '-' },
+        ...(internal ? [{ header: names.trunk, width: 16, value: (row: ReportCdr) => row.trunkName ?? '-' }] : []),
+        { header: names.duration, width: 9, value: (row) => formatDuration(row.duration) },
+        { header: names.result, width: 22, value: (row) => resultOf(row, locale) },
+        ...(internal
+            ? [
+                  {
+                      header: names.cost,
+                      width: 13,
+                      value: (row: ReportCdr) => (row.estimatedCost === null ? '-' : row.estimatedCost.toFixed(4)),
+                  },
+              ]
+            : []),
+    ]
+}
 
 const periodText = (meta: ReportMeta) => {
-    const format = dateTimeFormat(meta.timeZone)
-    return `${format.format(meta.from)} a ${format.format(meta.to)} (${meta.timeZone})`
+    const format = dateTimeFormat(meta.timeZone, meta.locale)
+    return `${format.format(meta.from)} ${LABELS[meta.locale].to} ${format.format(meta.to)} (${meta.timeZone})`
 }
 
 // O Excel aceita 1.048.576 linhas por aba: 4 de cabeçalho, as chamadas e 1 de aviso quando passa disso.
@@ -89,15 +183,16 @@ export const XLSX_MAX_ROWS = 1_048_576 - 5
 export const streamXlsx = (batches: AsyncIterable<ReportCdr[]>, meta: ReportMeta): Readable => {
     const out = new PassThrough()
     const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({ stream: out, useStyles: true })
-    const sheet = workbook.addWorksheet('Chamadas', { views: [{ state: 'frozen', ySplit: 4 }] })
-    const cols = columns(meta.internal)
+    const labels = LABELS[meta.locale]
+    const sheet = workbook.addWorksheet(labels.sheet, { views: [{ state: 'frozen', ySplit: 4 }] })
+    const cols = columns(meta.internal, meta.locale)
     sheet.columns = cols.map((column) => ({ width: column.width }))
-    const format = dateTimeFormat(meta.timeZone)
+    const format = dateTimeFormat(meta.timeZone, meta.locale)
 
     const write = async () => {
-        sheet.addRow(['Chamadas (CDR)']).commit()
-        sheet.addRow([`Período: ${periodText(meta)}`]).commit()
-        sheet.addRow([`Gerado em ${format.format(meta.generatedAt)}`]).commit()
+        sheet.addRow([labels.title]).commit()
+        sheet.addRow([`${labels.period}: ${periodText(meta)}`]).commit()
+        sheet.addRow([labels.generatedAt(format.format(meta.generatedAt))]).commit()
         const header = sheet.addRow(cols.map((column) => column.header))
         header.font = { bold: true }
         header.eachCell((cell) => {
@@ -122,11 +217,7 @@ export const streamXlsx = (batches: AsyncIterable<ReportCdr[]>, meta: ReportMeta
             if (out.writableNeedDrain) await new Promise((resolve) => out.once('drain', resolve))
         }
         if (truncated) {
-            sheet
-                .addRow([
-                    `Limitado às ${written} chamadas mais recentes (limite de linhas do Excel). Use o CSV para o período completo.`,
-                ])
-                .commit()
+            sheet.addRow([labels.xlsxTruncated(written)]).commit()
         }
         await sheet.commit()
         await workbook.commit()
@@ -145,11 +236,12 @@ export const buildPdf = (rows: ReportCdr[], meta: ReportMeta): Promise<Buffer> =
         doc.on('end', () => resolve(Buffer.concat(chunks)))
         doc.on('error', reject)
 
-        const cols = columns(meta.internal)
+        const labels = LABELS[meta.locale]
+        const cols = columns(meta.internal, meta.locale)
         const usable = doc.page.width - PAGE.margin * 2
         const totalWidth = cols.reduce((sum, column) => sum + column.width, 0)
         const widths = cols.map((column) => (column.width / totalWidth) * usable)
-        const format = dateTimeFormat(meta.timeZone)
+        const format = dateTimeFormat(meta.timeZone, meta.locale)
         const bottom = () => doc.page.height - PAGE.margin - 14
 
         const drawRow = (values: string[], y: number, bold: boolean) => {
@@ -176,10 +268,10 @@ export const buildPdf = (rows: ReportCdr[], meta: ReportMeta): Promise<Buffer> =
             return y + PAGE.rowHeight
         }
 
-        doc.font('Helvetica-Bold').fontSize(14).text('Chamadas (CDR)', PAGE.margin, PAGE.margin)
+        doc.font('Helvetica-Bold').fontSize(14).text(labels.title, PAGE.margin, PAGE.margin)
         doc.font('Helvetica').fontSize(8.5).fillColor('#444')
-        doc.text(`Período: ${periodText(meta)}`)
-        doc.text(`${rows.length} chamadas, gerado em ${format.format(meta.generatedAt)}`)
+        doc.text(`${labels.period}: ${periodText(meta)}`)
+        doc.text(labels.summary(rows.length, format.format(meta.generatedAt)))
         doc.fillColor('#000')
         let y = drawHeader(doc.y + 8)
 
@@ -199,12 +291,9 @@ export const buildPdf = (rows: ReportCdr[], meta: ReportMeta): Promise<Buffer> =
 
         if (meta.omitted > 0) {
             doc.font('Helvetica-Oblique').fontSize(8).fillColor('#a00')
-            doc.text(
-                `Mostrando as ${rows.length} chamadas mais recentes: outras ${meta.omitted} ficaram de fora. Use XLSX ou CSV para o período completo.`,
-                PAGE.margin,
-                Math.min(y + 8, bottom()),
-                { width: usable },
-            )
+            doc.text(labels.pdfTruncated(rows.length, meta.omitted), PAGE.margin, Math.min(y + 8, bottom()), {
+                width: usable,
+            })
         }
         doc.end()
     })

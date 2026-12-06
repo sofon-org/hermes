@@ -1,6 +1,7 @@
 // Tela de Monitoramento em duas abas: Telefonia (troncos, ramais e histórico de quedas) e Infraestrutura (serviços, fila de
 // CDR, tráfego SIP e IPs bloqueados). Cada aba só consulta a API enquanto está aberta.
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { AnimatedTabPanel, AnimatedTabTrigger } from "@/components/Monitoring/animated-tab"
 import { EventsList } from "@/components/Monitoring/events-list"
 import { ExtensionGroups } from "@/components/Monitoring/extension-groups"
@@ -42,12 +43,12 @@ export const Route = createFileRoute("/_app/monitoring")({
     component: MonitoringPage,
 })
 
-const mainTabs = [
-    { value: "telephony", label: "Telefonia" },
-    { value: "infra", label: "Infraestrutura" },
-] as const
-
 function MonitoringPage() {
+    const { t } = useTranslation("monitoring")
+    const mainTabs = [
+        { value: "telephony", label: t("tabs.telephony") },
+        { value: "infra", label: t("tabs.infra") },
+    ] as const
     const { tab: main = "telephony" } = Route.useSearch()
     const navigate = Route.useNavigate()
     // a aba padrão sai da URL; trocar de aba não empilha histórico
@@ -58,11 +59,7 @@ function MonitoringPage() {
         })
     return (
         <div className="space-y-6">
-            <PageHeader
-                className="pb-0"
-                title="Monitoramento"
-                description="Telefonia: troncos e ramais. Infraestrutura: serviços, fila de CDR, tráfego SIP e bloqueios de rede."
-            />
+            <PageHeader className="pb-0" title={t("page.title")} description={t("page.description")} />
             <AnimatedTabs value={main} onValueChange={setMain} items={mainTabs}>
                 {main === "telephony" ? <TelephonyPanel /> : <InfraPanel />}
             </AnimatedTabs>
@@ -71,6 +68,7 @@ function MonitoringPage() {
 }
 
 function TelephonyPanel() {
+    const { t } = useTranslation("monitoring")
     const { overview, loading } = useMonitoringOverview()
     const tenants = useMonitoredTenants()
     const events = useMonitorEvents()
@@ -89,19 +87,19 @@ function TelephonyPanel() {
             </div>
             <MonitoringSummary overview={overview} loading={loading} />
             <section className="space-y-3">
-                <h2 className="text-[13px] font-medium">Troncos</h2>
+                <h2 className="text-[13px] font-medium">{t("trunksTitle")}</h2>
                 <TrunkStatusGrid trunks={overview?.trunks ?? []} loading={loading} />
             </section>
             <Tabs value={tab} onValueChange={(value) => setTab(value as string)}>
                 <TabsList variant="line" className="border-b">
                     <AnimatedTabTrigger value="extensions" active={tab === "extensions"}>
-                        Ramais
+                        {t("tabs.extensions")}
                         {overview ? (
                             <span className="text-muted-foreground tabular-nums">{overview.extensions.total}</span>
                         ) : null}
                     </AnimatedTabTrigger>
                     <AnimatedTabTrigger value="events" active={tab === "events"}>
-                        Histórico
+                        {t("tabs.events")}
                     </AnimatedTabTrigger>
                 </TabsList>
                 <TabsContent value="extensions" className="pt-4">
@@ -110,7 +108,7 @@ function TelephonyPanel() {
                             <SearchInput
                                 value={tenants.search}
                                 onChange={tenants.setSearch}
-                                placeholder="Buscar empresa"
+                                placeholder={t("searchTenant")}
                                 className="max-w-72"
                             />
                             <Button
@@ -118,7 +116,7 @@ function TelephonyPanel() {
                                 aria-pressed={tenants.problems}
                                 onClick={() => tenants.setProblems(!tenants.problems)}
                             >
-                                Só com problema
+                                {t("onlyProblems")}
                             </Button>
                         </div>
                         <ExtensionGroups
@@ -139,10 +137,10 @@ function TelephonyPanel() {
                 <TabsContent value="events" className="pt-4">
                     <AnimatedTabPanel>
                         <FilterSelect
-                            label="Filtrar por tipo"
+                            label={t("filterType")}
                             value={events.entityType}
                             onValueChange={events.setEntityType}
-                            items={eventTypeFilterLabels}
+                            items={eventTypeFilterLabels()}
                         />
                         <EventsList events={events.events} loading={events.loading} />
                         {events.total > 0 ? (

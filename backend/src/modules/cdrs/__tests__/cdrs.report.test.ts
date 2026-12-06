@@ -20,6 +20,7 @@ const row = (over: Partial<ReportCdr> = {}): ReportCdr => ({
 })
 
 const meta = (over: Partial<ReportMeta> = {}): ReportMeta => ({
+    locale: 'pt-BR',
     timeZone: 'America/Manaus',
     from: new Date('2026-12-01T00:00:00Z'),
     to: new Date('2026-12-06T00:00:00Z'),
@@ -42,9 +43,22 @@ const buildXlsx = async (rows: ReportCdr[], over: ReportMeta, batchSize = 1000) 
 describe('rótulos', () => {
     test('duração em m:ss e resultado com o motivo', () => {
         expect(formatDuration(125)).toBe('2:05')
-        expect(resultOf(row())).toBe('Atendida')
-        expect(resultOf(row({ answered: false, sipCode: 480, q850Cause: 20 }))).toBe('Falha: Conta offline')
-        expect(resultOf(row({ answered: false, sipCode: 500, q850Cause: null }))).toBe('Falha (SIP 500)')
+        expect(resultOf(row(), 'pt-BR')).toBe('Atendida')
+        expect(resultOf(row({ answered: false, sipCode: 480, q850Cause: 20 }), 'pt-BR')).toBe('Falha: Conta offline')
+        expect(resultOf(row({ answered: false, sipCode: 500, q850Cause: null }), 'pt-BR')).toBe('Falha (SIP 500)')
+    })
+})
+
+describe('inglês', () => {
+    test('resultado, cabeçalho e aba no idioma pedido', async () => {
+        expect(resultOf(row({ answered: false, sipCode: 486, q850Cause: 17 }), 'en')).toBe('Failed: Busy')
+        expect(resultOf(row({ answered: false, sipCode: 500, q850Cause: null }), 'en')).toBe('Failed (SIP 500)')
+        const buffer = await buildXlsx([row()], meta({ locale: 'en' }))
+        const book = new ExcelJS.Workbook()
+        await book.xlsx.load(buffer as unknown as ArrayBuffer)
+        const sheet = book.getWorksheet('Calls')
+        expect(sheet?.getRow(4).values).toContain('Trunk')
+        expect(sheet?.getRow(5).getCell(2).value).toBe('Outbound')
     })
 })
 

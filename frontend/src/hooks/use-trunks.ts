@@ -6,6 +6,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { api } from "@/lib/api"
 import { apiStatus } from "@/lib/api-error"
 import type { ApiGet } from "@/lib/api-schema"
+import i18n from "@/lib/i18n"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
 
@@ -17,15 +18,26 @@ export const trunkNumberFormats = ["e164", "e164_no_plus", "national"] as const
 export const trunkStatuses = ["active", "inactive"] as const
 export type TrunkStatus = (typeof trunkStatuses)[number]
 
-export const trunkAuthTypeLabels: Record<string, string> = { ip: "Por IP", register: "REGISTER (usuário e senha)" }
 export const trunkTransportLabels: Record<string, string> = { udp: "UDP", tcp: "TCP" }
-export const trunkNumberFormatLabels: Record<string, string> = {
-    e164: "E.164 com + (+5511...)",
-    e164_no_plus: "E.164 sem + (5511...)",
-    national: "Nacional, sem o 55 (11...)",
-}
-export const trunkStatusLabels: Record<string, string> = { active: "Ativo", inactive: "Inativo" }
-export const trunkStatusFilterLabels: Record<string, string> = { all: "Todos os status", ...trunkStatusLabels }
+
+// Rótulos são funções: o idioma muda em runtime, então a tradução acontece na hora do uso.
+export const trunkAuthTypeLabels = () => ({
+    ip: i18n.t("trunks:authType.ip"),
+    register: i18n.t("trunks:authType.register"),
+})
+export const trunkNumberFormatLabels = () => ({
+    e164: i18n.t("trunks:numberFormat.e164"),
+    e164_no_plus: i18n.t("trunks:numberFormat.e164_no_plus"),
+    national: i18n.t("trunks:numberFormat.national"),
+})
+export const trunkStatusLabels = () => ({
+    active: i18n.t("trunks:status.active"),
+    inactive: i18n.t("trunks:status.inactive"),
+})
+export const trunkStatusFilterLabels = (): Record<string, string> => ({
+    all: i18n.t("trunks:status.all"),
+    ...trunkStatusLabels(),
+})
 
 const isIp = (value: string) => z.ipv4().safeParse(value).success || z.ipv6().safeParse(value).success
 
@@ -34,39 +46,41 @@ const isIp = (value: string) => z.ipv4().safeParse(value).success || z.ipv6().sa
 export const trunkFormSchema = (creating: boolean) =>
     z
         .object({
-            name: z.string().trim().min(1, "Informe o nome").max(100, "Máximo de 100 caracteres"),
+            name: z.string().trim().min(1, "trunks:validation.nameRequired").max(100, "trunks:validation.max100"),
             authType: z.enum(trunkAuthTypes),
             host: z
                 .string()
                 .trim()
                 .toLowerCase()
-                .regex(/^[a-z0-9.:-]{1,255}$/, "Host inválido (IP ou hostname)"),
+                .regex(/^[a-z0-9.:-]{1,255}$/, "trunks:validation.hostInvalid"),
             port: z
                 .string()
                 .trim()
-                .regex(/^\d+$/, "Informe a porta")
-                .refine((value) => Number(value) >= 1 && Number(value) <= 65535, "Porta de 1 a 65535"),
+                .regex(/^\d+$/, "trunks:validation.portRequired")
+                .refine((value) => Number(value) >= 1 && Number(value) <= 65535, "trunks:validation.portRange"),
             transport: z.enum(trunkTransports),
             inboundAddress: z
                 .string()
                 .trim()
-                .refine((value) => value === "" || isIp(value), "IP inválido"),
+                .refine((value) => value === "" || isIp(value), "trunks:validation.ipInvalid"),
             numberFormat: z.enum(trunkNumberFormats),
             techPrefix: z
                 .string()
                 .trim()
-                .regex(/^\d{0,16}$/, "Só dígitos, até 16"),
-            username: z.string().trim().max(128, "Máximo de 128 caracteres"),
-            authRealm: z.string().trim().max(255, "Máximo de 255 caracteres"),
-            password: z.string().max(255, "Máximo de 255 caracteres"),
+                .regex(/^\d{0,16}$/, "trunks:validation.techPrefix"),
+            username: z.string().trim().max(128, "trunks:validation.max128"),
+            authRealm: z.string().trim().max(255, "trunks:validation.max255"),
+            password: z.string().max(255, "trunks:validation.max255"),
             status: z.enum(trunkStatuses),
         })
         .superRefine((form, ctx) => {
             if (form.authType !== "register") return
-            if (!form.username) ctx.addIssue({ code: "custom", path: ["username"], message: "Informe o usuário" })
-            if (!form.authRealm) ctx.addIssue({ code: "custom", path: ["authRealm"], message: "Informe o realm" })
+            if (!form.username)
+                ctx.addIssue({ code: "custom", path: ["username"], message: "trunks:validation.usernameRequired" })
+            if (!form.authRealm)
+                ctx.addIssue({ code: "custom", path: ["authRealm"], message: "trunks:validation.realmRequired" })
             if (creating && !form.password)
-                ctx.addIssue({ code: "custom", path: ["password"], message: "Informe a senha" })
+                ctx.addIssue({ code: "custom", path: ["password"], message: "trunks:validation.passwordRequired" })
         })
 export type TrunkForm = z.infer<ReturnType<typeof trunkFormSchema>>
 
@@ -159,13 +173,21 @@ export function useTrunks() {
 
     const createTrunk = async (form: TrunkForm) =>
         (await runWithToast(
-            { loading: "Criando tronco...", success: "Tronco criado", error: "Erro ao criar tronco" },
+            {
+                loading: i18n.t("trunks:toast.creating"),
+                success: i18n.t("trunks:toast.created"),
+                error: i18n.t("trunks:toast.createError"),
+            },
             () => createMutation.mutateAsync(toCreatePayload(form)),
         )) !== null
 
     const updateTrunk = async (id: string, form: TrunkForm) =>
         (await runWithToast(
-            { loading: "Salvando tronco...", success: "Tronco atualizado", error: "Erro ao atualizar tronco" },
+            {
+                loading: i18n.t("trunks:toast.saving"),
+                success: i18n.t("trunks:toast.updated"),
+                error: i18n.t("trunks:toast.updateError"),
+            },
             () => updateMutation.mutateAsync({ id, payload: toUpdatePayload(form) }),
             refreshOnNotFound,
         )) !== null
@@ -173,9 +195,9 @@ export function useTrunks() {
     const changeTrunkStatus = async (id: string, next: TrunkStatus) =>
         (await runWithToast(
             {
-                loading: "Atualizando status...",
-                success: next === "active" ? "Tronco ativado" : "Tronco inativado",
-                error: "Erro ao atualizar status",
+                loading: i18n.t("trunks:toast.statusUpdating"),
+                success: i18n.t(next === "active" ? "trunks:toast.activated" : "trunks:toast.deactivated"),
+                error: i18n.t("trunks:toast.statusError"),
             },
             () => updateMutation.mutateAsync({ id, payload: { status: next } }),
             refreshOnNotFound,
@@ -184,7 +206,11 @@ export function useTrunks() {
     const deleteTrunk = async (id: string) => {
         const ok =
             (await runWithToast(
-                { loading: "Apagando tronco...", success: "Tronco apagado", error: "Erro ao apagar tronco" },
+                {
+                    loading: i18n.t("trunks:toast.deleting"),
+                    success: i18n.t("trunks:toast.deleted"),
+                    error: i18n.t("trunks:toast.deleteError"),
+                },
                 () => deleteMutation.mutateAsync(id),
                 refreshOnNotFound,
             )) !== null

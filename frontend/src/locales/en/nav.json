@@ -1,0 +1,112 @@
+{
+    "groups": {
+        "general": "General",
+        "clients": "Customers",
+        "routing": "Routing",
+        "system": "System",
+        "myCompany": "My company"
+    },
+    "items": {
+        "dashboard": {
+            "label": "Dashboard",
+            "hint": "what is happening right now"
+        },
+        "cdrs": {
+            "label": "Calls (CDR)",
+            "hint": "history and failure reason"
+        },
+        "monitoring": {
+            "label": "Monitoring",
+            "hint": "trunks and extensions up or down"
+        },
+        "tenants": {
+            "label": "Tenants",
+            "hint": "customer companies"
+        },
+        "sipAccounts": {
+            "label": "SIP accounts",
+            "hint": "each company's extensions"
+        },
+        "users": {
+            "label": "Users",
+            "hint": "who accesses each company's panel"
+        },
+        "dids": {
+            "label": "DIDs",
+            "hint": "inbound numbers"
+        },
+        "trunks": {
+            "label": "Trunks",
+            "hint": "carriers"
+        },
+        "trunkGroups": {
+            "label": "Trunk groups",
+            "hint": "carrier attempt order"
+        },
+        "rates": {
+            "label": "Rates",
+            "hint": "cost per minute of each carrier"
+        },
+        "routePlans": {
+            "label": "Route plans",
+            "hint": "destination prefix to group"
+        },
+        "blockedDestinations": {
+            "label": "Blocked destinations",
+            "hint": "prefixes nobody can dial"
+        },
+        "backup": {
+            "label": "Backup",
+            "hint": "export and import the system"
+        },
+        "portalSipAccounts": {
+            "label": "SIP accounts",
+            "hint": "extensions and status"
+        },
+        "portalDids": {
+            "label": "DIDs",
+            "hint": "inbound numbers"
+        },
+        "portalCdrs": {
+            "label": "Calls",
+            "hint": "call history"
+        },
+        "portalUsers": {
+            "label": "Users",
+            "hint": "who accesses the panel"
+        }
+    },
+    "breadcrumb": {
+        "label": "Navigation",
+        "new": "New",
+        "detail": "Detail"
+    },
+    "topbar": {
+        "search": "Search",
+        "searchAria": "Search (Cmd+K)",
+        "useLightTheme": "Use light theme",
+        "useDarkTheme": "Use dark theme"
+    },
+    "sidebar": {
+        "logout": "Sign out",
+        "tagline": "SIP trunking"
+    },
+    "palette": {
+        "title": "Search",
+        "description": "Go to a screen, tenant or action",
+        "placeholder": "Go to a screen, open a tenant...",
+        "empty": "Nothing found.",
+        "tenants": "Tenants",
+        "create": "Create",
+        "actions": "Actions",
+        "newTrunk": "New trunk",
+        "newTrunkSearch": "new trunk carrier",
+        "newCompany": "New company (guided: company, extension and number)",
+        "newCompanySearch": "new company tenant customer extension did",
+        "newDid": "New DID (in stock or assigned)",
+        "newDidSearch": "new did number stock",
+        "toggleTheme": "Toggle theme",
+        "toggleThemeSearch": "toggle theme light dark",
+        "logoutSearch": "sign out logout"
+    }
+}
