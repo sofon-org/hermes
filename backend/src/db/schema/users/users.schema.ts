@@ -1,6 +1,6 @@
 // Usuários do painel. super_admin é a equipe interna (sem tenant); admin e user pertencem a um tenant.
 import { sql } from 'drizzle-orm'
-import { check, index, pgEnum, pgTable, primaryKey, text, timestamp, varchar } from 'drizzle-orm/pg-core'
+import { boolean, check, index, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core'
 import { citext } from '../../custom-types'
 import { id, timestamps } from '../columns'
 import { dids } from '../dids/dids.schema'
@@ -22,11 +22,15 @@ export const users = pgTable(
         password: text('password').notNull(),
         role: userRoleEnum('role').notNull().default('user'),
         status: userStatusEnum('status').notNull().default('active'),
+        // dono do sistema: o super_admin do primeiro acesso. Só existe um e nenhum outro usuário mexe nele
+        isOwner: boolean('is_owner').notNull().default(false),
         lastLoginAt: timestamp('last_login_at', { withTimezone: true, precision: 3 }),
         ...timestamps(),
     },
     (table) => [
         index('users_tenant_id_idx').on(table.tenantId),
+        uniqueIndex('users_single_owner').on(table.isOwner).where(sql`${table.isOwner}`),
+        check('users_owner_super_admin', sql`not ${table.isOwner} or ${table.role} = 'super_admin'`),
         // super_admin nunca tem tenant; admin e user sempre têm
         check(
             'users_role_tenant',

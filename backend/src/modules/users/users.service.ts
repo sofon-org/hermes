@@ -29,6 +29,7 @@ const toPublicUser = (row: UserRow, actor: Pick<Actor, 'role'>, scope: Scope = {
     name: row.name,
     role: row.role,
     status: row.status,
+    isOwner: row.isOwner,
     internalNote: noteFor(actor, row.internalNote),
     lastLoginAt: row.lastLoginAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
@@ -98,8 +99,10 @@ const requireVisible = async (actor: Actor, id: string) => {
 }
 
 // admin só mexe em `user` do próprio tenant; super_admin em qualquer um.
-const assertCanManage = (actor: Actor, target: Pick<UserRow, 'id' | 'role'>) => {
+const assertCanManage = (actor: Actor, target: Pick<UserRow, 'id' | 'role' | 'isOwner'>) => {
     if (target.id === actor.id) throw new AppError('user.self_update_forbidden', 403)
+    // o dono só é tocado por ele mesmo (e por aqui nem ele): administradores nunca mexem nele
+    if (target.isOwner) throw new AppError('user.owner_protected', 403)
     if (!isSuperAdmin(actor) && target.role !== 'user') throw new AppError('auth.forbidden', 403)
 }
 

@@ -17,3 +17,5 @@ Servidor novo, banco sem nenhum usuário: o painel abre a tela `/setup` (o login
 - Servidor de produção novo precisa de `BOOTSTRAP_TOKEN` no `.env` antes do primeiro acesso; depois pode ser removido.
 - Importar um backup (ADR-0019) restaura também `system_settings`, então o domínio base e o plano padrão voltam junto.
 - O DNS `*.voip.<domínio>` continua sendo da pessoa: o Hermes só guarda o texto.
+
+- **Atualização (ADR-0024):** o `super_admin` criado aqui é o dono do sistema (`is_owner`). A tela `/setup` tem dois passos (conta e servidor) e confere a senha em tempo real.

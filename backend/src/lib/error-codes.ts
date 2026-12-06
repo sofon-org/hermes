@@ -32,6 +32,7 @@ export const ERROR_MESSAGES = {
     'user.tenant_required': 'Provide the user tenant',
     'user.assignments_user_only': 'Only the user role has assigned DIDs and SIP accounts',
     'user.super_admin_role_fixed': 'The super_admin role cannot change',
+    'user.owner_protected': 'Only the system owner can change the owner account',
     // trunks
     'trunk.not_found': 'Trunk not found',
     'trunk.name_conflict': 'A trunk with this name already exists',

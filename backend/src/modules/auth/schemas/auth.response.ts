@@ -8,6 +8,7 @@ export const AuthUserSchema = z.object({
     name: z.string(),
     role: z.enum(userRoleEnum.enumValues),
     tenantId: z.string().nullable(),
+    isOwner: z.boolean(),
     tenantTimezone: z.string().nullable(),
 })
 

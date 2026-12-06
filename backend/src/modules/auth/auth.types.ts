@@ -7,6 +7,8 @@ export interface AuthUser {
     name: string
     role: (typeof users.$inferSelect)['role']
     tenantId: string | null
+    // dono do sistema (único): só ele mexe na própria conta de super_admin
+    isOwner: boolean
     // fuso da empresa do usuário (nome IANA); nulo para a equipe do provedor, que usa o padrão
     tenantTimezone: string | null
 }

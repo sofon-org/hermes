@@ -14,6 +14,8 @@ export type AuthUser = {
     name: string
     role: Role
     tenantId: string | null
+    // dono do sistema (o super_admin do primeiro acesso)
+    isOwner: boolean
     tenantTimezone: string | null
 }
 

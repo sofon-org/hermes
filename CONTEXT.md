@@ -136,6 +136,18 @@ _Avoid_: Ramal desconectado
 Configuração inicial de um servidor sem nenhum usuário: tela `/setup` que cria o primeiro `super_admin`, o domínio SIP base e o plano de rotas inicial. Só existe enquanto não há usuários e, em produção, exige o `BOOTSTRAP_TOKEN`. Ver ADR-0021.
 _Avoid_: Instalação, wizard, seed
 
+**Dono do sistema** (`isOwner`):
+O `super_admin` criado no primeiro acesso. Só existe um e nenhum outro usuário edita, bloqueia, apaga nem gera nova senha dele. Ver ADR-0024.
+_Avoid_: Root, superusuário
+
+**Administrador do sistema**:
+`super_admin` que não é o dono: equipe interna, sem empresa, com as mesmas permissões do dono, menos mexer na conta dele. Criado pela aba Administradores em Usuários. Não confundir com `admin`, que administra uma empresa cliente.
+_Avoid_: Admin (ambíguo com o admin da empresa)
+
+**Código de erro**:
+Identificador estável (`user.not_found`) que a API devolve com `params` e uma mensagem em inglês; o painel traduz pelo código. Catálogo em `backend/src/lib/error-codes.ts`. Ver ADR-0023.
+_Avoid_: Mensagem de erro (o texto muda, o código não)
+
 **Observação interna** (`internalNote`):
 Texto livre (até 1000 caracteres) que a equipe do provedor anota em tenant, usuário, conta SIP ou DID. Só o `super_admin` lê e escreve: para a empresa cliente a API devolve sempre `null` e recusa (403) quem tentar enviar.
 _Avoid_: Comentário, nota do cliente

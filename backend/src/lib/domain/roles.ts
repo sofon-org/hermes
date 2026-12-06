@@ -9,7 +9,7 @@ export type UserRole = (typeof userRoleEnum.enumValues)[number]
 export const SUPER_ADMIN_ROLE = 'super_admin' as const satisfies UserRole
 export const TENANT_ADMIN_ROLES = ['super_admin', 'admin'] as const satisfies readonly UserRole[]
 
-export type Actor = { id: string; role: UserRole; tenantId: string | null }
+export type Actor = { id: string; role: UserRole; tenantId: string | null; isOwner?: boolean }
 
 export const isSuperAdmin = (actor: Pick<Actor, 'role'>) => actor.role === SUPER_ADMIN_ROLE
 

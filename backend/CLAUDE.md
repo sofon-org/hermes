@@ -25,6 +25,9 @@ API e worker do Hermes. Arquitetura copiada do `crm-callcenter/backend` (mesmos 
 ## Multi-tenant e papéis
 
 - `super_admin`: equipe interna, sem tenant (CHECK no banco). `admin` e `user`: sempre com tenant.
+- **Dono e administradores do sistema (ADR-0024):** `users.is_owner` (índice único parcial, CHECK exige `super_admin`) marca o dono, criado só pelo bootstrap. Os outros `super_admin` têm as mesmas permissões, menos mexer no dono: `assertCanManage` em `users.service.ts` lança `user.owner_protected`. `AuthUser.isOwner` vem do cache de sessão (`users:auth:<id>`): migration nova de campo da sessão pede limpar essas chaves no Redis.
+- **Senha gerada:** `generatePassword` (`lib/security/password.ts`) dá 16 caracteres com minúscula, maiúscula, número e um de `!@#*-_=+?`, sem 0/O/1/l/I. Mude o alfabeto e o teste `password.test.ts` confere. Reset e criação (usuário, conta SIP) usam ela.
+- **Migration:** as 0018 em diante são escritas à mão (snapshots do drizzle defasados): não use `db:generate`; crie o `.sql` e a entrada no `_journal.json` com `when` maior que a anterior.
 - `lib/domain/roles.ts`: `assertTenantAccess` (outro tenant responde **404**, nunca 403) e `assertTenantManage` (escrita: super_admin ou admin do próprio tenant).
 - Infra global (troncos, grupos, planos de rota, destinos bloqueados, tenants, escrita de DIDs): `superAdminOnly`.
 - Contas SIP: aninhadas em `/tenants/:tenantId/sip-accounts`, admin do tenant escreve.

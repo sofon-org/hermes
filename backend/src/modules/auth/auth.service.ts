@@ -24,6 +24,7 @@ const toAuthUser = ({ user, tenantTimezone }: UserWithTenant): AuthUser => ({
     name: user.name,
     role: user.role,
     tenantId: user.tenantId,
+    isOwner: user.isOwner,
     tenantTimezone,
 })
 

@@ -67,7 +67,8 @@
         "super_admin_no_tenant": "A super_admin does not belong to a tenant",
         "tenant_required": "Provide the user tenant",
         "assignments_user_only": "Only the user role has assigned DIDs and SIP accounts",
-        "super_admin_role_fixed": "The super_admin role cannot change"
+        "super_admin_role_fixed": "The super_admin role cannot change",
+        "owner_protected": "Only the system owner can change the owner account"
     },
     "trunk": {
         "not_found": "Trunk not found",

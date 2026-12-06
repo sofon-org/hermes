@@ -47,7 +47,7 @@ export const runBootstrap = async (input: BootstrapInput, token: string | undefi
             const created = requireReturned(
                 await tx
                     .insert(users)
-                    .values({ email: input.email, name: input.name, role: 'super_admin', password })
+                    .values({ email: input.email, name: input.name, role: 'super_admin', isOwner: true, password })
                     .returning({ id: users.id, email: users.email }),
             )
             const plan = requireReturned(

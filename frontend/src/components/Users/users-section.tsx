@@ -30,8 +30,9 @@ export function UsersSection({ tenantId }: { tenantId: string | null }) {
     const [resetting, setResetting] = useState<User | null>(null)
     const [deleting, setDeleting] = useState<User | null>(null)
 
-    // admin do tenant só mexe em `user`; ninguém mexe na própria conta por aqui (a API também recusa)
-    const canManage = (target: User) => target.id !== me?.id && (isSuperAdmin || target.role === "user")
+    // admin do tenant só mexe em `user`; ninguém mexe na própria conta nem no dono do sistema (a API também recusa)
+    const canManage = (target: User) =>
+        target.id !== me?.id && !target.isOwner && (isSuperAdmin || target.role === "user")
 
     return (
         <>
@@ -76,7 +77,9 @@ export function UsersSection({ tenantId }: { tenantId: string | null }) {
                                 <TableRow key={row.id}>
                                     <TableCell className="font-medium">{row.name}</TableCell>
                                     <TableCell className="text-xs">{row.email}</TableCell>
-                                    <TableCell className="text-muted-foreground">{userRoleLabel(row.role)}</TableCell>
+                                    <TableCell className="text-muted-foreground">
+                                        {userRoleLabel(row.isOwner ? "owner" : row.role)}
+                                    </TableCell>
                                     <TableCell className="text-muted-foreground text-xs">
                                         {row.role === "user"
                                             ? `${t("section.sipAccounts", { count: row.sipAccountIds.length })}, ${t("section.dids", { count: row.didIds.length })}`

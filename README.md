@@ -37,7 +37,7 @@ bun run worker                        # CDR, reload do Kamailio e monitoramento
 cd ../frontend && bun install && bun run dev   # painel em http://127.0.0.1:5180
 ```
 
-Abra o painel por `127.0.0.1`, não por `localhost`. Num banco vazio, o login leva à tela `/setup`, que cria o primeiro `super_admin`.
+Abra o painel por `127.0.0.1`, não por `localhost`. Num banco vazio, o login leva à tela `/setup` (dois passos: conta do administrador com checagem da senha em tempo real, depois domínio SIP e plano de rotas), que cria o primeiro `super_admin`, o dono do sistema. Mais administradores saem de Usuários, aba Administradores. O painel e a landing abrem em inglês (ou no idioma do navegador) e trocam para pt-BR pelo seletor (ADR-0023).
 
 Perfis opcionais: `--profile test` (operadora falsa com sipp) e `--profile homer` (captura SIP, painel em `localhost:9080`). No Mac o Kamailio roda emulado (`linux/amd64`).
 

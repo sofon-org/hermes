@@ -67,7 +67,8 @@
         "super_admin_no_tenant": "super_admin não pertence a um tenant",
         "tenant_required": "Informe o tenant do usuário",
         "assignments_user_only": "Só o papel user tem DIDs e contas SIP atribuídos",
-        "super_admin_role_fixed": "Papel de super_admin não muda"
+        "super_admin_role_fixed": "Papel de super_admin não muda",
+        "owner_protected": "Só o dono do sistema mexe na conta do dono"
     },
     "trunk": {
         "not_found": "Tronco não encontrado",

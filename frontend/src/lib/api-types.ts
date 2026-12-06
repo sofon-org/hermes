@@ -242,6 +242,7 @@ export interface paths {
                                 /** @enum {string} */
                                 role: "super_admin" | "admin" | "user";
                                 tenantId: string | null;
+                                isOwner: boolean;
                                 tenantTimezone: string | null;
                             };
                         };
@@ -408,6 +409,7 @@ export interface paths {
                                 /** @enum {string} */
                                 role: "super_admin" | "admin" | "user";
                                 tenantId: string | null;
+                                isOwner: boolean;
                                 tenantTimezone: string | null;
                             };
                         };
@@ -533,6 +535,7 @@ export interface paths {
                                 /** @enum {string} */
                                 role: "super_admin" | "admin" | "user";
                                 tenantId: string | null;
+                                isOwner: boolean;
                                 tenantTimezone: string | null;
                             };
                         };
@@ -711,6 +714,7 @@ export interface paths {
                                 /** @enum {string} */
                                 role: "super_admin" | "admin" | "user";
                                 tenantId: string | null;
+                                isOwner: boolean;
                                 tenantTimezone: string | null;
                             };
                         };
@@ -785,6 +789,7 @@ export interface paths {
                                 role: "super_admin" | "admin" | "user";
                                 /** @enum {string} */
                                 status: "active" | "blocked" | "inactive";
+                                isOwner: boolean;
                                 didIds: string[];
                                 sipAccountIds: string[];
                                 internalNote: string | null;
@@ -887,6 +892,7 @@ export interface paths {
                                 role: "super_admin" | "admin" | "user";
                                 /** @enum {string} */
                                 status: "active" | "blocked" | "inactive";
+                                isOwner: boolean;
                                 didIds: string[];
                                 sipAccountIds: string[];
                                 internalNote: string | null;
@@ -1037,6 +1043,7 @@ export interface paths {
                                 role: "super_admin" | "admin" | "user";
                                 /** @enum {string} */
                                 status: "active" | "blocked" | "inactive";
+                                isOwner: boolean;
                                 didIds: string[];
                                 sipAccountIds: string[];
                                 internalNote: string | null;
@@ -1259,6 +1266,7 @@ export interface paths {
                                 role: "super_admin" | "admin" | "user";
                                 /** @enum {string} */
                                 status: "active" | "blocked" | "inactive";
+                                isOwner: boolean;
                                 didIds: string[];
                                 sipAccountIds: string[];
                                 internalNote: string | null;
@@ -1389,6 +1397,7 @@ export interface paths {
                                 role: "super_admin" | "admin" | "user";
                                 /** @enum {string} */
                                 status: "active" | "blocked" | "inactive";
+                                isOwner: boolean;
                                 didIds: string[];
                                 sipAccountIds: string[];
                                 internalNote: string | null;
