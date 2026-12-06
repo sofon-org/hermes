@@ -66,7 +66,7 @@ export const ERROR_MESSAGES = {
     // sip accounts
     'sip_account.not_found': 'SIP account not found',
     'sip_account.conflict': 'SIP username already exists in this tenant or IP already used by another account',
-    'sip_account.forbidden_overrides': 'Permission denied to set route plan or external CallerID',
+    'sip_account.forbidden_overrides': 'Permission denied to set route plan, external CallerID or blocked prefixes',
     'sip_account.channels_over_tenant': 'Channel sublimit is higher than the tenant limit',
     'sip_account.default_did_not_found': 'Default DID not found in this tenant',
     'sip_account.password_reset_required': 'Use the password reset to switch the account to digest',
@@ -121,6 +121,7 @@ export const ERROR_MESSAGES = {
     'validation.tech_prefix_digits': 'Technical prefix must contain digits only',
     'validation.register_credentials': 'A REGISTER trunk requires username, realm and password',
     'validation.prefix_digits': 'Prefix must contain digits only (E.164 without +)',
+    'validation.prefix_duplicate': 'Repeated prefix in the list',
     'validation.did_destination':
         'Destination sip_account requires destinationSipAccountId; destination ip requires destinationAddress',
     'validation.did_stock': 'A DID in stock (no tenant) has no destination',

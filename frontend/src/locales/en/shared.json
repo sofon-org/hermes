@@ -6,7 +6,10 @@
         "inactive": "Inactive"
     },
     "validation": {
-        "internalNoteMax": "Maximum of 1000 characters"
+        "internalNoteMax": "Maximum of 1000 characters",
+        "prefixDigits": "Prefixes must be 1 to 15 digits (E.164 without +)",
+        "prefixMax": "Up to 20 prefixes",
+        "prefixDuplicate": "Repeated prefix in the list"
     },
     "pagination": {
         "records_one": "record",

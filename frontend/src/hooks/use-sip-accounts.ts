@@ -10,6 +10,7 @@ import i18n from "@/lib/i18n"
 import { internalNoteField, notePayload, noteToForm } from "@/lib/internal-note"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
+import { blockedPrefixesField, prefixesPayload, prefixesToForm } from "@/lib/prefixes"
 
 export type SipAccount = ApiGet<"/api/v1/tenants/{tenantId}/sip-accounts/">["records"][number]
 export type GeneratedSecret = { title: string; account: string; password: string }
@@ -76,6 +77,7 @@ export const sipAccountFormSchema = z
         routePlanId: z.string(),
         callerIdDidId: z.string(),
         allowExternalCallerId: z.boolean(),
+        blockedPrefixes: blockedPrefixesField,
         internalNote: internalNoteField,
     })
     .superRefine((form, ctx) => {
@@ -101,6 +103,7 @@ const basePayload = (form: SipAccountForm) => ({
     callerIdDidId: orNull(form.callerIdDidId),
     allowExternalCallerId: form.allowExternalCallerId,
     addresses: form.authType === "ip" ? parseAddresses(form.addresses) : [],
+    ...prefixesPayload(form),
     ...notePayload(form),
 })
 
@@ -122,6 +125,8 @@ export const sipAccountToForm = (account: SipAccount | null, canSeeNote = false)
     routePlanId: account?.routePlanId ?? NONE,
     callerIdDidId: account?.callerIdDidId ?? NONE,
     allowExternalCallerId: account?.allowExternalCallerId ?? false,
+    // prefixos bloqueados são da equipe do provedor (a API recusa o admin do tenant)
+    blockedPrefixes: prefixesToForm(account?.blockedPrefixes, canSeeNote),
     internalNote: noteToForm(account?.internalNote, canSeeNote),
 })
 

@@ -36,6 +36,7 @@
         "tech_prefix_digits": "Prefixo técnico deve ter só dígitos",
         "register_credentials": "Tronco por REGISTER exige usuário, realm e senha",
         "prefix_digits": "Prefixo deve ter só dígitos (E.164 sem +)",
+        "prefix_duplicate": "Prefixo repetido na lista",
         "did_destination": "Destino sip_account exige destinationSipAccountId; destino ip exige destinationAddress",
         "did_stock": "DID em estoque (sem tenant) não tem destino",
         "did_assigned": "DID de um tenant exige o destino (destinationType)"
@@ -111,7 +112,7 @@
     "sip_account": {
         "not_found": "Conta SIP não encontrada",
         "conflict": "Usuário SIP já existe neste tenant ou IP já usado por outra conta",
-        "forbidden_overrides": "Sem permissão para definir plano de rotas ou CallerID externo",
+        "forbidden_overrides": "Sem permissão para definir plano de rotas, CallerID externo ou prefixos bloqueados",
         "channels_over_tenant": "Sublimite de canais maior que o limite do tenant",
         "default_did_not_found": "DID padrão não encontrado neste tenant",
         "password_reset_required": "Use o reset de senha para passar a conta para digest",

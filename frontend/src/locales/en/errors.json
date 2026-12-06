@@ -36,6 +36,7 @@
         "tech_prefix_digits": "Technical prefix must contain digits only",
         "register_credentials": "A REGISTER trunk requires username, realm and password",
         "prefix_digits": "Prefix must contain digits only (E.164 without +)",
+        "prefix_duplicate": "Repeated prefix in the list",
         "did_destination": "Destination sip_account requires destinationSipAccountId; destination ip requires destinationAddress",
         "did_stock": "A DID in stock (no tenant) has no destination",
         "did_assigned": "A DID of a tenant requires a destination (destinationType)"
@@ -111,7 +112,7 @@
     "sip_account": {
         "not_found": "SIP account not found",
         "conflict": "SIP username already exists in this tenant or IP already used by another account",
-        "forbidden_overrides": "Permission denied to set route plan or external CallerID",
+        "forbidden_overrides": "Permission denied to set route plan, external CallerID or blocked prefixes",
         "channels_over_tenant": "Channel sublimit is higher than the tenant limit",
         "default_did_not_found": "Default DID not found in this tenant",
         "password_reset_required": "Use the password reset to switch the account to digest",

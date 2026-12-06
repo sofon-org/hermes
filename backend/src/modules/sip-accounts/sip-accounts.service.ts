@@ -45,6 +45,7 @@ const toPublic = (
     callerIdDidId: row.callerIdDidId,
     allowExternalCallerId: row.allowExternalCallerId,
     routePlanId: row.routePlanId,
+    blockedPrefixes: row.blockedPrefixes,
     addresses,
     internalNote: noteFor(actor, row.internalNote),
     createdAt: row.createdAt.toISOString(),
@@ -73,13 +74,21 @@ const requireAccount = async (tenantId: string, id: string) => {
     return row
 }
 
-// Plano de rotas próprio e CallerID externo mexem em custo e bina: só a equipe interna decide, o admin do tenant não.
+// Plano de rotas próprio, CallerID externo e prefixos bloqueados mexem em custo, bina e risco: só a equipe interna decide, o admin do tenant não.
 const assertInternalFields = (
     actor: Actor,
-    input: { routePlanId?: string | null; allowExternalCallerId?: boolean; internalNote?: string | null },
+    input: {
+        routePlanId?: string | null
+        allowExternalCallerId?: boolean
+        blockedPrefixes?: string[]
+        internalNote?: string | null
+    },
 ) => {
     assertCanWriteNote(actor, input)
-    if (!isSuperAdmin(actor) && (input.routePlanId || input.allowExternalCallerId))
+    if (
+        !isSuperAdmin(actor) &&
+        (input.routePlanId || input.allowExternalCallerId || input.blockedPrefixes !== undefined)
+    )
         throw new AppError('sip_account.forbidden_overrides', 403)
 }
 

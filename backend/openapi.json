@@ -3855,6 +3855,15 @@
                           "routePlanId": {
                             "type": "string"
                           },
+                          "allowInternational": {
+                            "type": "boolean"
+                          },
+                          "blockedPrefixes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "timezone": {
                             "type": "string"
                           },
@@ -3879,6 +3888,8 @@
                           "maxInbound",
                           "maxOutbound",
                           "routePlanId",
+                          "allowInternational",
+                          "blockedPrefixes",
                           "timezone",
                           "internalNote",
                           "createdAt",
@@ -4126,6 +4137,19 @@
                     "type": "string",
                     "maxLength": 64
                   },
+                  "allowInternational": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "blockedPrefixes": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{1,15}$"
+                    }
+                  },
                   "internalNote": {
                     "nullable": true,
                     "type": "string",
@@ -4206,6 +4230,15 @@
                         "routePlanId": {
                           "type": "string"
                         },
+                        "allowInternational": {
+                          "type": "boolean"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "timezone": {
                           "type": "string"
                         },
@@ -4230,6 +4263,8 @@
                         "maxInbound",
                         "maxOutbound",
                         "routePlanId",
+                        "allowInternational",
+                        "blockedPrefixes",
                         "timezone",
                         "internalNote",
                         "createdAt",
@@ -4582,6 +4617,15 @@
                         "routePlanId": {
                           "type": "string"
                         },
+                        "allowInternational": {
+                          "type": "boolean"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "timezone": {
                           "type": "string"
                         },
@@ -4606,6 +4650,8 @@
                         "maxInbound",
                         "maxOutbound",
                         "routePlanId",
+                        "allowInternational",
+                        "blockedPrefixes",
                         "timezone",
                         "internalNote",
                         "createdAt",
@@ -4838,6 +4884,17 @@
                     "type": "string",
                     "maxLength": 64
                   },
+                  "allowInternational": {
+                    "type": "boolean"
+                  },
+                  "blockedPrefixes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{1,15}$"
+                    }
+                  },
                   "internalNote": {
                     "nullable": true,
                     "type": "string",
@@ -4930,6 +4987,15 @@
                         "routePlanId": {
                           "type": "string"
                         },
+                        "allowInternational": {
+                          "type": "boolean"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "timezone": {
                           "type": "string"
                         },
@@ -4954,6 +5020,8 @@
                         "maxInbound",
                         "maxOutbound",
                         "routePlanId",
+                        "allowInternational",
+                        "blockedPrefixes",
                         "timezone",
                         "internalNote",
                         "createdAt",
@@ -5664,6 +5732,12 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "blockedPrefixes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "internalNote": {
                             "nullable": true,
                             "type": "string"
@@ -5694,6 +5768,7 @@
                           "callerIdDidId",
                           "allowExternalCallerId",
                           "routePlanId",
+                          "blockedPrefixes",
                           "internalNote",
                           "addresses",
                           "createdAt",
@@ -5971,6 +6046,14 @@
                       ]
                     }
                   },
+                  "blockedPrefixes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{1,15}$"
+                    }
+                  },
                   "internalNote": {
                     "nullable": true,
                     "type": "string",
@@ -6071,6 +6154,12 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "internalNote": {
                           "nullable": true,
                           "type": "string"
@@ -6101,6 +6190,7 @@
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
+                        "blockedPrefixes",
                         "internalNote",
                         "addresses",
                         "createdAt",
@@ -6479,6 +6569,12 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "internalNote": {
                           "nullable": true,
                           "type": "string"
@@ -6509,6 +6605,7 @@
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
+                        "blockedPrefixes",
                         "internalNote",
                         "addresses",
                         "createdAt",
@@ -6762,6 +6859,14 @@
                       ]
                     }
                   },
+                  "blockedPrefixes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{1,15}$"
+                    }
+                  },
                   "internalNote": {
                     "nullable": true,
                     "type": "string",
@@ -6875,6 +6980,12 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "internalNote": {
                           "nullable": true,
                           "type": "string"
@@ -6905,6 +7016,7 @@
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
+                        "blockedPrefixes",
                         "internalNote",
                         "addresses",
                         "createdAt",
@@ -7590,6 +7702,12 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "internalNote": {
                           "nullable": true,
                           "type": "string"
@@ -7620,6 +7738,7 @@
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
+                        "blockedPrefixes",
                         "internalNote",
                         "addresses",
                         "createdAt",

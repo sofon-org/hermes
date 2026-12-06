@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { sipAccountAuthTypeEnum, sipAccountStatusEnum } from '../../../db/schema'
 import { internalNoteSchema } from '../../../lib/domain/internal-note'
+import { blockedPrefixesSchema } from '../../../lib/domain/prefixes'
 import { ipSchema, sipUsernameSchema } from '../../../lib/domain/sip'
 import { idSchema, paginationQuery } from '../../../schemas/responses'
 
@@ -22,6 +23,8 @@ const fields = {
     allowExternalCallerId: z.boolean(),
     routePlanId: idSchema.nullable(),
     addresses,
+    // ADR-0025: só super_admin envia (o service confere)
+    blockedPrefixes: blockedPrefixesSchema,
     // só super_admin pode enviar (o service confere)
     internalNote: internalNoteSchema,
 }
@@ -39,6 +42,7 @@ export const createSipAccountSchema = z
         allowExternalCallerId: fields.allowExternalCallerId.default(false),
         routePlanId: fields.routePlanId.default(null),
         addresses: addresses.default([]),
+        blockedPrefixes: fields.blockedPrefixes.optional(),
         internalNote: fields.internalNote.optional(),
     })
     .refine(ipNeedsAddress, 'sip_account.ip_required')

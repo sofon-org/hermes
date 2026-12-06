@@ -1,7 +1,18 @@
 // Tenant: uma empresa cliente, um contrato no IXC (CONTEXT.md). Isolado dos outros, com domínio SIP próprio (ADR-0006).
 
 import { sql } from 'drizzle-orm'
-import { type AnyPgColumn, bigint, check, index, integer, pgEnum, pgTable, text, varchar } from 'drizzle-orm/pg-core'
+import {
+    type AnyPgColumn,
+    bigint,
+    boolean,
+    check,
+    index,
+    integer,
+    pgEnum,
+    pgTable,
+    text,
+    varchar,
+} from 'drizzle-orm/pg-core'
 import { citext } from '../../custom-types'
 import { id, timestamps } from '../columns'
 import { routePlans } from '../route-plans/route-plans.schema'
@@ -26,6 +37,9 @@ export const tenants = pgTable(
         // limite de canais do tenant, separado por entrada e saída
         maxInbound: integer('max_inbound').notNull().default(10),
         maxOutbound: integer('max_outbound').notNull().default(10),
+        // ADR-0025: chave de internacional (desligada por padrão) e prefixos E.164 extras que o tenant não disca
+        allowInternational: boolean('allow_international').notNull().default(false),
+        blockedPrefixes: text('blocked_prefixes').array().notNull().default(sql`'{}'`),
         // fuso horário da empresa (nome IANA): só muda como as telas mostram horário, os instantes são guardados em UTC
         timezone: text('timezone').notNull().default('America/Sao_Paulo'),
         // plano de rotas padrão das contas SIP que não têm um próprio

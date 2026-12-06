@@ -10,6 +10,7 @@ import i18n from "@/lib/i18n"
 import { internalNoteField, notePayload, noteToForm } from "@/lib/internal-note"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
+import { blockedPrefixesField, prefixesPayload, prefixesToForm } from "@/lib/prefixes"
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone"
 
 export type Tenant = ApiGet<"/api/v1/tenants/">["records"][number]
@@ -49,6 +50,8 @@ export const tenantFormSchema = z.object({
     maxOutbound: channels,
     routePlanId: z.string().min(1, "tenants:validation.routePlanRequired"),
     timezone: z.string().min(1, "tenants:validation.timezoneRequired"),
+    allowInternational: z.boolean(),
+    blockedPrefixes: blockedPrefixesField,
     internalNote: internalNoteField,
     ixcContractId: z
         .string()
@@ -67,6 +70,8 @@ export const toTenantPayload = (form: TenantForm) => ({
     routePlanId: form.routePlanId,
     timezone: form.timezone,
     ixcContractId: form.ixcContractId === "" ? null : Number(form.ixcContractId),
+    allowInternational: form.allowInternational,
+    ...prefixesPayload(form),
     ...notePayload(form),
 })
 
@@ -78,6 +83,8 @@ export const tenantToForm = (tenant: Tenant | null, canSeeNote = true): TenantFo
     routePlanId: tenant?.routePlanId ?? "",
     timezone: tenant?.timezone ?? DEFAULT_TIME_ZONE,
     ixcContractId: tenant?.ixcContractId ? String(tenant.ixcContractId) : "",
+    allowInternational: tenant?.allowInternational ?? false,
+    blockedPrefixes: prefixesToForm(tenant?.blockedPrefixes, true),
     internalNote: noteToForm(tenant?.internalNote, canSeeNote),
 })
 

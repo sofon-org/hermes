@@ -153,6 +153,15 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
                     {isSuperAdmin ? (
                         <FormTextareaField
                             control={control}
+                            name="blockedPrefixes"
+                            label={t("form.blockedPrefixes")}
+                            description={t("form.blockedPrefixesHint")}
+                            placeholder={t("form.blockedPrefixesPlaceholder")}
+                        />
+                    ) : null}
+                    {isSuperAdmin ? (
+                        <FormTextareaField
+                            control={control}
                             name="internalNote"
                             label={t("form.internalNote")}
                             description={t("form.internalNoteHint")}

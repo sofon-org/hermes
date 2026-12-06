@@ -41,6 +41,8 @@ export const sipAccounts = pgTable(
         // sublimites de canais (nulo = só vale o do tenant)
         maxInbound: integer('max_inbound'),
         maxOutbound: integer('max_outbound'),
+        // ADR-0025: prefixos E.164 extras que a conta não disca (somam aos do tenant e aos globais)
+        blockedPrefixes: text('blocked_prefixes').array().notNull().default(sql`'{}'`),
         // DDD padrão para número local discado sem DDD
         areaCode: varchar('area_code', { length: 2 }).notNull(),
         // DID padrão: substitui o CallerID que não é do tenant

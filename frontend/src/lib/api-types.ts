@@ -1537,6 +1537,8 @@ export interface paths {
                                 maxInbound: number;
                                 maxOutbound: number;
                                 routePlanId: string;
+                                allowInternational: boolean;
+                                blockedPrefixes: string[];
                                 timezone: string;
                                 internalNote: string | null;
                                 createdAt: string;
@@ -1630,6 +1632,10 @@ export interface paths {
                         routePlanId: string;
                         /** @default America/Sao_Paulo */
                         timezone?: string;
+                        /** @default false */
+                        allowInternational?: boolean;
+                        /** @default [] */
+                        blockedPrefixes?: string[];
                         internalNote?: string | null;
                     };
                 };
@@ -1657,6 +1663,8 @@ export interface paths {
                                 maxInbound: number;
                                 maxOutbound: number;
                                 routePlanId: string;
+                                allowInternational: boolean;
+                                blockedPrefixes: string[];
                                 timezone: string;
                                 internalNote: string | null;
                                 createdAt: string;
@@ -1807,6 +1815,8 @@ export interface paths {
                                 maxInbound: number;
                                 maxOutbound: number;
                                 routePlanId: string;
+                                allowInternational: boolean;
+                                blockedPrefixes: string[];
                                 timezone: string;
                                 internalNote: string | null;
                                 createdAt: string;
@@ -2020,6 +2030,8 @@ export interface paths {
                         maxOutbound?: number;
                         routePlanId?: string;
                         timezone?: string;
+                        allowInternational?: boolean;
+                        blockedPrefixes?: string[];
                         internalNote?: string | null;
                         /** @enum {string} */
                         status?: "active" | "blocked";
@@ -2049,6 +2061,8 @@ export interface paths {
                                 maxInbound: number;
                                 maxOutbound: number;
                                 routePlanId: string;
+                                allowInternational: boolean;
+                                blockedPrefixes: string[];
                                 timezone: string;
                                 internalNote: string | null;
                                 createdAt: string;
@@ -2203,6 +2217,7 @@ export interface paths {
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
+                                blockedPrefixes: string[];
                                 internalNote: string | null;
                                 addresses: string[];
                                 createdAt: string;
@@ -2308,6 +2323,7 @@ export interface paths {
                         routePlanId?: string | null;
                         /** @default [] */
                         addresses?: (string)[];
+                        blockedPrefixes?: string[];
                         internalNote?: string | null;
                     };
                 };
@@ -2338,6 +2354,7 @@ export interface paths {
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
+                                blockedPrefixes: string[];
                                 internalNote: string | null;
                                 addresses: string[];
                                 createdAt: string;
@@ -2493,6 +2510,7 @@ export interface paths {
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
+                                blockedPrefixes: string[];
                                 internalNote: string | null;
                                 addresses: string[];
                                 createdAt: string;
@@ -2710,6 +2728,7 @@ export interface paths {
                         allowExternalCallerId?: boolean;
                         routePlanId?: string | null;
                         addresses?: (string)[];
+                        blockedPrefixes?: string[];
                         internalNote?: string | null;
                         /** @enum {string} */
                         status?: "active" | "blocked";
@@ -2742,6 +2761,7 @@ export interface paths {
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
+                                blockedPrefixes: string[];
                                 internalNote: string | null;
                                 addresses: string[];
                                 createdAt: string;
@@ -2894,6 +2914,7 @@ export interface paths {
                                 callerIdDidId: string | null;
                                 allowExternalCallerId: boolean;
                                 routePlanId: string | null;
+                                blockedPrefixes: string[];
                                 internalNote: string | null;
                                 addresses: string[];
                                 createdAt: string;

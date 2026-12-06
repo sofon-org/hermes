@@ -17,6 +17,8 @@ export const SipAccountSchema = z.object({
     callerIdDidId: z.string().nullable(),
     allowExternalCallerId: z.boolean(),
     routePlanId: z.string().nullable(),
+    // prefixos E.164 extras que a conta não disca (somam aos do tenant e aos globais)
+    blockedPrefixes: z.array(z.string()),
     // só super_admin vê; para o tenant é sempre null
     internalNote: z.string().nullable(),
     addresses: z.array(z.string()),

@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { tenantStatusEnum } from '../../../db/schema'
 import { internalNoteSchema } from '../../../lib/domain/internal-note'
+import { blockedPrefixesSchema } from '../../../lib/domain/prefixes'
 import { sipDomainSchema } from '../../../lib/domain/sip'
 import { DEFAULT_TIMEZONE, timeZoneSchema } from '../../../lib/domain/timezone'
 import { idSchema, paginationQuery } from '../../../schemas/responses'
@@ -18,6 +19,8 @@ const fields = {
     maxOutbound: channels,
     routePlanId: idSchema,
     timezone: timeZoneSchema,
+    allowInternational: z.boolean(),
+    blockedPrefixes: blockedPrefixesSchema,
     internalNote: internalNoteSchema,
 }
 
@@ -25,6 +28,8 @@ export const createTenantSchema = z.strictObject({
     ...fields,
     ixcContractId: fields.ixcContractId.default(null),
     timezone: fields.timezone.default(DEFAULT_TIMEZONE),
+    allowInternational: fields.allowInternational.default(false),
+    blockedPrefixes: fields.blockedPrefixes.default([]),
     internalNote: fields.internalNote.default(null),
 })
 

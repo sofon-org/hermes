@@ -14,6 +14,9 @@ export const TenantSchema = z.object({
     maxInbound: z.number(),
     maxOutbound: z.number(),
     routePlanId: z.string(),
+    // ADR-0025: internacional liberado (desligado por padrão) e prefixos E.164 extras bloqueados
+    allowInternational: z.boolean(),
+    blockedPrefixes: z.array(z.string()),
     // nome IANA, ex: America/Sao_Paulo
     timezone: z.string(),
     // só super_admin vê; para o tenant é sempre null

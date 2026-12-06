@@ -30,6 +30,8 @@ const toPublicTenant = (row: TenantRow, actor: Pick<Actor, 'role'>) => ({
     maxInbound: row.maxInbound,
     maxOutbound: row.maxOutbound,
     routePlanId: row.routePlanId,
+    allowInternational: row.allowInternational,
+    blockedPrefixes: row.blockedPrefixes,
     timezone: row.timezone,
     internalNote: noteFor(actor, row.internalNote),
     createdAt: row.createdAt.toISOString(),
