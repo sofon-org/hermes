@@ -93,8 +93,15 @@ Custo da chamada de saída atendida calculado na leitura do CDR (`estimatedCost`
 _Avoid_: LCR (como nome de tela ou campo), roteamento por preço
 
 **Destino bloqueado**:
-Um padrão de número que nenhuma conta SIP pode discar por padrão (internacional, 0300, 0900).
+Um padrão de número que uma conta SIP não pode discar. Vale em três níveis: global (internacional, 0300, 0900), tenant e conta SIP. Cada nível só restringe: o tenant e a conta acrescentam bloqueios, nunca desfazem o do nível acima. Quem libera o que o global bloqueia é a **liberação de internacional**, e só o dono do sistema ou um administrador do sistema a concede.
 _Avoid_: Blacklist, prefixo proibido
+
+**Liberação de internacional**:
+Chave do tenant, desligada por padrão. Ligada, as contas do tenant podem discar para o exterior; desligada, o internacional é destino bloqueado. Vale para todos os países de uma vez e não existe por conta SIP (a conta só pode restringir, ver **Destino bloqueado**).
+
+**Teto de minutos**:
+O máximo de minutos de saída por dia, definido no tenant e opcionalmente na conta SIP (vazio = sem teto no tenant, "Padrão do tenant" na conta). O dia corre à meia-noite no fuso do tenant. Cada chamada nova reserva 1 minuto na hora em que começa e o consumo real entra quando ela termina. Estourou: as novas chamadas são recusadas até a virada do dia, as em curso continuam, e o dono do sistema ou um administrador do sistema pode liberar na hora. Não é saldo nem crédito: não depende de preço.
+_Avoid_: Saldo, crédito, franquia
 
 **Chamada interna**:
 Chamada entre duas contas SIP do mesmo tenant que não passa por nenhuma operadora.
@@ -106,9 +113,21 @@ _Avoid_: Ramal a ramal, on-net
 O máximo de chamadas simultâneas, contado separadamente para entrada e saída, definido no tenant e opcionalmente na conta SIP. O do tenant é o teto da empresa; o da conta é um **sublimite** (vazio = "Padrão do tenant") que nunca passa do teto. Os dois valem juntos: a chamada só passa se couber nos dois. Ver ADR-0017.
 _Avoid_: Canais, linhas simultâneas, concorrência
 
+**CPS**:
+O máximo de chamadas novas por segundo. Definido no tenant (padrão 10, vale para a soma das contas dele) e opcionalmente na conta SIP como sublimite que nunca passa do teto do tenant (vazio = "Padrão do tenant"). Excedeu: a chamada é recusada na hora.
+_Avoid_: Taxa de chamadas, throughput
+
+**Limite por minuto**:
+O máximo de chamadas para operadora que uma conta SIP origina num minuto, definido no tenant e opcionalmente na conta. Vazio por padrão: sem limite definido, passar do valor do servidor só gera **Alerta de fraude**. Com limite definido, a conta também é recusada até o minuto virar.
+_Avoid_: Rate limit, flood
+
 **Alerta de fraude**:
-O registro de que uma conta SIP passou do limite de chamadas para operadora num minuto. Só avisa; não bloqueia.
+O registro de que uma conta SIP passou do **limite por minuto** (ou do valor do servidor, quando não há limite definido). Sem limite definido só avisa; não bloqueia.
 _Avoid_: Bloqueio, suspeita, alarme
+
+**Motivo de recusa**:
+Por que o Hermes recusou uma chamada por regra própria, e não por falha da operadora: `destination` (destino bloqueado), `minutes_cap` (teto de minutos), `rate_limit` (limite por minuto) ou `cps`. Fica no CDR da tentativa, em campo próprio, além do código SIP e da causa Q.850.
+_Avoid_: Causa, motivo de falha (esses ficam para o que a operadora ou a rede devolveu)
 
 ### Chamadas
 
