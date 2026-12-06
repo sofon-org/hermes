@@ -62,33 +62,6 @@ Capturas com dados de demonstração (as mesmas da landing, em `landing/public/s
 
 Glossário em [CONTEXT.md](CONTEXT.md). Instruções por pasta em `backend/CLAUDE.md` e `frontend/CLAUDE.md`.
 
-## Rodar em desenvolvimento
-
-Requisitos: Docker, Bun.
-
-```bash
-docker compose up -d                  # Postgres, Redis, RabbitMQ, RTPengine e Kamailio (127.0.0.1)
-cd backend && bun install
-bun run db:migrate                    # antes do Kamailio, que carrega as views kam_* no boot
-bun run dev:api                       # API em localhost:3334
-bun run worker                        # CDR, reload do Kamailio e monitoramento
-cd ../frontend && bun install && bun run dev   # painel em http://127.0.0.1:5180
-```
-
-Abra o painel por `127.0.0.1`, não por `localhost`. Num banco vazio, o login leva à tela `/setup` (dois passos: conta do administrador com checagem da senha em tempo real, depois domínio SIP e plano de rotas), que cria o primeiro `super_admin`, o dono do sistema. Mais administradores saem de Usuários, aba Administradores. O painel e a landing abrem em inglês (ou no idioma do navegador) e trocam para pt-BR pelo seletor (ADR-0023).
-
-Perfis opcionais: `--profile test` (operadora falsa com sipp) e `--profile homer` (captura SIP, painel em `localhost:9080`). No Mac o Kamailio roda emulado (`linux/amd64`).
-
-Mudou o `kamailio.cfg`? Suba com `docker compose up -d --build -V kamailio`.
-
-## Testes
-
-```bash
-cd backend && bunx tsc --noEmit && bun run test:unit
-cd frontend && bun run typecheck && bun run test
-scripts/test-phase2.sh                # e test-phase4, test-phase7, test-lcr, test-trunk-auth, test-bina
-```
-
 ## Carga e performance
 
 Resultados medidos num Mac (Apple M4) com o Docker limitado a 2 vCPUs e 2 GB de RAM, Kamailio emulado (amd64 sobre ARM) e o gerador de carga na mesma VM. É o pior cenário: numa VPS Linux o Kamailio roda nativo e o ponto de saturação deve subir bastante, mas isso ainda não foi medido.
@@ -112,8 +85,15 @@ O painel mostra a versão instalada no rodapé do menu (só para a equipe) e avi
 
 A release sai sozinha no merge na `main` ([.github/workflows/release.yml](.github/workflows/release.yml)): lê os commits convencionais desde a última tag (`feat` sobe o minor, `fix`, `perf` e `ui` sobem o patch, `!` ou `BREAKING CHANGE` sobe o major), sobe o `version` do backend e do frontend, cria a tag `vX.Y.Z` e a release com as notas agrupadas. Só `docs`, `chore`, `test` ou `ci` não geram versão. Também dá para disparar à mão em Actions, escolhendo o bump.
 
-## Produção
+## Deploy
 
-Passo a passo em [deploy/README.md](deploy/README.md) e checklist em [docs/checklist-vps.md](docs/checklist-vps.md). Em produção o primeiro acesso exige `BOOTSTRAP_TOKEN` no `.env`.
+O deploy é pelo [Dokploy](https://dokploy.com), numa VPS Linux com IP público fixo. Os segredos e variáveis são preenchidos no próprio Dokploy (modelo em [deploy/.env.example](deploy/.env.example)). Passo a passo completo em [deploy/README.md](deploy/README.md) e checklist da VPS em [docs/checklist-vps.md](docs/checklist-vps.md).
 
-Nunca rode `docker compose down -v` nem migration fora do banco de dev sem decidir antes.
+1. **VPS e Dokploy:** instale o Dokploy na VPS (ele traz o Docker). Aponte o DNS `*.voip.<seu-dominio>` para o IP público (domínio SIP de cada empresa) e crie um domínio para o painel e outro para a API.
+2. **Backend:** no Dokploy, crie um serviço **Compose** apontando para este repositório (branch `main`) e o arquivo `deploy/docker-compose.prod.yml`. Ele sobe Postgres, Redis, RabbitMQ, a API, o worker, o RTPengine e o Kamailio, já na ordem certa (as migrations rodam sozinhas antes da API).
+3. **Variáveis:** preencha o `deploy/.env` do serviço pelo Dokploy (a aba de ambiente do Compose), com `PUBLIC_IP`, as senhas e o `JWT_SECRET`, o `KAMAILIO_RPC_TOKEN`, o `BOOTSTRAP_TOKEN` e o `CORS_ORIGIN` com o domínio do painel. O `.env.example` diz como gerar cada segredo.
+4. **Painel:** crie no Dokploy uma aplicação a partir da pasta `frontend/` deste repositório (build com `bun run build`, publica a pasta `dist`) e defina `VITE_API_URL` com a URL da API (`https://api.<seu-dominio>/api/v1`).
+5. **Primeiro acesso:** abra o painel. Num sistema vazio o login leva à tela `/setup`, que cria o administrador (o dono do sistema), o domínio SIP base e o plano de rotas inicial. Depois disso o `BOOTSTRAP_TOKEN` pode sair do `.env`.
+6. **Atualizações:** cada release na `main` aparece no rodapé do painel como "Nova versão disponível", e o Dokploy atualiza o servidor sozinho.
+
+Antes de abrir para clientes, aplique o firewall (`deploy/firewall.nft`) e o `deploy/sysctl-hermes.conf` na VPS. Nunca apague os volumes do Postgres nem rode migration fora do deploy sem decidir antes.
