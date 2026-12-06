@@ -62,6 +62,7 @@
     },
     "setup": {
         "title": "Set up a customer",
+        "start": "Start",
         "progress": "{{done}} of {{total}}",
         "error": "Could not build the checklist right now.",
         "allDone": "All set. Only the first test call is missing.",

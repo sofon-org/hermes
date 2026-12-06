@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/shared/layout/app-sidebar"
 import { AppTopbar } from "@/components/shared/layout/app-topbar"
 import { CommandPalette } from "@/components/shared/layout/command-palette"
 import { PageTransition } from "@/components/shared/layout/page-transition"
+import { SetupNextBar } from "@/components/shared/layout/setup-next-bar"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { loadSession, useAuth } from "@/hooks/use-auth"
@@ -56,6 +57,7 @@ function AppLayout() {
             {/* cartão de altura fixa: o topo fica parado e só o conteúdo rola, num ScrollArea (barra fina igual em Windows e Mac, sem a barra nativa grossa cortando o cabeçalho); min-w-0: texto sem quebra (nome longo, número) não alarga a área nem cria rolagem lateral */}
             <SidebarInset className="h-svh min-w-0 overflow-hidden md:h-[calc(100svh-1rem)]">
                 <AppTopbar onOpenSearch={isSuperAdmin ? () => setSearching(true) : undefined} />
+                {isSuperAdmin && pathname !== "/" ? <SetupNextBar /> : null}
                 <ScrollArea className="min-h-0 flex-1" viewportRef={viewportRef}>
                     <div className="mx-auto w-full max-w-[1280px] p-4 md:p-6">
                         <PageTransition>

@@ -1,9 +1,8 @@
-// Checklist de montar um cliente que liga: o primeiro passo pendente vira o botão de ação. O painel só o mostra enquanto falta algo.
+// Checklist de montar um cliente que liga: o primeiro passo pendente fica destacado e cada linha pendente é um link. O painel só o mostra enquanto falta algo.
 import { Link } from "@tanstack/react-router"
-import { CheckIcon, CircleCheckBigIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon, CircleCheckBigIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toneClasses } from "@/components/shared/badges/tone-badge"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import type { SetupChecklistProps } from "./types"
@@ -29,46 +28,73 @@ export function SetupChecklist({ steps, loading }: SetupChecklistProps) {
                         <Skeleton key={key} className="h-8 w-full rounded-lg" />
                     ))}
                 </div>
+            ) : steps.length === 0 ? (
+                <p className="text-muted-foreground p-4 text-xs">{t("setup.error")}</p>
             ) : (
                 <>
                     <ol className="divide-y">
-                        {steps.map((step) => (
-                            <li key={step.id} className="flex items-start gap-3 px-4 py-2.5">
-                                <span
-                                    className={cn(
-                                        "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border",
-                                        step.done ? cn("border-transparent", toneClasses.success) : "border-dashed",
-                                    )}
-                                >
-                                    {step.done ? <CheckIcon className="size-3" /> : null}
-                                </span>
-                                <div className="min-w-0">
-                                    <p
+                        {steps.map((step, index) => {
+                            const isNext = step.id === next?.id
+                            const body = (
+                                <>
+                                    <span
                                         className={cn(
-                                            "text-[13px]",
-                                            step.done && "text-muted-foreground line-through decoration-1",
+                                            "grid size-6 shrink-0 place-items-center rounded-full border text-xs tabular-nums",
+                                            step.done && cn("border-transparent", toneClasses.success),
+                                            isNext && "bg-primary text-primary-foreground border-transparent",
+                                            !(step.done || isNext) && "text-muted-foreground",
                                         )}
                                     >
-                                        {t(`setup.steps.${step.id}.label`)}
-                                    </p>
-                                    {step.done ? null : (
-                                        <p className="text-muted-foreground text-xs">
-                                            {t(`setup.steps.${step.id}.hint`)}
+                                        {step.done ? <CheckIcon className="size-3.5" /> : index + 1}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <p
+                                            className={cn(
+                                                "text-[13px]",
+                                                step.done && "text-muted-foreground line-through decoration-1",
+                                            )}
+                                        >
+                                            {t(`setup.steps.${step.id}.label`)}
                                         </p>
+                                        {step.done ? null : (
+                                            <p className="text-muted-foreground text-xs">
+                                                {t(`setup.steps.${step.id}.hint`)}
+                                            </p>
+                                        )}
+                                    </div>
+                                    {step.done ? null : (
+                                        <span
+                                            className={cn(
+                                                "flex items-center gap-1 text-xs",
+                                                isNext ? "text-primary font-medium" : "text-muted-foreground",
+                                            )}
+                                        >
+                                            {isNext ? t("setup.start") : null}
+                                            <ChevronRightIcon className="size-4" />
+                                        </span>
                                     )}
-                                </div>
-                            </li>
-                        ))}
+                                </>
+                            )
+                            return (
+                                <li key={step.id}>
+                                    {step.done ? (
+                                        <div className="flex items-center gap-3 px-4 py-2.5">{body}</div>
+                                    ) : (
+                                        <Link
+                                            to={step.to}
+                                            className={cn(
+                                                "hover:bg-accent/50 flex items-center gap-3 px-4 py-3 transition-colors",
+                                                isNext && "bg-primary/5",
+                                            )}
+                                        >
+                                            {body}
+                                        </Link>
+                                    )}
+                                </li>
+                            )
+                        })}
                     </ol>
-                    {steps.length === 0 ? (
-                        <p className="text-muted-foreground p-4 text-xs">{t("setup.error")}</p>
-                    ) : next ? (
-                        <footer className="border-t p-3">
-                            <Button size="sm" className="w-full" render={<Link to={next.to} />}>
-                                {t(`setup.steps.${next.id}.label`)}
-                            </Button>
-                        </footer>
-                    ) : (
+                    {next ? null : (
                         <footer className="text-muted-foreground flex items-center gap-2 border-t px-4 py-3 text-xs">
                             <CircleCheckBigIcon className="size-4 text-emerald-500" />
                             {t("setup.allDone")}
