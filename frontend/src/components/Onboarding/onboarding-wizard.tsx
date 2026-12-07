@@ -186,7 +186,7 @@ export function OnboardingWizard() {
                     void next()
                 }}
                 noValidate
-                className={cn("grid gap-6", reviewing ? "max-w-3xl" : "max-w-5xl lg:grid-cols-[minmax(0,1fr)_300px]")}
+                className={cn("grid gap-6", reviewing ? "max-w-3xl" : "lg:grid-cols-[minmax(0,1fr)_340px]")}
             >
                 <div className="flex min-w-0 flex-col gap-5">
                     <Stepper step={step} reduce={Boolean(reduce)} onGo={go} />
