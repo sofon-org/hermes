@@ -546,14 +546,14 @@ function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: 
                 const current = index === step
                 const done = index < step
                 return (
-                    <li key={item} className={cn("min-w-0", current ? "flex-[2.2] sm:flex-1" : "flex-1")}>
+                    <li key={item} className={cn("min-w-0", current ? "flex-[1.7]" : "flex-1")}>
                         <button
                             type="button"
                             disabled={!done}
                             aria-current={current ? "step" : undefined}
                             onClick={() => onGo(index)}
                             className={cn(
-                                "relative flex w-full items-center justify-center gap-1.5 rounded-full px-2 py-1 text-xs transition-colors sm:px-3",
+                                "relative flex w-full items-center justify-center gap-1.5 rounded-full px-1.5 py-1 text-xs transition-colors sm:px-2",
                                 done && "text-muted-foreground hover:text-foreground cursor-pointer",
                                 current && "text-primary-foreground font-medium",
                                 index > step && "text-muted-foreground/70 cursor-default",
@@ -578,7 +578,9 @@ function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: 
                             >
                                 {done ? <CheckIcon className="size-2.5" /> : index + 1}
                             </span>
-                            <span className={cn("relative truncate", !current && "hidden sm:inline")}>
+                            <span
+                                className={cn("relative", current ? "whitespace-nowrap" : "hidden truncate sm:inline")}
+                            >
                                 {t(`steps.${item}.label`)}
                             </span>
                         </button>

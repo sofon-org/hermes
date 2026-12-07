@@ -11,7 +11,7 @@
             "hint": "Quantas chamadas a empresa pode fazer."
         },
         "restrictions": {
-            "label": "Restrições",
+            "label": "Regras",
             "title": "Internacional e prefixos bloqueados",
             "hint": "Para onde esta empresa pode ligar."
         },

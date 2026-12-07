@@ -11,7 +11,7 @@
             "hint": "How many calls the company can make."
         },
         "restrictions": {
-            "label": "Restrictions",
+            "label": "Rules",
             "title": "International and blocked prefixes",
             "hint": "Which destinations this company can dial."
         },
