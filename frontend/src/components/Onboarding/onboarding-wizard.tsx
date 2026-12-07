@@ -188,7 +188,7 @@ export function OnboardingWizard() {
                 noValidate
                 className={cn("grid gap-6", reviewing ? "max-w-3xl" : "max-w-5xl lg:grid-cols-[minmax(0,1fr)_300px]")}
             >
-                <div className="flex min-w-0 flex-col gap-6">
+                <div className="flex min-w-0 flex-col gap-5">
                     <Stepper step={step} reduce={Boolean(reduce)} onGo={go} />
                     <section className="bg-card/40 flex flex-col gap-5 rounded-2xl border p-5 sm:p-6">
                         <header>
@@ -543,7 +543,7 @@ export function OnboardingWizard() {
 function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: (to: number) => void }) {
     const { t } = useTranslation("onboarding")
     return (
-        <ol aria-label={t("wizard.stepsLabel")} className="bg-muted/40 flex gap-2 rounded-full border p-2">
+        <ol aria-label={t("wizard.stepsLabel")} className="bg-muted/40 flex gap-1 rounded-full border p-1">
             {steps.map((item, index) => {
                 const current = index === step
                 const done = index < step
@@ -555,7 +555,7 @@ function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: 
                             aria-current={current ? "step" : undefined}
                             onClick={() => onGo(index)}
                             className={cn(
-                                "relative flex w-full items-center justify-center gap-2 rounded-full px-2 py-2 text-xs transition-colors sm:px-3",
+                                "relative flex w-full items-center justify-center gap-1.5 rounded-full px-1.5 py-1 text-xs transition-colors sm:px-2",
                                 done && "text-muted-foreground hover:text-foreground cursor-pointer",
                                 current && "text-primary-foreground font-medium",
                                 index > step && "text-muted-foreground/70 cursor-default",
