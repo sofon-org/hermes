@@ -50,6 +50,8 @@
         "description": "Uma tarifa por linha: prefixo, custo por minuto, incremento, mínimo e taxa por discagem (as três últimas são opcionais).",
         "csv": "CSV",
         "csvHelp": "Separador <code>;</code> (ou tab), vírgula decimal e <code>+</code> no prefixo são aceitos. Incremento vazio vale 1 s, mínimo e taxa vazios valem 0 (30/6 é mínimo 30, incremento 6). Cabeçalho opcional, até 10 mil linhas. Exemplo:",
+        "template": "Modelo com todos os fixos e móveis do Brasil (valores de exemplo, ajuste antes de importar):",
+        "templateOr": "ou",
         "chooseFile": "Escolher arquivo",
         "mode": "Modo",
         "modeLabel": "Modo de importação",

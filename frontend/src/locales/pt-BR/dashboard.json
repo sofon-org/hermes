@@ -11,8 +11,8 @@
     },
     "attention": {
         "allClear": "Nenhuma operadora ou chamada com problema agora.",
-        "viewMonitoring": "Ver monitoramento",
-        "viewCalls": "Ver chamadas"
+        "viewMonitoring": "Monitoramento",
+        "viewCalls": "Chamadas"
     },
     "issues": {
         "recentFailures": {
@@ -94,6 +94,7 @@
         "direction": "Direção",
         "byTrunk": "Por operadora",
         "trunk": "Operadora",
+        "trunkRemoved": "Operadora removida",
         "bySip": "Por código SIP",
         "sip": "SIP",
         "q850": "Causa Q.850",

@@ -1,6 +1,6 @@
 // Faixa no topo do painel: avisos quando algo está falhando e, quando nada falha, uma linha calma dizendo que está tudo certo.
 import { Link } from "@tanstack/react-router"
-import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react"
+import { ArrowUpRightIcon, CircleCheckIcon, TriangleAlertIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -26,11 +26,18 @@ export function AttentionBanner({ issues, ready }: AttentionBannerProps) {
                     <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
                         <span>{issue.detail}</span>
                         <Button
-                            size="sm"
-                            variant="outline"
+                            size="icon-sm"
+                            variant="ghost"
+                            className="text-amber-900 no-underline! hover:bg-amber-500/15 hover:text-amber-900! dark:text-amber-200 dark:hover:bg-amber-500/15 dark:hover:text-amber-100!"
+                            aria-label={
+                                issue.id.startsWith("down-") ? t("attention.viewMonitoring") : t("attention.viewCalls")
+                            }
+                            title={
+                                issue.id.startsWith("down-") ? t("attention.viewMonitoring") : t("attention.viewCalls")
+                            }
                             render={<Link to={issue.id.startsWith("down-") ? "/monitoring" : "/cdrs"} />}
                         >
-                            {issue.id.startsWith("down-") ? t("attention.viewMonitoring") : t("attention.viewCalls")}
+                            <ArrowUpRightIcon />
                         </Button>
                     </AlertDescription>
                 </Alert>

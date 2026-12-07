@@ -35,6 +35,8 @@ fee + max(duration, minimum) rounded up to the increment / 60 * cost per minute
 
 An unanswered call costs zero. The rate is cost, not selling price.
 
+To get started, the Rates screen offers a template with every Brazilian landline and mobile prefix (XLSX and CSV, one `55DDD` prefix for landline and one `55DDD9` for mobile per area code). The template values are samples only: adjust them to the carrier contract before importing. The import reads CSV (`prefix;cost;increment;minimum;fee` columns as in the dialog); if you edit the XLSX, save it as CSV.
+
 ## Estimated cost
 
 The CDR returns the estimated cost of each answered outbound call (`estimatedCost`), computed on read from today's rate of the trunk that answered, and the rate used (`appliedRate`). It is not a CDR column: it changes if the rate changes after the call.

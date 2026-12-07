@@ -35,6 +35,8 @@ taxa + max(duração, mínimo) arredondado para cima ao incremento / 60 * custo 
 
 Chamada não atendida custa zero. A tarifa é custo, não preço de venda.
 
+Para começar, a tela de Tarifas oferece um modelo com todos os fixos e móveis do Brasil (XLSX e CSV, um prefixo `55DDD` para fixo e `55DDD9` para móvel por DDD). Os valores do modelo são só de exemplo: ajuste ao contrato da operadora antes de importar. A importação lê CSV (`prefixo;custo;incremento;minimo;taxa`); se editar o XLSX, salve como CSV.
+
 ## Custo estimado
 
 O CDR devolve o custo estimado de cada chamada de saída atendida (`estimatedCost`), calculado na leitura pela tarifa de hoje do tronco que atendeu, e a tarifa usada (`appliedRate`). Não é uma coluna do CDR: muda se a tarifa mudar depois da chamada.

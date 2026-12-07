@@ -40,6 +40,8 @@ API e worker do Hermes. Arquitetura copiada do `crm-callcenter/backend` (mesmos 
 
 - **Versão (`GET /system/version`, super_admin):** `system.version.ts` devolve o `version` do `package.json` da imagem e o da `main` no GitHub (`GITHUB_REPO`, repo público, sem token; cache Redis 1 h, falha 5 min). `updateAvailable` quando a da main é maior. Para sinalizar versão nova: suba o `version` do `backend/package.json` no commit da release.
 
+- **Modelo de tarifas do Brasil:** `bun scripts/gen-brazil-rates.ts` (em `backend/`, usa `exceljs`) escreve `frontend/public/modelos/tarifas-brasil.xlsx` e `.csv` no padrão do importador (`prefixo;custo;incremento;minimo;taxa`): 67 DDDs, fixo `55DDD` e móvel `55DDD9`. Os valores (0,045 fixo, 0,089 móvel, 30/6) são exemplo, não de operadora; mude as constantes do script e rode de novo.
+
 ## Segredos
 
 - Senha de usuário: argon2id. Gerada pela API e devolvida **uma vez** (criar e reset), nunca escolhida por quem administra.

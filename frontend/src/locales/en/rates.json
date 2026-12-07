@@ -50,6 +50,8 @@
         "description": "One rate per line: prefix, cost per minute, increment, minimum and per-dial fee (the last three are optional).",
         "csv": "CSV",
         "csvHelp": "Separator <code>;</code> (or tab), decimal comma and <code>+</code> in the prefix are accepted. An empty increment is 1 s, an empty minimum and fee are 0 (30/6 is minimum 30, increment 6). Optional header, up to 10,000 lines. Example:",
+        "template": "Template with every Brazilian landline and mobile prefix (sample values, adjust before importing):",
+        "templateOr": "or",
         "chooseFile": "Choose file",
         "mode": "Mode",
         "modeLabel": "Import mode",
