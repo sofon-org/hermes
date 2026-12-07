@@ -15,7 +15,7 @@ import {
     PhoneIncomingIcon,
 } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { type Resolver, useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { FormComboboxField } from "@/components/form/form-combobox-field"
@@ -43,6 +43,7 @@ import {
 import { useSystemSettings } from "@/hooks/use-system-settings"
 import { useRoutePlanOptions, useTenantOptions } from "@/hooks/use-tenants"
 import i18n from "@/lib/i18n"
+import { timeZoneIds, timeZoneLabels } from "@/lib/time-zone"
 import { cn } from "@/lib/utils"
 import { OnboardingSuccess } from "./onboarding-success"
 
@@ -51,6 +52,10 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 export function OnboardingWizard() {
     const { t } = useTranslation("onboarding")
+    const { t: tt } = useTranslation("tenants")
+    // a lista de fusos tem uns 400 itens: monta uma vez
+    const timeZoneOptions = useMemo(() => timeZoneIds(), [])
+    const timeZoneNames = useMemo(() => timeZoneLabels(), [])
     const plans = useRoutePlanOptions()
     const tenants = useTenantOptions()
     const stock = useStockDids()
@@ -256,6 +261,73 @@ export function OnboardingWizard() {
                                                 disabled={plans.loading}
                                                 description={t("wizard.routePlanDescription")}
                                             />
+                                            <p className="text-muted-foreground pt-2 text-xs font-medium">
+                                                {t("wizard.limitsSection")}
+                                            </p>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <FormTextField
+                                                    control={control}
+                                                    name="maxCps"
+                                                    label={tt("form.maxCps")}
+                                                    inputMode="numeric"
+                                                    description={tt("form.maxCpsHint")}
+                                                />
+                                                <FormTextField
+                                                    control={control}
+                                                    name="maxCallsPerMinute"
+                                                    label={tt("form.maxCallsPerMinute")}
+                                                    inputMode="numeric"
+                                                    placeholder={tt("form.serverDefault")}
+                                                    description={tt("form.maxCallsPerMinuteHint")}
+                                                />
+                                            </div>
+                                            <FormTextField
+                                                control={control}
+                                                name="maxDailyMinutes"
+                                                label={tt("form.maxDailyMinutes")}
+                                                inputMode="numeric"
+                                                placeholder={tt("form.noCap")}
+                                                description={tt("form.maxDailyMinutesHint")}
+                                            />
+                                            <FormSwitchField
+                                                control={control}
+                                                name="allowInternational"
+                                                label={tt("form.allowInternational")}
+                                                description={tt("form.allowInternationalHint")}
+                                            />
+                                            <FormTextareaField
+                                                control={control}
+                                                name="blockedPrefixes"
+                                                label={tt("form.blockedPrefixes")}
+                                                description={tt("form.blockedPrefixesHint")}
+                                                placeholder={tt("form.blockedPrefixesPlaceholder")}
+                                            />
+                                            <p className="text-muted-foreground pt-2 text-xs font-medium">
+                                                {t("wizard.otherSection")}
+                                            </p>
+                                            <FormComboboxField
+                                                control={control}
+                                                name="timezone"
+                                                label={tt("form.timezone")}
+                                                options={timeZoneOptions}
+                                                labels={timeZoneNames}
+                                                searchPlaceholder={tt("form.timezoneSearch")}
+                                                description={tt("form.timezoneDescription")}
+                                            />
+                                            <FormTextField
+                                                control={control}
+                                                name="ixcContractId"
+                                                label={tt("form.ixcContract")}
+                                                inputMode="numeric"
+                                                description={tt("form.ixcContractDescription")}
+                                            />
+                                            <FormTextareaField
+                                                control={control}
+                                                name="internalNote"
+                                                label={tt("form.internalNote")}
+                                                description={tt("form.internalNoteDescription")}
+                                                placeholder={tt("form.internalNotePlaceholder")}
+                                            />
                                         </>
                                     ) : null}
 
@@ -352,6 +424,19 @@ export function OnboardingWizard() {
                                                     t("review.chipPlan", {
                                                         plan: plans.labels[values.routePlanId] ?? "-",
                                                     }),
+                                                    t("review.chipCps", { value: values.maxCps }),
+                                                    ...(values.maxDailyMinutes
+                                                        ? [
+                                                              t("review.chipDailyMinutes", {
+                                                                  value: values.maxDailyMinutes,
+                                                              }),
+                                                          ]
+                                                        : []),
+                                                    t(
+                                                        values.allowInternational
+                                                            ? "review.chipIntlOn"
+                                                            : "review.chipIntlOff",
+                                                    ),
                                                 ]}
                                                 onEdit={() => go(0)}
                                             />

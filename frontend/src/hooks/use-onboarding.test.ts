@@ -1,6 +1,7 @@
 // Testes do cadastro guiado: sugestão de domínio e validação do fluxo por passo.
 import { describe, expect, it } from "vitest"
 import { onboardingDefaults, onboardingSchema, suggestDomain } from "./use-onboarding"
+import { toTenantPayload } from "./use-tenants"
 
 const valid = {
     ...onboardingDefaults,
@@ -25,6 +26,24 @@ describe("suggestDomain", () => {
 })
 
 describe("onboardingSchema", () => {
+    it("leva limites, fuso e restrições da empresa para o payload de criação", () => {
+        const form = onboardingSchema.parse({
+            ...valid,
+            maxCps: "20",
+            maxDailyMinutes: "300",
+            allowInternational: true,
+            blockedPrefixes: "55900",
+        })
+        expect(toTenantPayload(form)).toMatchObject({
+            maxCps: 20,
+            maxCallsPerMinute: null,
+            maxDailyMinutes: 300,
+            allowInternational: true,
+            blockedPrefixes: ["55900"],
+            timezone: "America/Sao_Paulo",
+        })
+    })
+
     it("aceita o fluxo com o número para depois", () => {
         expect(onboardingSchema.safeParse(valid).success).toBe(true)
     })

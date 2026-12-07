@@ -5,7 +5,7 @@ import { useRef, useState } from "react"
 import { z } from "zod"
 import { didNumberSchema } from "@/hooks/use-dids"
 import { sipAreaCodeSchema, sipUsernameSchema } from "@/hooks/use-sip-accounts"
-import { tenantFormSchema } from "@/hooks/use-tenants"
+import { tenantFormSchema, tenantToForm, toTenantPayload } from "@/hooks/use-tenants"
 import { api } from "@/lib/api"
 import { apiError } from "@/lib/api-error"
 import type { ApiBody, ApiRes } from "@/lib/api-schema"
@@ -27,6 +27,14 @@ export const onboardingSchema = z
         maxInbound: tenantFormSchema.shape.maxInbound,
         maxOutbound: tenantFormSchema.shape.maxOutbound,
         routePlanId: tenantFormSchema.shape.routePlanId,
+        maxCps: tenantFormSchema.shape.maxCps,
+        maxCallsPerMinute: tenantFormSchema.shape.maxCallsPerMinute,
+        maxDailyMinutes: tenantFormSchema.shape.maxDailyMinutes,
+        timezone: tenantFormSchema.shape.timezone,
+        allowInternational: tenantFormSchema.shape.allowInternational,
+        blockedPrefixes: tenantFormSchema.shape.blockedPrefixes,
+        ixcContractId: tenantFormSchema.shape.ixcContractId,
+        internalNote: tenantFormSchema.shape.internalNote,
         username: sipUsernameSchema,
         areaCode: sipAreaCodeSchema,
         allowExternalCallerId: z.boolean(),
@@ -44,12 +52,23 @@ export const onboardingSchema = z
     })
 export type OnboardingForm = z.infer<typeof onboardingSchema>
 
+const tenantDefaults = tenantToForm(null, true)
+
 export const onboardingDefaults: OnboardingForm = {
     name: "",
     sipDomain: "",
     maxInbound: "10",
     maxOutbound: "10",
     routePlanId: "",
+    // limites, fuso e restrições começam nos mesmos padrões do formulário de edição
+    maxCps: tenantDefaults.maxCps,
+    maxCallsPerMinute: tenantDefaults.maxCallsPerMinute,
+    maxDailyMinutes: tenantDefaults.maxDailyMinutes,
+    timezone: tenantDefaults.timezone,
+    allowInternational: tenantDefaults.allowInternational,
+    blockedPrefixes: tenantDefaults.blockedPrefixes,
+    ixcContractId: tenantDefaults.ixcContractId,
+    internalNote: tenantDefaults.internalNote,
     username: "1000",
     areaCode: "",
     allowExternalCallerId: false,
@@ -62,7 +81,21 @@ export const onboardingDefaults: OnboardingForm = {
 
 // Campos validados em cada passo antes de avançar.
 export const stepFields: Record<number, (keyof OnboardingForm)[]> = {
-    0: ["name", "sipDomain", "maxInbound", "maxOutbound", "routePlanId"],
+    0: [
+        "name",
+        "sipDomain",
+        "maxInbound",
+        "maxOutbound",
+        "routePlanId",
+        "maxCps",
+        "maxCallsPerMinute",
+        "maxDailyMinutes",
+        "timezone",
+        "allowInternational",
+        "blockedPrefixes",
+        "ixcContractId",
+        "internalNote",
+    ],
     1: ["username", "areaCode"],
     2: ["didMode", "stockDidId", "newNumber", "didNote"],
 }
@@ -117,14 +150,10 @@ export function useOnboarding() {
         let current: OnboardingStep = "tenant"
         try {
             if (!p.tenantId) {
-                const { data } = await api.post<ApiRes<"/api/v1/tenants/", "post", 201>>("/tenants", {
-                    name: form.name,
-                    sipDomain: form.sipDomain,
-                    maxInbound: Number(form.maxInbound),
-                    maxOutbound: Number(form.maxOutbound),
-                    routePlanId: form.routePlanId,
-                    ixcContractId: null,
-                } satisfies ApiBody<"/api/v1/tenants/", "post">)
+                const { data } = await api.post<ApiRes<"/api/v1/tenants/", "post", 201>>(
+                    "/tenants",
+                    toTenantPayload(form) satisfies ApiBody<"/api/v1/tenants/", "post">,
+                )
                 p.tenantId = data.tenant.id
             }
             finishStep("tenant")
