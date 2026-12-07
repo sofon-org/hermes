@@ -89,7 +89,7 @@
     },
     "sidebar": {
         "logout": "Sair",
-        "tagline": "SIP trunking",
+        "tagline": "Softswitch SIP",
         "version": "Versão {{version}}",
         "update": "Nova versão {{version}} disponível",
         "updateHint": "O servidor atualiza sozinho."

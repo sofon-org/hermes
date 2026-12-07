@@ -6,7 +6,8 @@
         "includes": [
             "src/**",
             "!src/components/ui",
-            "!src/index.css"
+            "!src/index.css",
+            "!src/docs/**/*.md"
         ]
     },
     "formatter": {

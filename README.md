@@ -14,7 +14,7 @@
 ![Kamailio](https://img.shields.io/badge/Kamailio_6-SIP-orange)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-Softswitch SIP para provedores que atendem empresas clientes (SIP trunking), sem Asterisk: Kamailio roteia a sinalização, RTPengine repassa a mídia e uma API com painel web cuida de cadastro, rotas, tarifas, CDR e monitoramento.
+Softswitch SIP para provedores que atendem empresas clientes (SIP trunking), feito com Kamailio, RTPengine, Docker e TypeScript: Kamailio roteia a sinalização, RTPengine repassa a mídia e uma API com painel web cuida de cadastro, rotas, tarifas, CDR e monitoramento.
 
 <p align="center">
   <img alt="Tela de login do Hermes" src="docs/screens/login.jpg">

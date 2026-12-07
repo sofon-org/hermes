@@ -2,6 +2,7 @@ import { ArrowUpIcon } from "lucide-react"
 import { useReducedMotion } from "motion/react"
 import { buttonVariants } from "@/components/ui/button"
 import { Dither } from "@/components/ui/dither"
+import { DITHER_ORANGE } from "@/lib/dither-colors"
 import { useLang } from "@/lib/i18n"
 
 const anchors = [
@@ -9,6 +10,7 @@ const anchors = [
     { href: "#arquitetura", key: "architecture" },
     { href: "#desempenho", key: "performance" },
     { href: "#painel", key: "panel" },
+    { href: "#/docs", key: "docs" },
 ] as const
 
 const stack = ["Kamailio", "RTPengine", "PostgreSQL", "Redis", "RabbitMQ"]
@@ -32,7 +34,7 @@ export function SiteFooter() {
         <footer className="border-border relative isolate overflow-hidden border-t">
             <Dither
                 pattern="dunes"
-                colors={["transparent", "var(--chart-3)", "var(--chart-1)"]}
+                colors={DITHER_ORANGE}
                 dotSize={2}
                 intensity={0.7}
                 speed={reduce ? 0 : 0.5}

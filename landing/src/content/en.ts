@@ -10,7 +10,13 @@ export const en: Content = {
     nav: {
         aria: "Main",
         home: "Hermes, back to top",
-        links: { features: "Features", architecture: "Architecture", performance: "Performance", panel: "Panel" },
+        links: {
+            features: "Features",
+            architecture: "Architecture",
+            performance: "Performance",
+            panel: "Panel",
+            docs: "Docs",
+        },
         cta: "See the panel",
         switchTo: "Switch the language to Portuguese",
         switchLabel: "EN",
@@ -162,6 +168,11 @@ export const en: Content = {
         ],
         environment:
             "All of this came from a Mac with an Apple M4, Docker limited to 2 vCPUs and 2 GB, an emulated Kamailio and the load generator on the same machine.",
+    },
+    docs: {
+        menu: "Documentation",
+        copy: "Copy code",
+        copied: "Copied",
     },
     footer: {
         tagline: "SIP softswitch for providers: routes, rates and records the calls of customer companies.",

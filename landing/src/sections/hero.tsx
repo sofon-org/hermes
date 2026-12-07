@@ -5,6 +5,7 @@ import { ScreenFrame } from "@/components/screen-frame"
 import { ThemedScreen } from "@/components/themed-screen"
 import { buttonVariants } from "@/components/ui/button"
 import { Dither } from "@/components/ui/dither"
+import { DITHER_ORANGE } from "@/lib/dither-colors"
 import { useLang } from "@/lib/i18n"
 
 export function Hero() {
@@ -17,7 +18,7 @@ export function Hero() {
         >
             <Dither
                 pattern="aurora"
-                colors={["transparent", "var(--chart-3)", "var(--chart-1)"]}
+                colors={DITHER_ORANGE}
                 dotSize={2}
                 intensity={0.6}
                 speed={reduce ? 0 : 0.6}
