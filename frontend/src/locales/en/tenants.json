@@ -10,7 +10,7 @@
     },
     "validation": {
         "channelsNumber": "Enter a number",
-        "cpsRange": "Between 1 and 10000",
+        "cpsRange": "Between 0 and 10000",
         "dailyMinutesRange": "Between 1 and 1000000",
         "callsPerMinuteRange": "Between 1 and 100000",
         "channelsMax": "Maximum of 10000",
@@ -82,7 +82,7 @@
         "sipDomainPlaceholderExample": "companyx.sip.example.com",
         "maxInbound": "Inbound channels",
         "maxCps": "CPS",
-        "maxCpsHint": "New calls per second, summed across the accounts.",
+        "maxCpsHint": "New calls per second, summed across the accounts. 0 = unlimited.",
         "maxDailyMinutes": "Minutes per day",
         "maxDailyMinutesHint": "Outbound minutes per local day. Empty: no cap. At the cap, new calls are refused until the day turns or a super admin releases it.",
         "noCap": "No cap",

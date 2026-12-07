@@ -10,7 +10,7 @@
     },
     "validation": {
         "channelsNumber": "Informe um número",
-        "cpsRange": "Entre 1 e 10000",
+        "cpsRange": "Entre 0 e 10000",
         "dailyMinutesRange": "Entre 1 e 1000000",
         "callsPerMinuteRange": "Entre 1 e 100000",
         "channelsMax": "Máximo de 10000",
@@ -82,7 +82,7 @@
         "sipDomainPlaceholderExample": "empresax.sip.exemplo.com.br",
         "maxInbound": "Canais de entrada",
         "maxCps": "CPS",
-        "maxCpsHint": "Chamadas novas por segundo, somadas entre as contas.",
+        "maxCpsHint": "Chamadas novas por segundo, somadas entre as contas. 0 = sem limite.",
         "maxDailyMinutes": "Minutos por dia",
         "maxDailyMinutesHint": "Minutos de saída por dia local. Vazio: sem teto. No teto, chamadas novas são recusadas até o dia virar ou um super admin liberar.",
         "noCap": "Sem teto",

@@ -34,12 +34,12 @@ const channels = z
     .regex(/^\d+$/, "tenants:validation.channelsNumber")
     .refine((value) => Number(value) <= 10000, "tenants:validation.channelsMax")
 
-// CPS (1 a 10000) e limite de chamadas por minuto (vazio = só alerta de fraude, senão 1 a 100000): ADR-0026
+// CPS (0 = sem teto, ou 1 a 10000) e limite de chamadas por minuto (vazio = só alerta de fraude, senão 1 a 100000): ADR-0026
 const cpsField = z
     .string()
     .trim()
     .regex(/^\d+$/, "tenants:validation.channelsNumber")
-    .refine((value) => Number(value) >= 1 && Number(value) <= 10000, "tenants:validation.cpsRange")
+    .refine((value) => Number(value) <= 10000, "tenants:validation.cpsRange")
 const callsPerMinuteField = z
     .string()
     .trim()

@@ -56,7 +56,7 @@ export const tenants = pgTable(
     (table) => [
         index('tenants_route_plan_id_idx').on(table.routePlanId),
         check('tenants_daily_minutes_positive', sql`${table.maxDailyMinutes} is null or ${table.maxDailyMinutes} > 0`),
-        check('tenants_cps_positive', sql`${table.maxCps} > 0`),
+        check('tenants_cps_positive', sql`${table.maxCps} >= 0`),
         check(
             'tenants_calls_per_minute_positive',
             sql`${table.maxCallsPerMinute} is null or ${table.maxCallsPerMinute} > 0`,

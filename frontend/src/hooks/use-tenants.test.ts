@@ -48,13 +48,9 @@ describe("toTenantPayload", () => {
 })
 
 describe("limites de uso do tenant", () => {
-    it("recusa CPS zero e acima de 10000, e limite por minuto fora de 1 a 100000", () => {
-        for (const patch of [
-            { maxCps: "0" },
-            { maxCps: "10001" },
-            { maxCallsPerMinute: "0" },
-            { maxCallsPerMinute: "100001" },
-        ]) {
+    it("aceita CPS 0 (sem teto), recusa acima de 10000 e limite por minuto fora de 1 a 100000", () => {
+        expect(tenantFormSchema.safeParse({ ...base, maxCps: "0" }).success).toBe(true)
+        for (const patch of [{ maxCps: "10001" }, { maxCallsPerMinute: "0" }, { maxCallsPerMinute: "100001" }]) {
             expect(tenantFormSchema.safeParse({ ...base, ...patch }).success).toBe(false)
         }
         expect(tenantFormSchema.safeParse({ ...base, maxCallsPerMinute: "" }).success).toBe(true)

@@ -183,6 +183,13 @@
       "when": 1797457685770,
       "tag": "0025_minutes_cap",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797457785770,
+      "tag": "0026_cps_unlimited",
+      "breakpoints": true
     }
   ]
 }

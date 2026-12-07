@@ -12,8 +12,8 @@ import { idSchema, paginationQuery } from '../../../schemas/responses'
 export const DEFAULT_MAX_CPS = 10
 
 const channels = z.number().int().min(0).max(10000)
-// ADR-0026: CPS do tenant e limite de chamadas por minuto (nulo = só alerta de fraude)
-const cps = z.number().int().min(1).max(10000)
+// ADR-0026: CPS do tenant (0 = sem teto) e limite de chamadas por minuto (nulo = só alerta de fraude)
+const cps = z.number().int().min(0).max(10000)
 const callsPerMinute = z.number().int().min(1).max(100000).nullable()
 // teto de minutos de saída por dia (nulo = sem teto)
 const dailyMinutes = z.number().int().min(1).max(1000000).nullable()

@@ -106,6 +106,7 @@
         "chipInbound": "{{value}} canais de entrada",
         "chipOutbound": "{{value}} de saída",
         "chipCps": "{{value}} chamadas por segundo",
+        "chipCpsUnlimited": "CPS sem limite",
         "chipDailyMinutes": "Teto de {{value}} min/dia",
         "chipIntlOn": "Internacional liberado",
         "chipIntlOff": "Internacional bloqueado",

@@ -113,7 +113,7 @@ const assertReferences = async (tenant: TenantRow, input: Refs) => {
         throw new AppError('sip_account.channels_over_tenant', 400)
     }
     // sublimite nunca passa do teto do tenant (ADR-0026); sem limite por minuto no tenant, a conta pode ter o próprio
-    if ((input.maxCps ?? 0) > tenant.maxCps) throw new AppError('sip_account.cps_over_tenant', 400)
+    if (tenant.maxCps > 0 && (input.maxCps ?? 0) > tenant.maxCps) throw new AppError('sip_account.cps_over_tenant', 400)
     if (tenant.maxCallsPerMinute !== null && (input.maxCallsPerMinute ?? 0) > tenant.maxCallsPerMinute)
         throw new AppError('sip_account.calls_per_minute_over_tenant', 400)
     if (tenant.maxDailyMinutes !== null && (input.maxDailyMinutes ?? 0) > tenant.maxDailyMinutes)
