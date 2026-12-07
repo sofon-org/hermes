@@ -7,8 +7,18 @@
         },
         "limits": {
             "label": "Limites",
-            "title": "Limites e restrições",
-            "hint": "Limites de chamadas, internacional, prefixos bloqueados, fuso e observações."
+            "title": "Limites de chamadas",
+            "hint": "Quantas chamadas a empresa pode fazer."
+        },
+        "restrictions": {
+            "label": "Restrições",
+            "title": "Internacional e prefixos bloqueados",
+            "hint": "Para onde esta empresa pode ligar."
+        },
+        "other": {
+            "label": "Outros",
+            "title": "Fuso e observações",
+            "hint": "Fuso dos relatórios, ID do contrato no sistema de gestão e observação interna."
         },
         "account": {
             "label": "Ramal",
@@ -73,8 +83,6 @@
         "routePlan": "Plano de rotas",
         "loading": "Carregando...",
         "routePlanPlaceholder": "Escolha o plano",
-        "limitsSection": "Limites e restrições",
-        "otherSection": "Outras configurações",
         "routePlanDescription": "Define por onde as chamadas de saída da empresa saem.",
         "username": "Usuário do ramal",
         "usernameDescription": "O que o telefone usa para registrar.",

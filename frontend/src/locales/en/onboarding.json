@@ -7,8 +7,18 @@
         },
         "limits": {
             "label": "Limits",
-            "title": "Limits and restrictions",
-            "hint": "Call limits, international dialing, blocked prefixes, time zone and notes."
+            "title": "Call limits",
+            "hint": "How many calls the company can make."
+        },
+        "restrictions": {
+            "label": "Restrictions",
+            "title": "International and blocked prefixes",
+            "hint": "Which destinations this company can dial."
+        },
+        "other": {
+            "label": "Other",
+            "title": "Time zone and notes",
+            "hint": "Time zone for reports, contract ID in the management system and an internal note."
         },
         "account": {
             "label": "Extension",
@@ -73,8 +83,6 @@
         "routePlan": "Route plan",
         "loading": "Loading...",
         "routePlanPlaceholder": "Choose the plan",
-        "limitsSection": "Limits and restrictions",
-        "otherSection": "Other settings",
         "routePlanDescription": "Defines which way the company's outbound calls leave.",
         "username": "Extension username",
         "usernameDescription": "What the phone uses to register.",

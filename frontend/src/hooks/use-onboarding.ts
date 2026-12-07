@@ -82,18 +82,11 @@ export const onboardingDefaults: OnboardingForm = {
 // Campos validados em cada passo antes de avançar.
 export const stepFields: Record<number, (keyof OnboardingForm)[]> = {
     0: ["name", "sipDomain", "maxInbound", "maxOutbound", "routePlanId"],
-    1: [
-        "maxCps",
-        "maxCallsPerMinute",
-        "maxDailyMinutes",
-        "timezone",
-        "allowInternational",
-        "blockedPrefixes",
-        "ixcContractId",
-        "internalNote",
-    ],
-    2: ["username", "areaCode"],
-    3: ["didMode", "stockDidId", "newNumber", "didNote"],
+    1: ["maxCps", "maxCallsPerMinute", "maxDailyMinutes"],
+    2: ["allowInternational", "blockedPrefixes"],
+    3: ["timezone", "ixcContractId", "internalNote"],
+    4: ["username", "areaCode"],
+    5: ["didMode", "stockDidId", "newNumber", "didNote"],
 }
 
 const slugify = (text: string) =>

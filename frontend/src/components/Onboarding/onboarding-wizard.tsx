@@ -47,7 +47,7 @@ import { timeZoneIds, timeZoneLabels } from "@/lib/time-zone"
 import { cn } from "@/lib/utils"
 import { OnboardingSuccess } from "./onboarding-success"
 
-const steps = ["company", "limits", "account", "number", "review"] as const
+const steps = ["company", "limits", "restrictions", "other", "account", "number", "review"] as const
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function OnboardingWizard() {
@@ -129,7 +129,7 @@ export function OnboardingWizard() {
     const [checking, setChecking] = useState(false)
     // número novo: confere antes de avançar se ele já existe (no estoque ou em outra empresa)
     const numberTaken = async () => {
-        if (step !== 3 || getValues("didMode") !== "new") return false
+        if (step !== 5 || getValues("didMode") !== "new") return false
         const number = didNumberSchema.parse(getValues("newNumber"))
         const existing = await findDidByNumber(number).catch(() => null)
         if (!existing) return false
@@ -174,7 +174,7 @@ export function OnboardingWizard() {
                         .find((index) => stepFields[index]?.some((field) => field in errors))
                     if (target !== undefined) go(target)
                 })}
-                // Sem botão de envio nos passos 1 a 4 o navegador ignora o Enter: avançamos o passo aqui, só em campo de texto
+                // Sem botão de envio nos passos 1 a 6 o navegador ignora o Enter: avançamos o passo aqui, só em campo de texto
                 onKeyDown={(event) => {
                     if (event.key !== "Enter" || reviewing || !(event.target instanceof HTMLInputElement)) return
                     event.preventDefault()
@@ -266,9 +266,6 @@ export function OnboardingWizard() {
 
                                     {step === 1 ? (
                                         <>
-                                            <p className="text-muted-foreground pt-2 text-xs font-medium">
-                                                {t("wizard.limitsSection")}
-                                            </p>
                                             <div className="grid grid-cols-2 gap-3">
                                                 <FormTextField
                                                     control={control}
@@ -294,6 +291,11 @@ export function OnboardingWizard() {
                                                 placeholder={tt("form.noCap")}
                                                 description={tt("form.maxDailyMinutesHint")}
                                             />
+                                        </>
+                                    ) : null}
+
+                                    {step === 2 ? (
+                                        <>
                                             <FormSwitchField
                                                 control={control}
                                                 name="allowInternational"
@@ -307,9 +309,11 @@ export function OnboardingWizard() {
                                                 description={tt("form.blockedPrefixesHint")}
                                                 placeholder={tt("form.blockedPrefixesPlaceholder")}
                                             />
-                                            <p className="text-muted-foreground pt-2 text-xs font-medium">
-                                                {t("wizard.otherSection")}
-                                            </p>
+                                        </>
+                                    ) : null}
+
+                                    {step === 3 ? (
+                                        <>
                                             <FormComboboxField
                                                 control={control}
                                                 name="timezone"
@@ -336,7 +340,7 @@ export function OnboardingWizard() {
                                         </>
                                     ) : null}
 
-                                    {step === 2 ? (
+                                    {step === 4 ? (
                                         <>
                                             <div className="grid grid-cols-[1fr_7rem] gap-3">
                                                 <FormTextField
@@ -362,7 +366,7 @@ export function OnboardingWizard() {
                                         </>
                                     ) : null}
 
-                                    {step === 3 ? (
+                                    {step === 5 ? (
                                         <>
                                             <FormSelectField
                                                 control={control}
@@ -459,7 +463,7 @@ export function OnboardingWizard() {
                                                             : "review.externalDenied",
                                                     ),
                                                 })}
-                                                onEdit={() => go(2)}
+                                                onEdit={() => go(4)}
                                             />
                                             <ReviewCard
                                                 index={2}
@@ -484,7 +488,7 @@ export function OnboardingWizard() {
                                                               { username: values.username },
                                                           )
                                                 }
-                                                onEdit={() => go(3)}
+                                                onEdit={() => go(5)}
                                             />
                                             {onboarding.running || onboarding.done.length > 0 ? (
                                                 <div className="md:col-span-2">

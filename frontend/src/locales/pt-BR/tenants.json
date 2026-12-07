@@ -96,8 +96,8 @@
         "timezone": "Fuso horário",
         "timezoneSearch": "Buscar fuso...",
         "timezoneDescription": "Define o horário das chamadas no portal e nos relatórios da empresa.",
-        "ixcContract": "Contrato IXC",
-        "ixcContractDescription": "Número do contrato no IXC. Opcional.",
+        "ixcContract": "ID do contrato (sistema de gestão)",
+        "ixcContractDescription": "Número do contrato da empresa no seu sistema de gestão (hoje, o IXC). Opcional. Usado para bloquear e liberar a empresa automaticamente.",
         "allowInternational": "Liberar chamadas internacionais",
         "allowInternationalHint": "Desligado por padrão: discar para o exterior é bloqueado. Ligar libera todos os países (os prefixos bloqueados globais continuam valendo).",
         "blockedPrefixes": "Prefixos bloqueados",
@@ -125,7 +125,7 @@
         "notFoundDescription": "Ele pode ter sido apagado.",
         "channels": "Canais: {{inbound}} entrada / {{outbound}} saída",
         "plan": "Plano: {{plan}}",
-        "ixcContract": "Contrato IXC {{id}}",
+        "ixcContract": "Contrato {{id}} no sistema de gestão",
         "edit": "Editar tenant"
     }
 }

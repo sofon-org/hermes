@@ -21,7 +21,7 @@ export const ERROR_MESSAGES = {
     'bootstrap.conflict': 'A user with this email or a plan with this name already exists',
     // tenants
     'tenant.not_found': 'Tenant not found',
-    'tenant.conflict': 'A tenant with this SIP domain or IXC contract already exists',
+    'tenant.conflict': 'A tenant with this SIP domain or contract ID already exists',
     'tenant.sip_domain_locked': 'The SIP domain cannot change once accounts exist (their passwords depend on it)',
     'tenant.has_dids': 'Tenant still has DIDs: return the numbers before deleting',
     // users

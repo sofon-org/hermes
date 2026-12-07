@@ -57,7 +57,7 @@
     },
     "tenant": {
         "not_found": "Tenant não encontrado",
-        "conflict": "Já existe um tenant com esse domínio SIP ou contrato IXC",
+        "conflict": "Já existe um tenant com esse domínio SIP ou ID de contrato",
         "sip_domain_locked": "Domínio SIP não muda com contas criadas (as senhas dependem dele)",
         "has_dids": "Tenant ainda tem DIDs: devolva os números antes de apagar"
     },
