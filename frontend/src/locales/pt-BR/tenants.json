@@ -6,7 +6,7 @@
     },
     "blockSource": {
         "manual": "pelo painel",
-        "ixc": "pelo IXC"
+        "ixc": "pelo sistema de gestão"
     },
     "validation": {
         "channelsNumber": "Informe um número",
@@ -97,7 +97,7 @@
         "timezoneSearch": "Buscar fuso...",
         "timezoneDescription": "Define o horário das chamadas no portal e nos relatórios da empresa.",
         "ixcContract": "ID do contrato (sistema de gestão)",
-        "ixcContractDescription": "Número do contrato da empresa no seu sistema de gestão (hoje, o IXC). Opcional. Usado para bloquear e liberar a empresa automaticamente.",
+        "ixcContractDescription": "Número do contrato da empresa no seu sistema de gestão.\nOpcional.\nUsado para bloquear e liberar a empresa automaticamente.",
         "allowInternational": "Liberar chamadas internacionais",
         "allowInternationalHint": "Desligado por padrão: discar para o exterior é bloqueado.\nLigar libera todos os países (os prefixos bloqueados globais continuam valendo).",
         "blockedPrefixes": "Prefixos bloqueados",

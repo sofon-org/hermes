@@ -6,7 +6,7 @@
     },
     "blockSource": {
         "manual": "from the panel",
-        "ixc": "by IXC"
+        "ixc": "by the management system"
     },
     "validation": {
         "channelsNumber": "Enter a number",
@@ -97,7 +97,7 @@
         "timezoneSearch": "Search time zone...",
         "timezoneDescription": "Sets the call times in the portal and in the company's reports.",
         "ixcContract": "Contract ID (management system)",
-        "ixcContractDescription": "The company's contract number in your management system (currently IXC). Optional. Used to block and unblock the company automatically.",
+        "ixcContractDescription": "The company's contract number in your management system.\nOptional.\nUsed to block and unblock the company automatically.",
         "allowInternational": "Allow international calls",
         "allowInternationalHint": "Off by default: dialing abroad is blocked.\nTurning it on frees every country (the global blocked prefixes still apply).",
         "blockedPrefixes": "Blocked prefixes",
