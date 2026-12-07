@@ -9,7 +9,6 @@ import {
     ArrowRightIcon,
     BuildingIcon,
     CheckIcon,
-    ChevronDownIcon,
     Loader2Icon,
     PencilIcon,
     PhoneCallIcon,
@@ -30,7 +29,6 @@ import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { didNumberSchema, findDidByNumber, useStockDids } from "@/hooks/use-dids"
 import {
-    advancedFields,
     didModeLabels,
     didModes,
     type OnboardingForm,
@@ -49,7 +47,7 @@ import { timeZoneIds, timeZoneLabels } from "@/lib/time-zone"
 import { cn } from "@/lib/utils"
 import { OnboardingSuccess } from "./onboarding-success"
 
-const steps = ["company", "account", "number", "review"] as const
+const steps = ["company", "limits", "account", "number", "review"] as const
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function OnboardingWizard() {
@@ -64,7 +62,6 @@ export function OnboardingWizard() {
     const onboarding = useOnboarding()
     const reduce = useReducedMotion()
     const [step, setStep] = useState(0)
-    const [advanced, setAdvanced] = useState(false)
     const direction = useRef(1)
     // domínio (minúsculo) -> nome da empresa que já o usa; o ref deixa o resolver sempre ler a lista atual
     const takenDomains = useRef(new Map<string, string>())
@@ -85,9 +82,6 @@ export function OnboardingWizard() {
         mode: "onChange",
     })
     const { control, handleSubmit, trigger, watch, setValue, getValues } = form
-    // as opções avançadas abrem sozinhas quando um campo delas tem erro (senão o "Continuar" falharia sem explicação)
-    const errors = form.formState.errors
-    const advancedOpen = advanced || advancedFields.some((field) => field in errors)
     const name = watch("name")
     const didMode = watch("didMode")
     const values = watch()
@@ -135,7 +129,7 @@ export function OnboardingWizard() {
     const [checking, setChecking] = useState(false)
     // número novo: confere antes de avançar se ele já existe (no estoque ou em outra empresa)
     const numberTaken = async () => {
-        if (step !== 2 || getValues("didMode") !== "new") return false
+        if (step !== 3 || getValues("didMode") !== "new") return false
         const number = didNumberSchema.parse(getValues("newNumber"))
         const existing = await findDidByNumber(number).catch(() => null)
         if (!existing) return false
@@ -180,7 +174,7 @@ export function OnboardingWizard() {
                         .find((index) => stepFields[index]?.some((field) => field in errors))
                     if (target !== undefined) go(target)
                 })}
-                // Sem botão de envio nos passos 1 a 3 o navegador ignora o Enter: avançamos o passo aqui, só em campo de texto
+                // Sem botão de envio nos passos 1 a 4 o navegador ignora o Enter: avançamos o passo aqui, só em campo de texto
                 onKeyDown={(event) => {
                     if (event.key !== "Enter" || reviewing || !(event.target instanceof HTMLInputElement)) return
                     event.preventDefault()
@@ -267,95 +261,82 @@ export function OnboardingWizard() {
                                                 disabled={plans.loading}
                                                 description={t("wizard.routePlanDescription")}
                                             />
-                                            <button
-                                                type="button"
-                                                className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 pt-1 text-xs font-medium"
-                                                aria-expanded={advancedOpen}
-                                                onClick={() => setAdvanced((open) => !open)}
-                                            >
-                                                <ChevronDownIcon
-                                                    className={cn(
-                                                        "size-4 transition-transform",
-                                                        advancedOpen && "rotate-180",
-                                                    )}
-                                                />
-                                                {t("wizard.advanced")}
-                                            </button>
-                                            {advancedOpen ? (
-                                                <>
-                                                    <p className="text-muted-foreground pt-2 text-xs font-medium">
-                                                        {t("wizard.limitsSection")}
-                                                    </p>
-                                                    <div className="grid grid-cols-2 gap-3">
-                                                        <FormTextField
-                                                            control={control}
-                                                            name="maxCps"
-                                                            label={tt("form.maxCps")}
-                                                            inputMode="numeric"
-                                                            description={tt("form.maxCpsHint")}
-                                                        />
-                                                        <FormTextField
-                                                            control={control}
-                                                            name="maxCallsPerMinute"
-                                                            label={tt("form.maxCallsPerMinute")}
-                                                            inputMode="numeric"
-                                                            placeholder={tt("form.serverDefault")}
-                                                            description={tt("form.maxCallsPerMinuteHint")}
-                                                        />
-                                                    </div>
-                                                    <FormTextField
-                                                        control={control}
-                                                        name="maxDailyMinutes"
-                                                        label={tt("form.maxDailyMinutes")}
-                                                        inputMode="numeric"
-                                                        placeholder={tt("form.noCap")}
-                                                        description={tt("form.maxDailyMinutesHint")}
-                                                    />
-                                                    <FormSwitchField
-                                                        control={control}
-                                                        name="allowInternational"
-                                                        label={tt("form.allowInternational")}
-                                                        description={tt("form.allowInternationalHint")}
-                                                    />
-                                                    <FormTextareaField
-                                                        control={control}
-                                                        name="blockedPrefixes"
-                                                        label={tt("form.blockedPrefixes")}
-                                                        description={tt("form.blockedPrefixesHint")}
-                                                        placeholder={tt("form.blockedPrefixesPlaceholder")}
-                                                    />
-                                                    <p className="text-muted-foreground pt-2 text-xs font-medium">
-                                                        {t("wizard.otherSection")}
-                                                    </p>
-                                                    <FormComboboxField
-                                                        control={control}
-                                                        name="timezone"
-                                                        label={tt("form.timezone")}
-                                                        options={timeZoneOptions}
-                                                        labels={timeZoneNames}
-                                                        searchPlaceholder={tt("form.timezoneSearch")}
-                                                        description={tt("form.timezoneDescription")}
-                                                    />
-                                                    <FormTextField
-                                                        control={control}
-                                                        name="ixcContractId"
-                                                        label={tt("form.ixcContract")}
-                                                        inputMode="numeric"
-                                                        description={tt("form.ixcContractDescription")}
-                                                    />
-                                                    <FormTextareaField
-                                                        control={control}
-                                                        name="internalNote"
-                                                        label={tt("form.internalNote")}
-                                                        description={tt("form.internalNoteDescription")}
-                                                        placeholder={tt("form.internalNotePlaceholder")}
-                                                    />
-                                                </>
-                                            ) : null}
                                         </>
                                     ) : null}
 
                                     {step === 1 ? (
+                                        <>
+                                            <p className="text-muted-foreground pt-2 text-xs font-medium">
+                                                {t("wizard.limitsSection")}
+                                            </p>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <FormTextField
+                                                    control={control}
+                                                    name="maxCps"
+                                                    label={tt("form.maxCps")}
+                                                    inputMode="numeric"
+                                                    description={tt("form.maxCpsHint")}
+                                                />
+                                                <FormTextField
+                                                    control={control}
+                                                    name="maxCallsPerMinute"
+                                                    label={tt("form.maxCallsPerMinute")}
+                                                    inputMode="numeric"
+                                                    placeholder={tt("form.serverDefault")}
+                                                    description={tt("form.maxCallsPerMinuteHint")}
+                                                />
+                                            </div>
+                                            <FormTextField
+                                                control={control}
+                                                name="maxDailyMinutes"
+                                                label={tt("form.maxDailyMinutes")}
+                                                inputMode="numeric"
+                                                placeholder={tt("form.noCap")}
+                                                description={tt("form.maxDailyMinutesHint")}
+                                            />
+                                            <FormSwitchField
+                                                control={control}
+                                                name="allowInternational"
+                                                label={tt("form.allowInternational")}
+                                                description={tt("form.allowInternationalHint")}
+                                            />
+                                            <FormTextareaField
+                                                control={control}
+                                                name="blockedPrefixes"
+                                                label={tt("form.blockedPrefixes")}
+                                                description={tt("form.blockedPrefixesHint")}
+                                                placeholder={tt("form.blockedPrefixesPlaceholder")}
+                                            />
+                                            <p className="text-muted-foreground pt-2 text-xs font-medium">
+                                                {t("wizard.otherSection")}
+                                            </p>
+                                            <FormComboboxField
+                                                control={control}
+                                                name="timezone"
+                                                label={tt("form.timezone")}
+                                                options={timeZoneOptions}
+                                                labels={timeZoneNames}
+                                                searchPlaceholder={tt("form.timezoneSearch")}
+                                                description={tt("form.timezoneDescription")}
+                                            />
+                                            <FormTextField
+                                                control={control}
+                                                name="ixcContractId"
+                                                label={tt("form.ixcContract")}
+                                                inputMode="numeric"
+                                                description={tt("form.ixcContractDescription")}
+                                            />
+                                            <FormTextareaField
+                                                control={control}
+                                                name="internalNote"
+                                                label={tt("form.internalNote")}
+                                                description={tt("form.internalNoteDescription")}
+                                                placeholder={tt("form.internalNotePlaceholder")}
+                                            />
+                                        </>
+                                    ) : null}
+
+                                    {step === 2 ? (
                                         <>
                                             <div className="grid grid-cols-[1fr_7rem] gap-3">
                                                 <FormTextField
@@ -381,7 +362,7 @@ export function OnboardingWizard() {
                                         </>
                                     ) : null}
 
-                                    {step === 2 ? (
+                                    {step === 3 ? (
                                         <>
                                             <FormSelectField
                                                 control={control}
@@ -478,7 +459,7 @@ export function OnboardingWizard() {
                                                             : "review.externalDenied",
                                                     ),
                                                 })}
-                                                onEdit={() => go(1)}
+                                                onEdit={() => go(2)}
                                             />
                                             <ReviewCard
                                                 index={2}
@@ -503,7 +484,7 @@ export function OnboardingWizard() {
                                                               { username: values.username },
                                                           )
                                                 }
-                                                onEdit={() => go(2)}
+                                                onEdit={() => go(3)}
                                             />
                                             {onboarding.running || onboarding.done.length > 0 ? (
                                                 <div className="md:col-span-2">

@@ -3,7 +3,12 @@
         "company": {
             "label": "Company",
             "title": "Company details",
-            "hint": "Name, SIP domain and channel limits."
+            "hint": "Name, SIP domain, channels and route plan."
+        },
+        "limits": {
+            "label": "Limits",
+            "title": "Limits and restrictions",
+            "hint": "Call limits, international dialing, blocked prefixes, time zone and notes."
         },
         "account": {
             "label": "Extension",
@@ -68,7 +73,6 @@
         "routePlan": "Route plan",
         "loading": "Loading...",
         "routePlanPlaceholder": "Choose the plan",
-        "advanced": "Advanced options (limits, restrictions, time zone)",
         "limitsSection": "Limits and restrictions",
         "otherSection": "Other settings",
         "routePlanDescription": "Defines which way the company's outbound calls leave.",

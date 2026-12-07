@@ -3,7 +3,12 @@
         "company": {
             "label": "Empresa",
             "title": "Dados da empresa",
-            "hint": "Nome, domínio SIP e limites de canais."
+            "hint": "Nome, domínio SIP, canais e plano de rotas."
+        },
+        "limits": {
+            "label": "Limites",
+            "title": "Limites e restrições",
+            "hint": "Limites de chamadas, internacional, prefixos bloqueados, fuso e observações."
         },
         "account": {
             "label": "Ramal",
@@ -68,7 +73,6 @@
         "routePlan": "Plano de rotas",
         "loading": "Carregando...",
         "routePlanPlaceholder": "Escolha o plano",
-        "advanced": "Opções avançadas (limites, restrições, fuso)",
         "limitsSection": "Limites e restrições",
         "otherSection": "Outras configurações",
         "routePlanDescription": "Define por onde as chamadas de saída da empresa saem.",

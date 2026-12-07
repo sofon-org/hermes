@@ -79,26 +79,10 @@ export const onboardingDefaults: OnboardingForm = {
     useAsCallerId: true,
 }
 
-// Campos do passo 1 escondidos em "Opções avançadas" (abrem sozinhos se tiverem erro).
-export const advancedFields: (keyof OnboardingForm)[] = [
-    "maxCps",
-    "maxCallsPerMinute",
-    "maxDailyMinutes",
-    "timezone",
-    "allowInternational",
-    "blockedPrefixes",
-    "ixcContractId",
-    "internalNote",
-]
-
 // Campos validados em cada passo antes de avançar.
 export const stepFields: Record<number, (keyof OnboardingForm)[]> = {
-    0: [
-        "name",
-        "sipDomain",
-        "maxInbound",
-        "maxOutbound",
-        "routePlanId",
+    0: ["name", "sipDomain", "maxInbound", "maxOutbound", "routePlanId"],
+    1: [
         "maxCps",
         "maxCallsPerMinute",
         "maxDailyMinutes",
@@ -108,8 +92,8 @@ export const stepFields: Record<number, (keyof OnboardingForm)[]> = {
         "ixcContractId",
         "internalNote",
     ],
-    1: ["username", "areaCode"],
-    2: ["didMode", "stockDidId", "newNumber", "didNote"],
+    2: ["username", "areaCode"],
+    3: ["didMode", "stockDidId", "newNumber", "didNote"],
 }
 
 const slugify = (text: string) =>
