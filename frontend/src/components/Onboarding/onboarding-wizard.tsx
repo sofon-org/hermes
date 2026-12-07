@@ -62,6 +62,8 @@ export function OnboardingWizard() {
     const onboarding = useOnboarding()
     const reduce = useReducedMotion()
     const [step, setStep] = useState(0)
+    // maior passo já visitado: os passos até ele ficam clicáveis na barra, para ir e voltar sem refazer
+    const [reached, setReached] = useState(0)
     const direction = useRef(1)
     // domínio (minúsculo) -> nome da empresa que já o usa; o ref deixa o resolver sempre ler a lista atual
     const takenDomains = useRef(new Map<string, string>())
@@ -125,6 +127,7 @@ export function OnboardingWizard() {
         direction.current = to > step ? 1 : -1
         focusFirstField.current = true
         setStep(to)
+        setReached((value) => Math.max(value, to))
     }
     const [checking, setChecking] = useState(false)
     // número novo: confere antes de avançar se ele já existe (no estoque ou em outra empresa)
@@ -189,7 +192,13 @@ export function OnboardingWizard() {
                 className={cn("grid gap-6", reviewing ? "max-w-3xl" : "lg:grid-cols-[minmax(0,1fr)_340px]")}
             >
                 <div className="flex min-w-0 flex-col gap-5">
-                    <Stepper step={step} reduce={Boolean(reduce)} onGo={go} />
+                    <Stepper
+                        step={step}
+                        reached={reached}
+                        locked={onboarding.running || onboarding.started}
+                        reduce={Boolean(reduce)}
+                        onGo={go}
+                    />
                     <section className="bg-card/40 flex flex-col gap-5 rounded-2xl border p-5 sm:p-6">
                         <header>
                             <p className="text-muted-foreground text-xs tabular-nums">
@@ -540,25 +549,37 @@ export function OnboardingWizard() {
 }
 
 // Passos em pílulas: o destaque do passo atual desliza entre os passos; os já feitos voltam ao clicar.
-function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: (to: number) => void }) {
+function Stepper({
+    step,
+    reached,
+    locked,
+    reduce,
+    onGo,
+}: {
+    step: number
+    reached: number
+    locked: boolean
+    reduce: boolean
+    onGo: (to: number) => void
+}) {
     const { t } = useTranslation("onboarding")
     return (
         <ol aria-label={t("wizard.stepsLabel")} className="bg-muted/40 flex gap-1 rounded-full border p-1">
             {steps.map((item, index) => {
                 const current = index === step
-                const done = index < step
+                const done = index <= reached && index !== step
                 return (
                     <li key={item} className={cn("min-w-0", current ? "flex-[1.7]" : "flex-1")}>
                         <button
                             type="button"
-                            disabled={!done}
+                            disabled={!done || locked}
                             aria-current={current ? "step" : undefined}
                             onClick={() => onGo(index)}
                             className={cn(
                                 "relative flex w-full items-center justify-center gap-1.5 rounded-full px-1.5 py-1 text-xs transition-colors sm:px-2",
                                 done && "text-muted-foreground hover:text-foreground cursor-pointer",
                                 current && "text-primary-foreground font-medium",
-                                index > step && "text-muted-foreground/70 cursor-default",
+                                index > reached && "text-muted-foreground/70 cursor-default",
                             )}
                         >
                             {current ? (
@@ -575,7 +596,7 @@ function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: 
                                     "relative flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] tabular-nums transition-colors",
                                     current && "bg-primary-foreground text-primary font-semibold",
                                     done && "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
-                                    index > step && "border",
+                                    index > reached && "border",
                                 )}
                             >
                                 {done ? <CheckIcon className="size-2.5" /> : index + 1}
