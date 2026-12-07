@@ -79,6 +79,18 @@ export const onboardingDefaults: OnboardingForm = {
     useAsCallerId: true,
 }
 
+// Campos do passo 1 escondidos em "Opções avançadas" (abrem sozinhos se tiverem erro).
+export const advancedFields: (keyof OnboardingForm)[] = [
+    "maxCps",
+    "maxCallsPerMinute",
+    "maxDailyMinutes",
+    "timezone",
+    "allowInternational",
+    "blockedPrefixes",
+    "ixcContractId",
+    "internalNote",
+]
+
 // Campos validados em cada passo antes de avançar.
 export const stepFields: Record<number, (keyof OnboardingForm)[]> = {
     0: [

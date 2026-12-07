@@ -68,6 +68,7 @@
         "routePlan": "Route plan",
         "loading": "Loading...",
         "routePlanPlaceholder": "Choose the plan",
+        "advanced": "Advanced options (limits, restrictions, time zone)",
         "limitsSection": "Limits and restrictions",
         "otherSection": "Other settings",
         "routePlanDescription": "Defines which way the company's outbound calls leave.",
