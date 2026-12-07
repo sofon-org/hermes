@@ -45,11 +45,11 @@ check "  a outra recebe 503/34" 1 "$(grep -ac 'Reason: Q.850;cause=34' "$(out_fi
 limits 5 5
 sleep 3
 
-# CPS: 8 chamadas em menos de 1 s, com o CPS do tenant em 5 (o padrão é 10, ADR-0026)
+# CPS: 8 chamadas de saída em menos de 1 s, com o CPS do tenant em 5 (o padrão é 10, ADR-0026; chamada interna não conta)
 api -X PATCH "$API/tenants/$TENANT" -d '{"maxCps":5}' >/dev/null
 sleep 4
 since=$(date +%s)
-IP=172.30.0.72 CSV="1001;$DOMAIN;-;1003;1001" run_sipp -sf call.xml -au 1001 -ap "$P1" $(uniq) $KAM -m 8 -l 8 -r 50 -timeout 10
+IP=172.30.0.72 CSV="1001;$DOMAIN;-;11987654321;1001" run_sipp -sf call.xml -au 1001 -ap "$P1" $(uniq) $KAM -m 8 -l 8 -r 50 -timeout 10
 check "CPS do tenant derruba o excedente" 1 "$(docker logs --since "$since" hermes_kamailio 2>&1 | grep -c 'cps excedido' | sed 's/^[1-9][0-9]*$/1/')"
 
 api -X PATCH "$API/tenants/$TENANT" -d '{"maxCps":10}' >/dev/null
