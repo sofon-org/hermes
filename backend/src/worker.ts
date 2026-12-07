@@ -8,7 +8,7 @@ import { closeRabbit } from './lib/infra/rabbitmq'
 import { logger } from './lib/logging/logger'
 import { startCdrConsumer } from './modules/cdrs/cdrs.consumer'
 import { maintainCdrPartitions } from './modules/cdrs/cdrs.retention'
-import { scanCallRates } from './modules/fraud-alerts/fraud-alerts.service'
+import { scanCallRates, scanRefusals } from './modules/fraud-alerts/fraud-alerts.service'
 import { ixcConfigured } from './modules/ixc/ixc.client'
 import { syncTenants } from './modules/ixc/ixc.sync'
 import { reloader, startReloadConsumer } from './modules/kamailio/kamailio.consumer'
@@ -44,7 +44,11 @@ const guarded = async (event: string, run: () => Promise<unknown>) => {
 
 const reloadAll = () => guarded('worker.full_reload_failed', () => fullReload(reloader))
 
-const scanFraud = () => guarded('worker.fraud_scan_failed', scanCallRates)
+const scanFraud = () =>
+    guarded('worker.fraud_scan_failed', async () => {
+        await scanCallRates()
+        await scanRefusals()
+    })
 const cdrPartitions = () => guarded('worker.cdr_partitions_failed', maintainCdrPartitions)
 const monitor = () => guarded('worker.monitoring_failed', runMonitoringCycle)
 const monitorPrune = () => guarded('worker.monitoring_prune_failed', pruneEvents)

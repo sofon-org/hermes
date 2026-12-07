@@ -14,9 +14,16 @@ export const SipAccountSchema = z.object({
     areaCode: z.string(),
     maxInbound: z.number().nullable(),
     maxOutbound: z.number().nullable(),
+    // sublimites de CPS e de chamadas por minuto (nulo = vale o do tenant)
+    maxCps: z.number().nullable(),
+    maxCallsPerMinute: z.number().nullable(),
+    // sublimite do teto de minutos por dia (nulo = vale o do tenant)
+    maxDailyMinutes: z.number().nullable(),
     callerIdDidId: z.string().nullable(),
     allowExternalCallerId: z.boolean(),
     routePlanId: z.string().nullable(),
+    // prefixos E.164 extras que a conta não disca (somam aos do tenant e aos globais)
+    blockedPrefixes: z.array(z.string()),
     // só super_admin vê; para o tenant é sempre null
     internalNote: z.string().nullable(),
     addresses: z.array(z.string()),

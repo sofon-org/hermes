@@ -52,3 +52,23 @@ describe("payloads", () => {
         expect(parseAddresses("1.1.1.1, 2.2.2.2\n3.3.3.3")).toEqual(["1.1.1.1", "2.2.2.2", "3.3.3.3"])
     })
 })
+
+describe("limites de uso da conta", () => {
+    it("vazio herda o do tenant (null) e número vira número", () => {
+        const form = { ...base, maxCps: "", maxCallsPerMinute: "30", maxDailyMinutes: "90" }
+        expect(toSipUpdatePayload(form)).toMatchObject({ maxCps: null, maxCallsPerMinute: 30, maxDailyMinutes: 90 })
+    })
+
+    it("sem permissão de ver (admin do tenant), os limites ficam fora do payload", () => {
+        const form = sipAccountToForm(null, false)
+        expect(form.maxCps).toBeUndefined()
+        const payload = toSipUpdatePayload({ ...base, ...form })
+        expect(payload).not.toHaveProperty("maxCps")
+        expect(payload).not.toHaveProperty("maxCallsPerMinute")
+        expect(payload).not.toHaveProperty("maxDailyMinutes")
+    })
+
+    it("recusa CPS acima de 10000", () => {
+        expect(sipAccountFormSchema.safeParse({ ...base, maxCps: "10001" }).success).toBe(false)
+    })
+})

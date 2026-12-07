@@ -10,6 +10,7 @@ import i18n from "@/lib/i18n"
 import { internalNoteField, notePayload, noteToForm } from "@/lib/internal-note"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
+import { blockedPrefixesField, prefixesPayload, prefixesToForm } from "@/lib/prefixes"
 
 export type SipAccount = ApiGet<"/api/v1/tenants/{tenantId}/sip-accounts/">["records"][number]
 export type GeneratedSecret = { title: string; account: string; password: string }
@@ -53,6 +54,19 @@ const optionalChannels = z
     .regex(/^\d*$/, "sipAccounts:validation.onlyDigits")
     .refine((value) => value === "" || Number(value) <= 10000, "sipAccounts:validation.maxChannels")
 
+// Sublimites de CPS e de chamadas por minuto (ADR-0026): vazio herda o do tenant; `undefined` = quem edita não pode vê-los.
+const optionalLimit = (max: number, message: string) =>
+    z
+        .string()
+        .trim()
+        .regex(/^\d*$/, "sipAccounts:validation.onlyDigits")
+        .refine((value) => value === "" || (Number(value) >= 1 && Number(value) <= max), message)
+        .optional()
+const limitToForm = (value: number | null | undefined, canEdit: boolean) =>
+    canEdit ? (value == null ? "" : String(value)) : undefined
+const limitPayload = (key: "maxCps" | "maxCallsPerMinute" | "maxDailyMinutes", value: string | undefined) =>
+    value === undefined ? {} : { [key]: value === "" ? null : Number(value) }
+
 export const sipUsernameSchema = z
     .string()
     .trim()
@@ -73,9 +87,13 @@ export const sipAccountFormSchema = z
         addresses: z.string(),
         maxInbound: optionalChannels,
         maxOutbound: optionalChannels,
+        maxCps: optionalLimit(10000, "sipAccounts:validation.cpsRange"),
+        maxCallsPerMinute: optionalLimit(100000, "sipAccounts:validation.callsPerMinuteRange"),
+        maxDailyMinutes: optionalLimit(1000000, "sipAccounts:validation.dailyMinutesRange"),
         routePlanId: z.string(),
         callerIdDidId: z.string(),
         allowExternalCallerId: z.boolean(),
+        blockedPrefixes: blockedPrefixesField,
         internalNote: internalNoteField,
     })
     .superRefine((form, ctx) => {
@@ -97,10 +115,14 @@ const basePayload = (form: SipAccountForm) => ({
     areaCode: form.areaCode,
     maxInbound: channelOrNull(form.maxInbound),
     maxOutbound: channelOrNull(form.maxOutbound),
+    ...limitPayload("maxCps", form.maxCps),
+    ...limitPayload("maxCallsPerMinute", form.maxCallsPerMinute),
+    ...limitPayload("maxDailyMinutes", form.maxDailyMinutes),
     routePlanId: orNull(form.routePlanId),
     callerIdDidId: orNull(form.callerIdDidId),
     allowExternalCallerId: form.allowExternalCallerId,
     addresses: form.authType === "ip" ? parseAddresses(form.addresses) : [],
+    ...prefixesPayload(form),
     ...notePayload(form),
 })
 
@@ -119,9 +141,15 @@ export const sipAccountToForm = (account: SipAccount | null, canSeeNote = false)
     addresses: account?.addresses.join("\n") ?? "",
     maxInbound: account?.maxInbound == null ? "" : String(account.maxInbound),
     maxOutbound: account?.maxOutbound == null ? "" : String(account.maxOutbound),
+    // limites de uso são da equipe do provedor (a API recusa o admin do tenant)
+    maxCps: limitToForm(account?.maxCps, canSeeNote),
+    maxCallsPerMinute: limitToForm(account?.maxCallsPerMinute, canSeeNote),
+    maxDailyMinutes: limitToForm(account?.maxDailyMinutes, canSeeNote),
     routePlanId: account?.routePlanId ?? NONE,
     callerIdDidId: account?.callerIdDidId ?? NONE,
     allowExternalCallerId: account?.allowExternalCallerId ?? false,
+    // prefixos bloqueados são da equipe do provedor (a API recusa o admin do tenant)
+    blockedPrefixes: prefixesToForm(account?.blockedPrefixes, canSeeNote),
     internalNote: noteToForm(account?.internalNote, canSeeNote),
 })
 

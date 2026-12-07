@@ -117,6 +117,16 @@ export function TrunkRatesImportDialog({ open, onOpenChange, onImport }: TrunkRa
                                         {t("import.chooseFile")}
                                     </Button>
                                 </div>
+                                <FieldDescription className="flex flex-wrap items-center gap-x-1">
+                                    {t("import.template")}
+                                    <a className="underline" href="/modelos/tarifas-brasil.xlsx" download>
+                                        XLSX
+                                    </a>
+                                    {t("import.templateOr")}
+                                    <a className="underline" href="/modelos/tarifas-brasil.csv" download>
+                                        CSV
+                                    </a>
+                                </FieldDescription>
                             </Field>
                             <Field>
                                 <FieldLabel>{t("import.mode")}</FieldLabel>

@@ -6,10 +6,13 @@
     },
     "blockSource": {
         "manual": "from the panel",
-        "ixc": "by IXC"
+        "ixc": "by the management system"
     },
     "validation": {
         "channelsNumber": "Enter a number",
+        "cpsRange": "Between 0 and 10000",
+        "dailyMinutesRange": "Between 1 and 1000000",
+        "callsPerMinuteRange": "Between 1 and 100000",
         "channelsMax": "Maximum of 10000",
         "nameRequired": "Enter the name",
         "nameMax": "Maximum of 255 characters",
@@ -32,9 +35,15 @@
         "statusError": "Failed to update status",
         "deleting": "Deleting tenant...",
         "deleted": "Tenant deleted",
+        "releasing": "Releasing daily cap...",
+        "released": "Daily cap released",
+        "releaseError": "Failed to release the daily cap",
         "deleteError": "Failed to delete tenant"
     },
     "list": {
+        "releaseTitle": "Release daily cap",
+        "releaseDescription": "Release the minutes cap of {{name}} for today? Usage is reset to zero for the company and all its accounts, and new calls are accepted again.",
+        "releaseConfirm": "Release",
         "title": "Tenants",
         "description": "The provider's customer companies. Open a tenant to manage its SIP accounts.",
         "newCompany": "New company",
@@ -48,6 +57,7 @@
         "statusLabel": "Filter by status"
     },
     "table": {
+        "releaseUsage": "Release today's cap",
         "emptyTitle": "No tenants found",
         "emptyHint": "Add the first tenant.",
         "name": "Name",
@@ -71,6 +81,14 @@
         "sipDomainPlaceholder": "companyx.{{base}}",
         "sipDomainPlaceholderExample": "companyx.sip.example.com",
         "maxInbound": "Inbound channels",
+        "maxCps": "CPS",
+        "maxCpsHint": "New calls per second, summed across the accounts.\n0 = unlimited.",
+        "maxDailyMinutes": "Minutes per day",
+        "maxDailyMinutesHint": "Outbound minutes per local day.\nEmpty: no cap.\nAt the cap, new calls are refused until the day turns or a super admin releases it.",
+        "noCap": "No cap",
+        "maxCallsPerMinute": "Calls per minute",
+        "maxCallsPerMinuteHint": "Empty: only a fraud alert.\nSet: refuses new calls above it until the minute turns.",
+        "serverDefault": "Server default (alert only)",
         "maxOutbound": "Outbound channels",
         "routePlan": "Route plan",
         "loading": "Loading...",
@@ -78,8 +96,13 @@
         "timezone": "Time zone",
         "timezoneSearch": "Search time zone...",
         "timezoneDescription": "Sets the call times in the portal and in the company's reports.",
-        "ixcContract": "IXC contract",
-        "ixcContractDescription": "Contract number in IXC. Optional.",
+        "ixcContract": "Contract ID (management system)",
+        "ixcContractDescription": "The company's contract number in your management system.\nOptional.\nUsed to block and unblock the company automatically.",
+        "allowInternational": "Allow international calls",
+        "allowInternationalHint": "Off by default: dialing abroad is blocked.\nTurning it on frees every country (the global blocked prefixes still apply).",
+        "blockedPrefixes": "Blocked prefixes",
+        "blockedPrefixesHint": "Extra numbers this company's accounts cannot dial, in E.164 without +, separated by comma or space (up to 20).",
+        "blockedPrefixesPlaceholder": "E.g. 55900, 5511987",
         "internalNote": "Internal note",
         "internalNoteDescription": "Only the provider's team sees this. The customer company does not.",
         "internalNotePlaceholder": "E.g. negotiated contract, contact person...",
@@ -102,7 +125,7 @@
         "notFoundDescription": "It may have been deleted.",
         "channels": "Channels: {{inbound}} inbound / {{outbound}} outbound",
         "plan": "Plan: {{plan}}",
-        "ixcContract": "IXC contract {{id}}",
+        "ixcContract": "Contract {{id}} in the management system",
         "edit": "Edit tenant"
     }
 }

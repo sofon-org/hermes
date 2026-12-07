@@ -6,7 +6,10 @@
         "inactive": "Inativo"
     },
     "validation": {
-        "internalNoteMax": "Máximo de 1000 caracteres"
+        "internalNoteMax": "Máximo de 1000 caracteres",
+        "prefixDigits": "Prefixos têm de 1 a 15 dígitos (E.164 sem +)",
+        "prefixMax": "No máximo 20 prefixos",
+        "prefixDuplicate": "Prefixo repetido na lista"
     },
     "pagination": {
         "records_one": "registro",

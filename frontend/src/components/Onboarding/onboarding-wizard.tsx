@@ -15,7 +15,7 @@ import {
     PhoneIncomingIcon,
 } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { type Resolver, useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { FormComboboxField } from "@/components/form/form-combobox-field"
@@ -43,20 +43,27 @@ import {
 import { useSystemSettings } from "@/hooks/use-system-settings"
 import { useRoutePlanOptions, useTenantOptions } from "@/hooks/use-tenants"
 import i18n from "@/lib/i18n"
+import { timeZoneIds, timeZoneLabels } from "@/lib/time-zone"
 import { cn } from "@/lib/utils"
 import { OnboardingSuccess } from "./onboarding-success"
 
-const steps = ["company", "account", "number", "review"] as const
+const steps = ["company", "limits", "restrictions", "other", "account", "number", "review"] as const
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function OnboardingWizard() {
     const { t } = useTranslation("onboarding")
+    const { t: tt } = useTranslation("tenants")
+    // a lista de fusos tem uns 400 itens: monta uma vez
+    const timeZoneOptions = useMemo(() => timeZoneIds(), [])
+    const timeZoneNames = useMemo(() => timeZoneLabels(), [])
     const plans = useRoutePlanOptions()
     const tenants = useTenantOptions()
     const stock = useStockDids()
     const onboarding = useOnboarding()
     const reduce = useReducedMotion()
     const [step, setStep] = useState(0)
+    // maior passo já visitado: os passos até ele ficam clicáveis na barra, para ir e voltar sem refazer
+    const [reached, setReached] = useState(0)
     const direction = useRef(1)
     // domínio (minúsculo) -> nome da empresa que já o usa; o ref deixa o resolver sempre ler a lista atual
     const takenDomains = useRef(new Map<string, string>())
@@ -120,11 +127,12 @@ export function OnboardingWizard() {
         direction.current = to > step ? 1 : -1
         focusFirstField.current = true
         setStep(to)
+        setReached((value) => Math.max(value, to))
     }
     const [checking, setChecking] = useState(false)
     // número novo: confere antes de avançar se ele já existe (no estoque ou em outra empresa)
     const numberTaken = async () => {
-        if (step !== 2 || getValues("didMode") !== "new") return false
+        if (step !== 5 || getValues("didMode") !== "new") return false
         const number = didNumberSchema.parse(getValues("newNumber"))
         const existing = await findDidByNumber(number).catch(() => null)
         if (!existing) return false
@@ -169,7 +177,7 @@ export function OnboardingWizard() {
                         .find((index) => stepFields[index]?.some((field) => field in errors))
                     if (target !== undefined) go(target)
                 })}
-                // Sem botão de envio nos passos 1 a 3 o navegador ignora o Enter: avançamos o passo aqui, só em campo de texto
+                // Sem botão de envio nos passos 1 a 6 o navegador ignora o Enter: avançamos o passo aqui, só em campo de texto
                 onKeyDown={(event) => {
                     if (event.key !== "Enter" || reviewing || !(event.target instanceof HTMLInputElement)) return
                     event.preventDefault()
@@ -181,10 +189,16 @@ export function OnboardingWizard() {
                     void next()
                 }}
                 noValidate
-                className={cn("grid gap-6", reviewing ? "max-w-3xl" : "max-w-5xl lg:grid-cols-[minmax(0,1fr)_300px]")}
+                className={cn("grid gap-6", reviewing ? "max-w-3xl" : "lg:grid-cols-[minmax(0,1fr)_340px]")}
             >
                 <div className="flex min-w-0 flex-col gap-5">
-                    <Stepper step={step} reduce={Boolean(reduce)} onGo={go} />
+                    <Stepper
+                        step={step}
+                        reached={reached}
+                        locked={onboarding.running || onboarding.started}
+                        reduce={Boolean(reduce)}
+                        onGo={go}
+                    />
                     <section className="bg-card/40 flex flex-col gap-5 rounded-2xl border p-5 sm:p-6">
                         <header>
                             <p className="text-muted-foreground text-xs tabular-nums">
@@ -261,6 +275,82 @@ export function OnboardingWizard() {
 
                                     {step === 1 ? (
                                         <>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <FormTextField
+                                                    control={control}
+                                                    name="maxCps"
+                                                    label={tt("form.maxCps")}
+                                                    inputMode="numeric"
+                                                    description={tt("form.maxCpsHint")}
+                                                />
+                                                <FormTextField
+                                                    control={control}
+                                                    name="maxCallsPerMinute"
+                                                    label={tt("form.maxCallsPerMinute")}
+                                                    inputMode="numeric"
+                                                    placeholder={tt("form.serverDefault")}
+                                                    description={tt("form.maxCallsPerMinuteHint")}
+                                                />
+                                            </div>
+                                            <FormTextField
+                                                control={control}
+                                                name="maxDailyMinutes"
+                                                label={tt("form.maxDailyMinutes")}
+                                                inputMode="numeric"
+                                                placeholder={tt("form.noCap")}
+                                                description={tt("form.maxDailyMinutesHint")}
+                                            />
+                                        </>
+                                    ) : null}
+
+                                    {step === 2 ? (
+                                        <>
+                                            <FormSwitchField
+                                                control={control}
+                                                name="allowInternational"
+                                                label={tt("form.allowInternational")}
+                                                description={tt("form.allowInternationalHint")}
+                                            />
+                                            <FormTextareaField
+                                                control={control}
+                                                name="blockedPrefixes"
+                                                label={tt("form.blockedPrefixes")}
+                                                description={tt("form.blockedPrefixesHint")}
+                                                placeholder={tt("form.blockedPrefixesPlaceholder")}
+                                            />
+                                        </>
+                                    ) : null}
+
+                                    {step === 3 ? (
+                                        <>
+                                            <FormComboboxField
+                                                control={control}
+                                                name="timezone"
+                                                label={tt("form.timezone")}
+                                                options={timeZoneOptions}
+                                                labels={timeZoneNames}
+                                                searchPlaceholder={tt("form.timezoneSearch")}
+                                                description={tt("form.timezoneDescription")}
+                                            />
+                                            <FormTextField
+                                                control={control}
+                                                name="ixcContractId"
+                                                label={tt("form.ixcContract")}
+                                                inputMode="numeric"
+                                                description={tt("form.ixcContractDescription")}
+                                            />
+                                            <FormTextareaField
+                                                control={control}
+                                                name="internalNote"
+                                                label={tt("form.internalNote")}
+                                                description={tt("form.internalNoteDescription")}
+                                                placeholder={tt("form.internalNotePlaceholder")}
+                                            />
+                                        </>
+                                    ) : null}
+
+                                    {step === 4 ? (
+                                        <>
                                             <div className="grid grid-cols-[1fr_7rem] gap-3">
                                                 <FormTextField
                                                     control={control}
@@ -285,7 +375,7 @@ export function OnboardingWizard() {
                                         </>
                                     ) : null}
 
-                                    {step === 2 ? (
+                                    {step === 5 ? (
                                         <>
                                             <FormSelectField
                                                 control={control}
@@ -352,6 +442,21 @@ export function OnboardingWizard() {
                                                     t("review.chipPlan", {
                                                         plan: plans.labels[values.routePlanId] ?? "-",
                                                     }),
+                                                    Number(values.maxCps) === 0
+                                                        ? t("review.chipCpsUnlimited")
+                                                        : t("review.chipCps", { value: values.maxCps }),
+                                                    ...(values.maxDailyMinutes
+                                                        ? [
+                                                              t("review.chipDailyMinutes", {
+                                                                  value: values.maxDailyMinutes,
+                                                              }),
+                                                          ]
+                                                        : []),
+                                                    t(
+                                                        values.allowInternational
+                                                            ? "review.chipIntlOn"
+                                                            : "review.chipIntlOff",
+                                                    ),
                                                 ]}
                                                 onEdit={() => go(0)}
                                             />
@@ -369,7 +474,7 @@ export function OnboardingWizard() {
                                                             : "review.externalDenied",
                                                     ),
                                                 })}
-                                                onEdit={() => go(1)}
+                                                onEdit={() => go(4)}
                                             />
                                             <ReviewCard
                                                 index={2}
@@ -394,7 +499,7 @@ export function OnboardingWizard() {
                                                               { username: values.username },
                                                           )
                                                 }
-                                                onEdit={() => go(2)}
+                                                onEdit={() => go(5)}
                                             />
                                             {onboarding.running || onboarding.done.length > 0 ? (
                                                 <div className="md:col-span-2">
@@ -444,25 +549,37 @@ export function OnboardingWizard() {
 }
 
 // Passos em pílulas: o destaque do passo atual desliza entre os passos; os já feitos voltam ao clicar.
-function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: (to: number) => void }) {
+function Stepper({
+    step,
+    reached,
+    locked,
+    reduce,
+    onGo,
+}: {
+    step: number
+    reached: number
+    locked: boolean
+    reduce: boolean
+    onGo: (to: number) => void
+}) {
     const { t } = useTranslation("onboarding")
     return (
         <ol aria-label={t("wizard.stepsLabel")} className="bg-muted/40 flex gap-1 rounded-full border p-1">
             {steps.map((item, index) => {
                 const current = index === step
-                const done = index < step
+                const done = index <= reached && index !== step
                 return (
-                    <li key={item} className={cn("min-w-0", current ? "flex-[2.2] sm:flex-1" : "flex-1")}>
+                    <li key={item} className={cn("min-w-0", current ? "flex-[1.7]" : "flex-1")}>
                         <button
                             type="button"
-                            disabled={!done}
+                            disabled={!done || locked}
                             aria-current={current ? "step" : undefined}
                             onClick={() => onGo(index)}
                             className={cn(
-                                "relative flex w-full items-center justify-center gap-1.5 rounded-full px-2 py-1 text-xs transition-colors sm:px-3",
+                                "relative flex w-full items-center justify-center gap-1.5 rounded-full px-1.5 py-1 text-xs transition-colors sm:px-2",
                                 done && "text-muted-foreground hover:text-foreground cursor-pointer",
                                 current && "text-primary-foreground font-medium",
-                                index > step && "text-muted-foreground/70 cursor-default",
+                                index > reached && "text-muted-foreground/70 cursor-default",
                             )}
                         >
                             {current ? (
@@ -479,12 +596,14 @@ function Stepper({ step, reduce, onGo }: { step: number; reduce: boolean; onGo: 
                                     "relative flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] tabular-nums transition-colors",
                                     current && "bg-primary-foreground text-primary font-semibold",
                                     done && "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
-                                    index > step && "border",
+                                    index > reached && "border",
                                 )}
                             >
                                 {done ? <CheckIcon className="size-2.5" /> : index + 1}
                             </span>
-                            <span className={cn("relative truncate", !current && "hidden sm:inline")}>
+                            <span
+                                className={cn("relative", current ? "whitespace-nowrap" : "hidden truncate sm:inline")}
+                            >
                                 {t(`steps.${item}.label`)}
                             </span>
                         </button>

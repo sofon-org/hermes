@@ -3852,8 +3852,28 @@
                           "maxOutbound": {
                             "type": "number"
                           },
+                          "maxCps": {
+                            "type": "number"
+                          },
+                          "maxCallsPerMinute": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "maxDailyMinutes": {
+                            "nullable": true,
+                            "type": "number"
+                          },
                           "routePlanId": {
                             "type": "string"
+                          },
+                          "allowInternational": {
+                            "type": "boolean"
+                          },
+                          "blockedPrefixes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           },
                           "timezone": {
                             "type": "string"
@@ -3878,7 +3898,12 @@
                           "blockedBy",
                           "maxInbound",
                           "maxOutbound",
+                          "maxCps",
+                          "maxCallsPerMinute",
+                          "maxDailyMinutes",
                           "routePlanId",
+                          "allowInternational",
+                          "blockedPrefixes",
                           "timezone",
                           "internalNote",
                           "createdAt",
@@ -4116,6 +4141,26 @@
                     "minimum": 0,
                     "maximum": 10000
                   },
+                  "maxCps": {
+                    "default": 10,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "maxCallsPerMinute": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "maxDailyMinutes": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
                   "routePlanId": {
                     "type": "string",
                     "minLength": 1,
@@ -4125,6 +4170,19 @@
                     "default": "America/Sao_Paulo",
                     "type": "string",
                     "maxLength": 64
+                  },
+                  "allowInternational": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "blockedPrefixes": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{1,15}$"
+                    }
                   },
                   "internalNote": {
                     "nullable": true,
@@ -4203,8 +4261,28 @@
                         "maxOutbound": {
                           "type": "number"
                         },
+                        "maxCps": {
+                          "type": "number"
+                        },
+                        "maxCallsPerMinute": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "routePlanId": {
                           "type": "string"
+                        },
+                        "allowInternational": {
+                          "type": "boolean"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "timezone": {
                           "type": "string"
@@ -4229,7 +4307,12 @@
                         "blockedBy",
                         "maxInbound",
                         "maxOutbound",
+                        "maxCps",
+                        "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "routePlanId",
+                        "allowInternational",
+                        "blockedPrefixes",
                         "timezone",
                         "internalNote",
                         "createdAt",
@@ -4579,8 +4662,28 @@
                         "maxOutbound": {
                           "type": "number"
                         },
+                        "maxCps": {
+                          "type": "number"
+                        },
+                        "maxCallsPerMinute": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "routePlanId": {
                           "type": "string"
+                        },
+                        "allowInternational": {
+                          "type": "boolean"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "timezone": {
                           "type": "string"
@@ -4605,7 +4708,12 @@
                         "blockedBy",
                         "maxInbound",
                         "maxOutbound",
+                        "maxCps",
+                        "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "routePlanId",
+                        "allowInternational",
+                        "blockedPrefixes",
                         "timezone",
                         "internalNote",
                         "createdAt",
@@ -4829,6 +4937,23 @@
                     "minimum": 0,
                     "maximum": 10000
                   },
+                  "maxCps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "maxCallsPerMinute": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "maxDailyMinutes": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
                   "routePlanId": {
                     "type": "string",
                     "minLength": 1,
@@ -4837,6 +4962,17 @@
                   "timezone": {
                     "type": "string",
                     "maxLength": 64
+                  },
+                  "allowInternational": {
+                    "type": "boolean"
+                  },
+                  "blockedPrefixes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{1,15}$"
+                    }
                   },
                   "internalNote": {
                     "nullable": true,
@@ -4927,8 +5063,28 @@
                         "maxOutbound": {
                           "type": "number"
                         },
+                        "maxCps": {
+                          "type": "number"
+                        },
+                        "maxCallsPerMinute": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "routePlanId": {
                           "type": "string"
+                        },
+                        "allowInternational": {
+                          "type": "boolean"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "timezone": {
                           "type": "string"
@@ -4953,7 +5109,12 @@
                         "blockedBy",
                         "maxInbound",
                         "maxOutbound",
+                        "maxCps",
+                        "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "routePlanId",
+                        "allowInternational",
+                        "blockedPrefixes",
                         "timezone",
                         "internalNote",
                         "createdAt",
@@ -5528,6 +5689,683 @@
         }
       }
     },
+    "/api/v1/tenants/{tenantId}/usage/": {
+      "get": {
+        "summary": "Consumo de minutos de saída hoje (dia local do tenant) e teto de cada conta",
+        "tags": [
+          "Usage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "tenantId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "tenant": {
+                      "type": "object",
+                      "properties": {
+                        "usedSeconds": {
+                          "type": "number"
+                        },
+                        "capMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "usedSeconds",
+                        "capMinutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "usedSeconds": {
+                            "type": "number"
+                          },
+                          "capMinutes": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "sipAccountId": {
+                            "type": "string"
+                          },
+                          "username": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "usedSeconds",
+                          "capMinutes",
+                          "sipAccountId",
+                          "username"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "day",
+                    "tenant",
+                    "accounts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "params": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/usage/release": {
+      "post": {
+        "summary": "Libera o teto de hoje: zera o consumo do tenant ou de uma conta",
+        "tags": [
+          "Usage"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sipAccountId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "tenantId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "params": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tenants/{tenantId}/sip-accounts/": {
       "get": {
         "summary": "Lista as contas SIP do tenant",
@@ -5653,6 +6491,18 @@
                             "nullable": true,
                             "type": "number"
                           },
+                          "maxCps": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "maxCallsPerMinute": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "maxDailyMinutes": {
+                            "nullable": true,
+                            "type": "number"
+                          },
                           "callerIdDidId": {
                             "nullable": true,
                             "type": "string"
@@ -5663,6 +6513,12 @@
                           "routePlanId": {
                             "nullable": true,
                             "type": "string"
+                          },
+                          "blockedPrefixes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           },
                           "internalNote": {
                             "nullable": true,
@@ -5691,9 +6547,13 @@
                           "areaCode",
                           "maxInbound",
                           "maxOutbound",
+                          "maxCps",
+                          "maxCallsPerMinute",
+                          "maxDailyMinutes",
                           "callerIdDidId",
                           "allowExternalCallerId",
                           "routePlanId",
+                          "blockedPrefixes",
                           "internalNote",
                           "addresses",
                           "createdAt",
@@ -5934,6 +6794,27 @@
                     "minimum": 0,
                     "maximum": 10000
                   },
+                  "maxCps": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "maxCallsPerMinute": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "maxDailyMinutes": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
                   "callerIdDidId": {
                     "default": null,
                     "nullable": true,
@@ -5969,6 +6850,14 @@
                           "pattern": "^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$"
                         }
                       ]
+                    }
+                  },
+                  "blockedPrefixes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{1,15}$"
                     }
                   },
                   "internalNote": {
@@ -6060,6 +6949,18 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxCps": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxCallsPerMinute": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "callerIdDidId": {
                           "nullable": true,
                           "type": "string"
@@ -6070,6 +6971,12 @@
                         "routePlanId": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "internalNote": {
                           "nullable": true,
@@ -6098,9 +7005,13 @@
                         "areaCode",
                         "maxInbound",
                         "maxOutbound",
+                        "maxCps",
+                        "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
+                        "blockedPrefixes",
                         "internalNote",
                         "addresses",
                         "createdAt",
@@ -6468,6 +7379,18 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxCps": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxCallsPerMinute": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "callerIdDidId": {
                           "nullable": true,
                           "type": "string"
@@ -6478,6 +7401,12 @@
                         "routePlanId": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "internalNote": {
                           "nullable": true,
@@ -6506,9 +7435,13 @@
                         "areaCode",
                         "maxInbound",
                         "maxOutbound",
+                        "maxCps",
+                        "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
+                        "blockedPrefixes",
                         "internalNote",
                         "addresses",
                         "createdAt",
@@ -6729,6 +7662,24 @@
                     "minimum": 0,
                     "maximum": 10000
                   },
+                  "maxCps": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "maxCallsPerMinute": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "maxDailyMinutes": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
                   "callerIdDidId": {
                     "nullable": true,
                     "type": "string",
@@ -6760,6 +7711,14 @@
                           "pattern": "^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$"
                         }
                       ]
+                    }
+                  },
+                  "blockedPrefixes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{1,15}$"
                     }
                   },
                   "internalNote": {
@@ -6864,6 +7823,18 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxCps": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxCallsPerMinute": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "callerIdDidId": {
                           "nullable": true,
                           "type": "string"
@@ -6874,6 +7845,12 @@
                         "routePlanId": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "internalNote": {
                           "nullable": true,
@@ -6902,9 +7879,13 @@
                         "areaCode",
                         "maxInbound",
                         "maxOutbound",
+                        "maxCps",
+                        "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
+                        "blockedPrefixes",
                         "internalNote",
                         "addresses",
                         "createdAt",
@@ -7579,6 +8560,18 @@
                           "nullable": true,
                           "type": "number"
                         },
+                        "maxCps": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxCallsPerMinute": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "maxDailyMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
                         "callerIdDidId": {
                           "nullable": true,
                           "type": "string"
@@ -7589,6 +8582,12 @@
                         "routePlanId": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "blockedPrefixes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "internalNote": {
                           "nullable": true,
@@ -7617,9 +8616,13 @@
                         "areaCode",
                         "maxInbound",
                         "maxOutbound",
+                        "maxCps",
+                        "maxCallsPerMinute",
+                        "maxDailyMinutes",
                         "callerIdDidId",
                         "allowExternalCallerId",
                         "routePlanId",
+                        "blockedPrefixes",
                         "internalNote",
                         "addresses",
                         "createdAt",
@@ -18617,6 +19620,20 @@
             "in": "query",
             "name": "sipAccountId",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "volume",
+                "rate_limit",
+                "minutes_cap",
+                "destination"
+              ]
+            },
+            "in": "query",
+            "name": "kind",
+            "required": false
           }
         ],
         "security": [
@@ -18655,6 +19672,15 @@
                           "sipAccountId": {
                             "type": "string"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "volume",
+                              "rate_limit",
+                              "minutes_cap",
+                              "destination"
+                            ]
+                          },
                           "callsPerMinute": {
                             "type": "number"
                           },
@@ -18669,6 +19695,7 @@
                           "id",
                           "tenantId",
                           "sipAccountId",
+                          "kind",
                           "callsPerMinute",
                           "windowStart",
                           "createdAt"

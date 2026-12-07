@@ -39,6 +39,7 @@ export const navGroups: NavGroup[] = [
         label: "groups.clients",
         items: [
             { to: "/tenants", label: "items.tenants.label", hint: "items.tenants.hint", icon: Building2Icon },
+            { to: "/dids", label: "items.dids.label", hint: "items.dids.hint", icon: PhoneIncomingIcon },
             {
                 to: "/sip-accounts",
                 label: "items.sipAccounts.label",
@@ -46,7 +47,6 @@ export const navGroups: NavGroup[] = [
                 icon: UserRoundIcon,
             },
             { to: "/users", label: "items.users.label", hint: "items.users.hint", icon: UsersIcon },
-            { to: "/dids", label: "items.dids.label", hint: "items.dids.hint", icon: PhoneIncomingIcon },
         ],
     },
     {

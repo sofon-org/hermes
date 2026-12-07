@@ -1,10 +1,15 @@
 // Resumo do período por direção, por operadora e por código SIP.
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { PaginationBar } from "@/components/shared/layout/pagination-bar"
 import { TableSkeletonRows } from "@/components/shared/feedback/table-skeleton-rows"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cdrDirectionLabels, cdrReasonLabel } from "@/hooks/use-cdrs"
 import { formatDuration, formatMinutes, formatPercent, type MetricsTotals } from "@/hooks/use-metrics"
+import { slicePage } from "@/lib/pagination"
 import type { SummaryTablesProps } from "./types"
+
+const TRUNK_PAGE_SIZE = 10
 
 type TotalsRow = MetricsTotals & { key: string; label: string }
 
@@ -13,13 +18,17 @@ function TotalsTable({
     firstColumn,
     rows,
     loading,
+    pageSize,
 }: {
     title: string
     firstColumn: string
     rows: TotalsRow[]
     loading: boolean
+    pageSize?: number
 }) {
     const { t } = useTranslation("dashboard")
+    const [page, setPage] = useState(1)
+    const { current, visible } = slicePage(rows, page, pageSize ?? Math.max(1, rows.length))
     return (
         <section className="space-y-2">
             <h2 className="text-[13px] font-medium">{title}</h2>
@@ -45,7 +54,7 @@ function TotalsTable({
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            rows.map((row) => (
+                            visible.map((row) => (
                                 <TableRow key={row.key}>
                                     <TableCell className="font-medium">{row.label}</TableCell>
                                     <TableCell className="text-right tabular-nums">{row.attempts}</TableCell>
@@ -63,6 +72,9 @@ function TotalsTable({
                     </TableBody>
                 </Table>
             </div>
+            {pageSize && rows.length > pageSize ? (
+                <PaginationBar total={rows.length} limit={pageSize} page={current} onPageChange={setPage} />
+            ) : null}
         </section>
     )
 }
@@ -77,7 +89,7 @@ export function SummaryTables({ summary, loading }: SummaryTablesProps) {
     const byTrunk = (summary?.byTrunk ?? []).map((row) => ({
         ...row,
         key: row.trunkId,
-        label: row.trunkName ?? row.trunkId,
+        label: row.trunkName ?? t("summary.trunkRemoved"),
     }))
     const bySipCode = summary?.bySipCode ?? []
 
@@ -94,6 +106,7 @@ export function SummaryTables({ summary, loading }: SummaryTablesProps) {
                 firstColumn={t("summary.trunk")}
                 rows={byTrunk}
                 loading={loading}
+                pageSize={TRUNK_PAGE_SIZE}
             />
             <section className="space-y-2">
                 <h2 className="text-[13px] font-medium">{t("summary.bySip")}</h2>

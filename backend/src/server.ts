@@ -34,6 +34,7 @@ import { tenantsRoutes } from './modules/tenants/tenants.routes'
 import { trunkGroupsRoutes } from './modules/trunk-groups/trunk-groups.routes'
 import { trunkRatesRoutes } from './modules/trunk-rates/trunk-rates.routes'
 import { trunksRoutes } from './modules/trunks/trunks.routes'
+import { usageRoutes } from './modules/usage/usage.routes'
 import { usersRoutes } from './modules/users/users.routes'
 
 export const rateLimitError = (_req: unknown, context: { ttl: number }) =>
@@ -114,6 +115,7 @@ export async function buildApp() {
                 await v1.register(authRoutes, { prefix: '/auth' })
                 await v1.register(usersRoutes, { prefix: '/users' })
                 await v1.register(tenantsRoutes, { prefix: '/tenants' })
+                await v1.register(usageRoutes, { prefix: '/tenants/:tenantId/usage' })
                 await v1.register(sipAccountsRoutes, { prefix: '/tenants/:tenantId/sip-accounts' })
                 await v1.register(didsRoutes, { prefix: '/dids' })
                 await v1.register(trunksRoutes, { prefix: '/trunks' })

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { FormComboboxField } from "@/components/form/form-combobox-field"
 import { FormSelectField } from "@/components/form/form-select-field"
+import { FormSwitchField } from "@/components/form/form-switch-field"
 import { FormTextField } from "@/components/form/form-text-field"
 import { FormTextareaField } from "@/components/form/form-textarea-field"
 import { DialogScrollArea } from "@/components/shared/dialogs/dialog-scroll-area"
@@ -102,6 +103,31 @@ function TenantFormBody(props: TenantFormDialogProps) {
                             inputMode="numeric"
                         />
                     </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        <FormTextField
+                            control={control}
+                            name="maxCps"
+                            label={t("form.maxCps")}
+                            inputMode="numeric"
+                            description={t("form.maxCpsHint")}
+                        />
+                        <FormTextField
+                            control={control}
+                            name="maxCallsPerMinute"
+                            label={t("form.maxCallsPerMinute")}
+                            inputMode="numeric"
+                            placeholder={t("form.serverDefault")}
+                            description={t("form.maxCallsPerMinuteHint")}
+                        />
+                    </div>
+                    <FormTextField
+                        control={control}
+                        name="maxDailyMinutes"
+                        label={t("form.maxDailyMinutes")}
+                        inputMode="numeric"
+                        placeholder={t("form.noCap")}
+                        description={t("form.maxDailyMinutesHint")}
+                    />
                     <FormSelectField
                         control={control}
                         name="routePlanId"
@@ -119,6 +145,19 @@ function TenantFormBody(props: TenantFormDialogProps) {
                         labels={timeZoneNames}
                         searchPlaceholder={t("form.timezoneSearch")}
                         description={t("form.timezoneDescription")}
+                    />
+                    <FormSwitchField
+                        control={control}
+                        name="allowInternational"
+                        label={t("form.allowInternational")}
+                        description={t("form.allowInternationalHint")}
+                    />
+                    <FormTextareaField
+                        control={control}
+                        name="blockedPrefixes"
+                        label={t("form.blockedPrefixes")}
+                        description={t("form.blockedPrefixesHint")}
+                        placeholder={t("form.blockedPrefixesPlaceholder")}
                     />
                     <FormTextField
                         control={control}

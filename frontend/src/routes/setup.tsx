@@ -11,7 +11,7 @@ import { AuthShell } from "@/components/Login/auth-shell"
 import { LoginShowcase } from "@/components/Login/login-showcase"
 import { PasswordChecklist } from "@/components/Login/password-checklist"
 import { AppPending } from "@/components/shared/feedback/app-pending"
-import { BrandMark } from "@/components/shared/layout/brand-mark"
+import { BrandLogo } from "@/components/shared/layout/brand-logo"
 import { LanguageSwitcher } from "@/components/shared/layout/language-switcher"
 import { ThemeToggle } from "@/components/shared/layout/theme-toggle"
 import { Button } from "@/components/ui/button"
@@ -71,10 +71,7 @@ function SetupPage() {
                     transition={{ duration: 0.25, ease: "easeOut" }}
                 >
                     <div className="mb-8 flex flex-col gap-1.5">
-                        <div className="mb-4 flex items-center gap-2 text-sm font-medium">
-                            <BrandMark className="size-8" />
-                            Hermes
-                        </div>
+                        <BrandLogo variant="right" className="mb-3 w-40" />
                         <h1 className="text-2xl font-semibold tracking-tight">{t("setup.title")}</h1>
                         <p className="text-muted-foreground text-sm">{t("setup.subtitle")}</p>
                     </div>

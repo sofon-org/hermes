@@ -10,6 +10,7 @@ import i18n from "@/lib/i18n"
 import { internalNoteField, notePayload, noteToForm } from "@/lib/internal-note"
 import { runWithToast } from "@/lib/mutation-toast"
 import type { Paginated } from "@/lib/pagination"
+import { blockedPrefixesField, prefixesPayload, prefixesToForm } from "@/lib/prefixes"
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone"
 
 export type Tenant = ApiGet<"/api/v1/tenants/">["records"][number]
@@ -33,6 +34,29 @@ const channels = z
     .regex(/^\d+$/, "tenants:validation.channelsNumber")
     .refine((value) => Number(value) <= 10000, "tenants:validation.channelsMax")
 
+// CPS (0 = sem teto, ou 1 a 10000) e limite de chamadas por minuto (vazio = só alerta de fraude, senão 1 a 100000): ADR-0026
+const cpsField = z
+    .string()
+    .trim()
+    .regex(/^\d+$/, "tenants:validation.channelsNumber")
+    .refine((value) => Number(value) <= 10000, "tenants:validation.cpsRange")
+const callsPerMinuteField = z
+    .string()
+    .trim()
+    .regex(/^\d*$/, "tenants:validation.channelsNumber")
+    .refine(
+        (value) => value === "" || (Number(value) >= 1 && Number(value) <= 100000),
+        "tenants:validation.callsPerMinuteRange",
+    )
+const dailyMinutesField = z
+    .string()
+    .trim()
+    .regex(/^\d*$/, "tenants:validation.channelsNumber")
+    .refine(
+        (value) => value === "" || (Number(value) >= 1 && Number(value) <= 1000000),
+        "tenants:validation.dailyMinutesRange",
+    )
+
 // Espelha createTenantSchema e updateTenantSchema de backend/src/modules/tenants/schemas/tenant.schema.ts (o domínio usa
 // a regex de sipDomainSchema em lib/domain/sip.ts). Status não entra: bloquear e desbloquear é ação da linha.
 export const tenantFormSchema = z.object({
@@ -47,8 +71,13 @@ export const tenantFormSchema = z.object({
         ),
     maxInbound: channels,
     maxOutbound: channels,
+    maxCps: cpsField,
+    maxCallsPerMinute: callsPerMinuteField,
+    maxDailyMinutes: dailyMinutesField,
     routePlanId: z.string().min(1, "tenants:validation.routePlanRequired"),
     timezone: z.string().min(1, "tenants:validation.timezoneRequired"),
+    allowInternational: z.boolean(),
+    blockedPrefixes: blockedPrefixesField,
     internalNote: internalNoteField,
     ixcContractId: z
         .string()
@@ -64,9 +93,14 @@ export const toTenantPayload = (form: TenantForm) => ({
     sipDomain: form.sipDomain,
     maxInbound: Number(form.maxInbound),
     maxOutbound: Number(form.maxOutbound),
+    maxCps: Number(form.maxCps),
+    maxCallsPerMinute: form.maxCallsPerMinute === "" ? null : Number(form.maxCallsPerMinute),
+    maxDailyMinutes: form.maxDailyMinutes === "" ? null : Number(form.maxDailyMinutes),
     routePlanId: form.routePlanId,
     timezone: form.timezone,
     ixcContractId: form.ixcContractId === "" ? null : Number(form.ixcContractId),
+    allowInternational: form.allowInternational,
+    ...prefixesPayload(form),
     ...notePayload(form),
 })
 
@@ -75,9 +109,14 @@ export const tenantToForm = (tenant: Tenant | null, canSeeNote = true): TenantFo
     sipDomain: tenant?.sipDomain ?? "",
     maxInbound: String(tenant?.maxInbound ?? 10),
     maxOutbound: String(tenant?.maxOutbound ?? 10),
+    maxCps: String(tenant?.maxCps ?? 10),
+    maxCallsPerMinute: tenant?.maxCallsPerMinute == null ? "" : String(tenant.maxCallsPerMinute),
+    maxDailyMinutes: tenant?.maxDailyMinutes == null ? "" : String(tenant.maxDailyMinutes),
     routePlanId: tenant?.routePlanId ?? "",
     timezone: tenant?.timezone ?? DEFAULT_TIME_ZONE,
     ixcContractId: tenant?.ixcContractId ? String(tenant.ixcContractId) : "",
+    allowInternational: tenant?.allowInternational ?? false,
+    blockedPrefixes: prefixesToForm(tenant?.blockedPrefixes, true),
     internalNote: noteToForm(tenant?.internalNote, canSeeNote),
 })
 
@@ -154,7 +193,22 @@ export function useTenantMutations() {
             refreshOnNotFound,
         )) !== null
 
-    return { createTenant, updateTenant, changeTenantStatus, deleteTenant }
+    const releaseMutation = useMutation({
+        mutationFn: async (id: string) => api.post(`/tenants/${id}/usage/release`, {}),
+    })
+    // zera o consumo de minutos de hoje do tenant e de todas as contas (o teto volta a valer só amanhã ou no próximo estouro)
+    const releaseUsage = async (id: string) =>
+        (await runWithToast(
+            {
+                loading: i18n.t("tenants:toast.releasing"),
+                success: i18n.t("tenants:toast.released"),
+                error: i18n.t("tenants:toast.releaseError"),
+            },
+            () => releaseMutation.mutateAsync(id),
+            refreshOnNotFound,
+        )) !== null
+
+    return { createTenant, updateTenant, changeTenantStatus, deleteTenant, releaseUsage }
 }
 
 export function useTenants() {

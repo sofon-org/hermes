@@ -3,7 +3,22 @@
         "company": {
             "label": "Company",
             "title": "Company details",
-            "hint": "Name, SIP domain and channel limits."
+            "hint": "Name, SIP domain, channels and route plan."
+        },
+        "limits": {
+            "label": "Limits",
+            "title": "Call limits",
+            "hint": "How many calls the company can make."
+        },
+        "restrictions": {
+            "label": "Rules",
+            "title": "International and blocked prefixes",
+            "hint": "Which destinations this company can dial."
+        },
+        "other": {
+            "label": "Other",
+            "title": "Time zone and notes",
+            "hint": "Time zone for reports, contract ID in the management system and an internal note."
         },
         "account": {
             "label": "Extension",
@@ -90,6 +105,11 @@
     "review": {
         "chipInbound": "{{value}} inbound channels",
         "chipOutbound": "{{value}} outbound",
+        "chipCps": "{{value}} calls per second",
+        "chipCpsUnlimited": "Unlimited CPS",
+        "chipDailyMinutes": "{{value}} min/day cap",
+        "chipIntlOn": "International on",
+        "chipIntlOff": "International blocked",
         "chipPlan": "Plan {{plan}}",
         "account": "Extension",
         "accountDetail": "Area code {{areaCode}}, {{callerId}}, password generated on create",

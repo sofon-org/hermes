@@ -126,6 +126,33 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
                             placeholder={t("form.tenantDefault")}
                         />
                     </div>
+                    {isSuperAdmin ? (
+                        <div className="grid grid-cols-2 gap-3">
+                            <FormTextField
+                                control={control}
+                                name="maxCps"
+                                label={t("form.maxCps")}
+                                inputMode="numeric"
+                                placeholder={t("form.tenantDefault")}
+                            />
+                            <FormTextField
+                                control={control}
+                                name="maxCallsPerMinute"
+                                label={t("form.maxCallsPerMinute")}
+                                inputMode="numeric"
+                                placeholder={t("form.tenantDefault")}
+                                description={t("form.maxCallsPerMinuteHint")}
+                            />
+                            <FormTextField
+                                control={control}
+                                name="maxDailyMinutes"
+                                label={t("form.maxDailyMinutes")}
+                                inputMode="numeric"
+                                placeholder={t("form.tenantDefault")}
+                                description={t("form.maxDailyMinutesHint")}
+                            />
+                        </div>
+                    ) : null}
                     <FormSelectField
                         control={control}
                         name="routePlanId"
@@ -150,6 +177,15 @@ function SipAccountFormBody(props: SipAccountFormDialogProps) {
                         label={t("form.allowExternalCallerId")}
                         description={t("form.allowExternalCallerIdHint")}
                     />
+                    {isSuperAdmin ? (
+                        <FormTextareaField
+                            control={control}
+                            name="blockedPrefixes"
+                            label={t("form.blockedPrefixes")}
+                            description={t("form.blockedPrefixesHint")}
+                            placeholder={t("form.blockedPrefixesPlaceholder")}
+                        />
+                    ) : null}
                     {isSuperAdmin ? (
                         <FormTextareaField
                             control={control}

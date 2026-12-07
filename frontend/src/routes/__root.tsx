@@ -4,7 +4,7 @@ import { createRootRouteWithContext, Link, Outlet, useLocation, useRouter } from
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { SunsetBackdrop } from "@/components/shared/effects/sunset-backdrop"
-import { BrandMark } from "@/components/shared/layout/brand-mark"
+import { BrandLogo } from "@/components/shared/layout/brand-logo"
 import { LanguageSwitcher } from "@/components/shared/layout/language-switcher"
 import { ThemeToggle } from "@/components/shared/layout/theme-toggle"
 import { Button } from "@/components/ui/button"
@@ -30,10 +30,7 @@ function NotFound() {
             <div className="bg-muted relative isolate flex min-h-[calc(100svh-1.5rem)] flex-col overflow-hidden rounded-3xl border">
                 <SunsetBackdrop pattern="dunes" />
                 <header className="flex items-center justify-between p-5 sm:p-6">
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                        <BrandMark />
-                        Hermes
-                    </span>
+                    <BrandLogo variant="right" className="w-32" />
                     <div className="flex items-center gap-1">
                         <LanguageSwitcher />
                         <ThemeToggle />

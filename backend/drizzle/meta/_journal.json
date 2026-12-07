@@ -162,6 +162,34 @@
       "when": 1797198485770,
       "tag": "0022_user_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797284885770,
+      "tag": "0023_destination_restrictions",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797371285770,
+      "tag": "0024_usage_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797457685770,
+      "tag": "0025_minutes_cap",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797457785770,
+      "tag": "0026_cps_unlimited",
+      "breakpoints": true
     }
   ]
 }

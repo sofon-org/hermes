@@ -15,6 +15,11 @@ x-backend: &backend
         KAMAILIO_RPC_URL: http://host.docker.internal:5071/RPC
     extra_hosts:
         - 'host.docker.internal:host-gateway'
+    # API, worker e migrate rodam como usuário `bun` (sem root) e não precisam de nenhuma capability do kernel
+    cap_drop:
+        - ALL
+    security_opt:
+        - no-new-privileges:true
 
 services:
     postgres:

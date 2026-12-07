@@ -36,6 +36,7 @@
         "tech_prefix_digits": "Technical prefix must contain digits only",
         "register_credentials": "A REGISTER trunk requires username, realm and password",
         "prefix_digits": "Prefix must contain digits only (E.164 without +)",
+        "prefix_duplicate": "Repeated prefix in the list",
         "did_destination": "Destination sip_account requires destinationSipAccountId; destination ip requires destinationAddress",
         "did_stock": "A DID in stock (no tenant) has no destination",
         "did_assigned": "A DID of a tenant requires a destination (destinationType)"
@@ -56,7 +57,7 @@
     },
     "tenant": {
         "not_found": "Tenant not found",
-        "conflict": "A tenant with this SIP domain or IXC contract already exists",
+        "conflict": "A tenant with this SIP domain or contract ID already exists",
         "sip_domain_locked": "The SIP domain cannot change once accounts exist (their passwords depend on it)",
         "has_dids": "Tenant still has DIDs: return the numbers before deleting"
     },
@@ -111,8 +112,11 @@
     "sip_account": {
         "not_found": "SIP account not found",
         "conflict": "SIP username already exists in this tenant or IP already used by another account",
-        "forbidden_overrides": "Permission denied to set route plan or external CallerID",
+        "forbidden_overrides": "Permission denied to set route plan, external CallerID, blocked prefixes or usage limits",
         "channels_over_tenant": "Channel sublimit is higher than the tenant limit",
+        "cps_over_tenant": "CPS sublimit is higher than the tenant CPS",
+        "calls_per_minute_over_tenant": "Calls per minute sublimit is higher than the tenant limit",
+        "daily_minutes_over_tenant": "Daily minutes sublimit is higher than the tenant cap",
         "default_did_not_found": "Default DID not found in this tenant",
         "password_reset_required": "Use the password reset to switch the account to digest",
         "ip_required": "IP authentication requires at least one address",

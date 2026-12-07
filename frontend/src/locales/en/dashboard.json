@@ -11,8 +11,8 @@
     },
     "attention": {
         "allClear": "No carrier or call with problems right now.",
-        "viewMonitoring": "View monitoring",
-        "viewCalls": "View calls"
+        "viewMonitoring": "Monitoring",
+        "viewCalls": "Calls"
     },
     "issues": {
         "recentFailures": {
@@ -94,6 +94,7 @@
         "direction": "Direction",
         "byTrunk": "By carrier",
         "trunk": "Carrier",
+        "trunkRemoved": "Removed carrier",
         "bySip": "By SIP code",
         "sip": "SIP",
         "q850": "Q.850 cause",

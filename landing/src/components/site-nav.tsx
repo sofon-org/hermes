@@ -9,6 +9,7 @@ const links = [
     { href: "#arquitetura", key: "architecture" },
     { href: "#desempenho", key: "performance" },
     { href: "#painel", key: "panel" },
+    { href: "#/docs", key: "docs" },
 ] as const
 
 export function SiteNav() {

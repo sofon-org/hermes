@@ -3,7 +3,22 @@
         "company": {
             "label": "Empresa",
             "title": "Dados da empresa",
-            "hint": "Nome, domínio SIP e limites de canais."
+            "hint": "Nome, domínio SIP, canais e plano de rotas."
+        },
+        "limits": {
+            "label": "Limites",
+            "title": "Limites de chamadas",
+            "hint": "Quantas chamadas a empresa pode fazer."
+        },
+        "restrictions": {
+            "label": "Regras",
+            "title": "Internacional e prefixos bloqueados",
+            "hint": "Para onde esta empresa pode ligar."
+        },
+        "other": {
+            "label": "Outros",
+            "title": "Fuso e observações",
+            "hint": "Fuso dos relatórios, ID do contrato no sistema de gestão e observação interna."
         },
         "account": {
             "label": "Ramal",
@@ -90,6 +105,11 @@
     "review": {
         "chipInbound": "{{value}} canais de entrada",
         "chipOutbound": "{{value}} de saída",
+        "chipCps": "{{value}} chamadas por segundo",
+        "chipCpsUnlimited": "CPS sem limite",
+        "chipDailyMinutes": "Teto de {{value}} min/dia",
+        "chipIntlOn": "Internacional liberado",
+        "chipIntlOff": "Internacional bloqueado",
         "chipPlan": "Plano {{plan}}",
         "account": "Ramal",
         "accountDetail": "DDD {{areaCode}}, {{callerId}}, senha gerada ao criar",

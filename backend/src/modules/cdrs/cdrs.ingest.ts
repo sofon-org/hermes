@@ -2,7 +2,7 @@
 // tempos em segundos desde 1970; aqui vira linha da tabela cdrs. Sem I/O fora do `insertCdrBatch`, para testar sem broker.
 import { z } from 'zod'
 import { db } from '../../db/client'
-import { cdrDirections, cdrs } from '../../db/external/cdrs'
+import { cdrBlockReasons, cdrDirections, cdrs } from '../../db/external/cdrs'
 
 const optionalText = z
     .string()
@@ -34,6 +34,12 @@ export const cdrMessageSchema = z.object({
         .transform((value) => (value ? Number(value) : null))
         .pipe(z.number().int().nullable()),
     rejectIp: optionalText,
+    // vazio (chamada não recusada por regra do Hermes) vira null
+    blockReason: z
+        .string()
+        .optional()
+        .transform((value) => (value ? value : null))
+        .pipe(z.enum(cdrBlockReasons).nullable()),
 })
 
 export type CdrMessage = z.output<typeof cdrMessageSchema>
@@ -57,6 +63,7 @@ export const toCdrRow = (message: CdrMessage) => ({
     sipCode: message.sipCode,
     q850Cause: message.q850Cause,
     rejectIp: message.rejectIp,
+    blockReason: message.blockReason,
 })
 
 export type CdrRow = ReturnType<typeof toCdrRow>

@@ -92,7 +92,8 @@ services:
             SIP_CONTACT: sip:hermes@172.30.0.10:5060
             SIP_PUBLIC_IP: 172.30.0.10
             AUTH_FAIL_LIMIT: 30
-            # o teste de carga sobe com KAMAILIO_MAX_CPS e KAMAILIO_PIKE_DENSITY altos (tudo parte de um IP e uma conta)
+            # o CPS é do tenant (padrão 10, ADR-0026); MAX_CPS só vale se o tenant ainda não estiver na htable. O teste de carga
+            # sobe com KAMAILIO_PIKE_DENSITY alto (tudo parte de um IP)
             MAX_CPS: ${KAMAILIO_MAX_CPS:-5}
             PIKE_DENSITY: ${KAMAILIO_PIKE_DENSITY:-40}
             RPC_LISTEN_IP: 0.0.0.0

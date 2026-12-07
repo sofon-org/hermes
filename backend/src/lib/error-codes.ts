@@ -21,7 +21,7 @@ export const ERROR_MESSAGES = {
     'bootstrap.conflict': 'A user with this email or a plan with this name already exists',
     // tenants
     'tenant.not_found': 'Tenant not found',
-    'tenant.conflict': 'A tenant with this SIP domain or IXC contract already exists',
+    'tenant.conflict': 'A tenant with this SIP domain or contract ID already exists',
     'tenant.sip_domain_locked': 'The SIP domain cannot change once accounts exist (their passwords depend on it)',
     'tenant.has_dids': 'Tenant still has DIDs: return the numbers before deleting',
     // users
@@ -66,8 +66,12 @@ export const ERROR_MESSAGES = {
     // sip accounts
     'sip_account.not_found': 'SIP account not found',
     'sip_account.conflict': 'SIP username already exists in this tenant or IP already used by another account',
-    'sip_account.forbidden_overrides': 'Permission denied to set route plan or external CallerID',
+    'sip_account.forbidden_overrides':
+        'Permission denied to set route plan, external CallerID, blocked prefixes or usage limits',
     'sip_account.channels_over_tenant': 'Channel sublimit is higher than the tenant limit',
+    'sip_account.cps_over_tenant': 'CPS sublimit is higher than the tenant CPS',
+    'sip_account.calls_per_minute_over_tenant': 'Calls per minute sublimit is higher than the tenant limit',
+    'sip_account.daily_minutes_over_tenant': 'Daily minutes sublimit is higher than the tenant cap',
     'sip_account.default_did_not_found': 'Default DID not found in this tenant',
     'sip_account.password_reset_required': 'Use the password reset to switch the account to digest',
     'sip_account.ip_required': 'IP authentication requires at least one address',
@@ -121,6 +125,7 @@ export const ERROR_MESSAGES = {
     'validation.tech_prefix_digits': 'Technical prefix must contain digits only',
     'validation.register_credentials': 'A REGISTER trunk requires username, realm and password',
     'validation.prefix_digits': 'Prefix must contain digits only (E.164 without +)',
+    'validation.prefix_duplicate': 'Repeated prefix in the list',
     'validation.did_destination':
         'Destination sip_account requires destinationSipAccountId; destination ip requires destinationAddress',
     'validation.did_stock': 'A DID in stock (no tenant) has no destination',

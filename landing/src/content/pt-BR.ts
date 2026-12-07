@@ -8,7 +8,13 @@ export const ptBR = {
     nav: {
         aria: "Principal",
         home: "Hermes, ir para o topo",
-        links: { features: "Recursos", architecture: "Arquitetura", performance: "Desempenho", panel: "Painel" },
+        links: {
+            features: "Recursos",
+            architecture: "Arquitetura",
+            performance: "Desempenho",
+            panel: "Painel",
+            docs: "Docs",
+        },
         cta: "Ver o painel",
         switchTo: "Mudar o idioma para inglês",
         switchLabel: "BR",
@@ -162,6 +168,11 @@ export const ptBR = {
         ],
         environment:
             "Tudo isso saiu de um Mac com Apple M4, Docker limitado a 2 vCPUs e 2 GB, Kamailio emulado e o gerador de carga na mesma máquina.",
+    },
+    docs: {
+        menu: "Documentação",
+        copy: "Copiar código",
+        copied: "Copiado",
     },
     footer: {
         tagline: "Softswitch SIP para provedores: roteia, tarifa e registra as chamadas das empresas clientes.",

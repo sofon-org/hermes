@@ -45,10 +45,14 @@ check "  a outra recebe 503/34" 1 "$(grep -ac 'Reason: Q.850;cause=34' "$(out_fi
 limits 5 5
 sleep 3
 
-# CPS: 8 chamadas em menos de 1 s (limite MAX_CPS=5 no compose de dev)
+# CPS: 8 chamadas de saída em menos de 1 s, com o CPS do tenant em 5 (o padrão é 10, ADR-0026; chamada interna não conta)
+api -X PATCH "$API/tenants/$TENANT" -d '{"maxCps":5}' >/dev/null
+sleep 4
 since=$(date +%s)
-IP=172.30.0.72 CSV="1001;$DOMAIN;-;1003;1001" run_sipp -sf call.xml -au 1001 -ap "$P1" $(uniq) $KAM -m 8 -l 8 -r 50 -timeout 10
-check "CPS por conta derruba o excedente" 1 "$(docker logs --since "$since" hermes_kamailio 2>&1 | grep -c 'cps excedido' | sed 's/^[1-9][0-9]*$/1/')"
+IP=172.30.0.72 CSV="1001;$DOMAIN;-;11987654321;1001" run_sipp -sf call.xml -au 1001 -ap "$P1" $(uniq) $KAM -m 8 -l 8 -r 50 -timeout 10
+check "CPS do tenant derruba o excedente" 1 "$(docker logs --since "$since" hermes_kamailio 2>&1 | grep -c 'cps excedido' | sed 's/^[1-9][0-9]*$/1/')"
+
+api -X PATCH "$API/tenants/$TENANT" -d '{"maxCps":10}' >/dev/null
 
 # pike: flood de OPTIONS de um IP (40 em 2 s bane por 5 min)
 IP=172.30.0.70 run_sipp -sf options.xml $(uniq) $KAM -m 300 -r 300 -timeout 5

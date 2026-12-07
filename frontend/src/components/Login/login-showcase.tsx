@@ -4,7 +4,7 @@ import { BuildingIcon, RadioTowerIcon } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 import { useTranslation } from "react-i18next"
 import { SunsetBackdrop } from "@/components/shared/effects/sunset-backdrop"
-import { BrandMark } from "@/components/shared/layout/brand-mark"
+import { BrandLogo } from "@/components/shared/layout/brand-logo"
 import { cn } from "@/lib/utils"
 
 // label e hint são chaves do namespace auth (traduzidas na renderização); "Hermes" é nome próprio
@@ -22,15 +22,15 @@ export function LoginShowcase() {
             <SunsetBackdrop />
             <div className="relative">
                 <p className="text-muted-foreground text-sm">{t("showcase.tagline")}</p>
-                <div className="mt-8 flex items-center justify-center gap-0">
+                <div className="mt-8 flex items-stretch justify-center gap-0">
                     {nodes.map((node, i) => (
-                        <div key={node.hint} className="flex items-center">
+                        <div key={node.hint} className="flex items-center self-stretch">
                             <motion.div
                                 initial={{ opacity: 0, y: reduce ? 0 : 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.15 + i * 0.12, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                                 className={cn(
-                                    "flex w-36 flex-col items-center gap-2 rounded-2xl border p-4 text-center backdrop-blur-sm",
+                                    "flex min-h-32 w-36 flex-col items-center justify-center gap-2 self-stretch rounded-2xl border p-4 text-center backdrop-blur-sm",
                                     "main" in node ? "bg-background shadow-sm" : "bg-background/75",
                                 )}
                             >
@@ -39,9 +39,9 @@ export function LoginShowcase() {
                                         <node.icon className="size-4" />
                                     </span>
                                 ) : (
-                                    <BrandMark className="size-9" />
+                                    <BrandLogo className="w-24" />
                                 )}
-                                <span className="text-sm font-medium">{node.label ? t(node.label) : "Hermes"}</span>
+                                {node.label ? <span className="text-sm font-medium">{t(node.label)}</span> : null}
                                 <span className="text-muted-foreground text-xs">{t(node.hint)}</span>
                             </motion.div>
                             {i < nodes.length - 1 ? (

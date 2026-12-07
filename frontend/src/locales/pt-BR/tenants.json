@@ -6,10 +6,13 @@
     },
     "blockSource": {
         "manual": "pelo painel",
-        "ixc": "pelo IXC"
+        "ixc": "pelo sistema de gestão"
     },
     "validation": {
         "channelsNumber": "Informe um número",
+        "cpsRange": "Entre 0 e 10000",
+        "dailyMinutesRange": "Entre 1 e 1000000",
+        "callsPerMinuteRange": "Entre 1 e 100000",
         "channelsMax": "Máximo de 10000",
         "nameRequired": "Informe o nome",
         "nameMax": "Máximo de 255 caracteres",
@@ -32,9 +35,15 @@
         "statusError": "Erro ao atualizar status",
         "deleting": "Apagando tenant...",
         "deleted": "Tenant apagado",
+        "releasing": "Liberando teto...",
+        "released": "Teto do dia liberado",
+        "releaseError": "Falha ao liberar o teto do dia",
         "deleteError": "Erro ao apagar tenant"
     },
     "list": {
+        "releaseTitle": "Liberar teto do dia",
+        "releaseDescription": "Liberar o teto de minutos de {{name}} por hoje? O consumo volta a zero para a empresa e todas as contas, e as chamadas novas voltam a ser aceitas.",
+        "releaseConfirm": "Liberar",
         "title": "Tenants",
         "description": "Empresas clientes do provedor. Abra um tenant para gerenciar as contas SIP.",
         "newCompany": "Nova empresa",
@@ -48,6 +57,7 @@
         "statusLabel": "Filtrar por status"
     },
     "table": {
+        "releaseUsage": "Liberar teto de hoje",
         "emptyTitle": "Nenhum tenant encontrado",
         "emptyHint": "Cadastre o primeiro tenant.",
         "name": "Nome",
@@ -71,6 +81,14 @@
         "sipDomainPlaceholder": "empresax.{{base}}",
         "sipDomainPlaceholderExample": "empresax.sip.exemplo.com.br",
         "maxInbound": "Canais de entrada",
+        "maxCps": "CPS",
+        "maxCpsHint": "Chamadas novas por segundo, somadas entre as contas.\n0 = sem limite.",
+        "maxDailyMinutes": "Minutos por dia",
+        "maxDailyMinutesHint": "Minutos de saída por dia local.\nVazio: sem teto.\nNo teto, chamadas novas são recusadas até o dia virar ou um super admin liberar.",
+        "noCap": "Sem teto",
+        "maxCallsPerMinute": "Chamadas por minuto",
+        "maxCallsPerMinuteHint": "Vazio: só alerta de fraude.\nPreenchido: recusa chamadas novas acima disso até o minuto virar.",
+        "serverDefault": "Padrão do servidor (só alerta)",
         "maxOutbound": "Canais de saída",
         "routePlan": "Plano de rotas",
         "loading": "Carregando...",
@@ -78,8 +96,13 @@
         "timezone": "Fuso horário",
         "timezoneSearch": "Buscar fuso...",
         "timezoneDescription": "Define o horário das chamadas no portal e nos relatórios da empresa.",
-        "ixcContract": "Contrato IXC",
-        "ixcContractDescription": "Número do contrato no IXC. Opcional.",
+        "ixcContract": "ID do contrato (sistema de gestão)",
+        "ixcContractDescription": "Número do contrato da empresa no seu sistema de gestão.\nOpcional.\nUsado para bloquear e liberar a empresa automaticamente.",
+        "allowInternational": "Liberar chamadas internacionais",
+        "allowInternationalHint": "Desligado por padrão: discar para o exterior é bloqueado.\nLigar libera todos os países (os prefixos bloqueados globais continuam valendo).",
+        "blockedPrefixes": "Prefixos bloqueados",
+        "blockedPrefixesHint": "Números extras que as contas desta empresa não discam, em E.164 sem +, separados por vírgula ou espaço (até 20).",
+        "blockedPrefixesPlaceholder": "Ex: 55900, 5511987",
         "internalNote": "Observação interna",
         "internalNoteDescription": "Só a equipe do provedor vê. A empresa cliente não.",
         "internalNotePlaceholder": "Ex: contrato negociado, contato do responsável...",
@@ -102,7 +125,7 @@
         "notFoundDescription": "Ele pode ter sido apagado.",
         "channels": "Canais: {{inbound}} entrada / {{outbound}} saída",
         "plan": "Plano: {{plan}}",
-        "ixcContract": "Contrato IXC {{id}}",
+        "ixcContract": "Contrato {{id}} no sistema de gestão",
         "edit": "Editar tenant"
     }
 }

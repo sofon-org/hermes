@@ -3,10 +3,15 @@
 import { z } from 'zod'
 import { sipAccountAuthTypeEnum, sipAccountStatusEnum } from '../../../db/schema'
 import { internalNoteSchema } from '../../../lib/domain/internal-note'
+import { blockedPrefixesSchema } from '../../../lib/domain/prefixes'
 import { ipSchema, sipUsernameSchema } from '../../../lib/domain/sip'
 import { idSchema, paginationQuery } from '../../../schemas/responses'
 
 const channels = z.number().int().min(0).max(10000).nullable()
+// ADR-0026: sublimites (nulo = vale o do tenant); só super_admin envia (o service confere)
+const cps = z.number().int().min(1).max(10000).nullable()
+const callsPerMinute = z.number().int().min(1).max(100000).nullable()
+const dailyMinutes = z.number().int().min(1).max(1000000).nullable()
 const addresses = z
     .array(ipSchema)
     .max(20)
@@ -18,10 +23,15 @@ const fields = {
     areaCode: z.string().regex(/^[1-9]\d$/, 'validation.area_code_invalid'),
     maxInbound: channels,
     maxOutbound: channels,
+    maxCps: cps,
+    maxCallsPerMinute: callsPerMinute,
+    maxDailyMinutes: dailyMinutes,
     callerIdDidId: idSchema.nullable(),
     allowExternalCallerId: z.boolean(),
     routePlanId: idSchema.nullable(),
     addresses,
+    // ADR-0025: só super_admin envia (o service confere)
+    blockedPrefixes: blockedPrefixesSchema,
     // só super_admin pode enviar (o service confere)
     internalNote: internalNoteSchema,
 }
@@ -35,10 +45,14 @@ export const createSipAccountSchema = z
         authType: fields.authType.default('digest'),
         maxInbound: channels.default(null),
         maxOutbound: channels.default(null),
+        maxCps: cps.default(null),
+        maxCallsPerMinute: callsPerMinute.default(null),
+        maxDailyMinutes: dailyMinutes.default(null),
         callerIdDidId: fields.callerIdDidId.default(null),
         allowExternalCallerId: fields.allowExternalCallerId.default(false),
         routePlanId: fields.routePlanId.default(null),
         addresses: addresses.default([]),
+        blockedPrefixes: fields.blockedPrefixes.optional(),
         internalNote: fields.internalNote.optional(),
     })
     .refine(ipNeedsAddress, 'sip_account.ip_required')
